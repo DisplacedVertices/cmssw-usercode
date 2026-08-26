@@ -149,8 +149,13 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
 
     if  use_BTagDispJet_vetoLepHT_triggers:
         if is_mc :
+<<<<<<< HEAD
             samples = pick_samples(dataset, all_bjet_signal=True, qcd=True, ttbar=True)
             pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
+=======
+            samples = pick_samples(dataset, custom_bjet_signal=True, qcd=True, ttbar=True)
+            pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier)
+>>>>>>> 97a9fadf5 (Submit a custom set of bjet signal samples: only ggH (can add other samples as required). Pipeline has not been tested.)
         else :
             samples = pick_samples(dataset, BTagCSV_data=True, DisplacedJet_data=True)
             pset_modifier = None
