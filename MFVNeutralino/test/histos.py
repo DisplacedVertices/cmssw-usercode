@@ -47,13 +47,13 @@ process.pEventPreSel = cms.Path(common * process.mfvAnalysisCutsPreSel * process
 
 nm1s = []
 
-ntks = [5,3,4,7,8,9]
+ntks = [3]
 nvs = [0,1,2]
 
 # blind data events with >= 4 tracks per vertex until we're ready
-if not is_mc :
-    ntks = [3,4,7]
-    nvs = [0,1,2]
+#if not is_mc :
+#    ntks = [3,4,7]
+#    nvs = [0,1,2]
 
 for ntk in ntks:
     if ntk == 5:
@@ -149,21 +149,21 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
 
     if  use_BTagDispJet_vetoLepHT_triggers:
         if is_mc :
+<<<<<<< HEAD
             samples = pick_samples(dataset, custom_bjet_signal=True, qcd=True, ttbar=True)
             pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
+=======
+            samples = pick_samples(dataset, custom_bjet_signal=False, qcd=True, ttbar=True)
+            pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
+>>>>>>> bc84cb12a (Simplifying plotting code to reduce storage space)
         else :
             samples = pick_samples(dataset, BTagCSV_data=True, DisplacedJet_data=True)
             pset_modifier = None
 
     elif use_Lepton_triggers :
         if is_mc :
-<<<<<<< HEAD
-            samples = pick_samples(dataset, all_lep_signal=True, qcd_lep=True, leptonic=True, ttbar=True, diboson=True)
-            pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
-=======
             samples = pick_samples(dataset, all_lep_signal=False, qcd_lep=True, leptonic=True, ttbar=True, diboson=True)
             pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
->>>>>>> a7d716611 (Restoring leptonic trigger configurations)
         else :
             samples = pick_samples(dataset, Muon_data=True, Electron_data=True)
             pset_modifier = None
