@@ -496,18 +496,18 @@ int StackedPlotter() {
     signames, sigxsecs, sigBRs, siglabels, sigcolors, sigcol_mods
   );
 
-  const vector<string> yrs = {"2016", "2017", "2018"};
+  const vector<string> yrs = {"2017", "2018"};
   const vector<string> ntrks = {"3"};
-  const vector<string> histTypes = {"EventHistos", "VertexHistos"};
-  const vector<string> variants = {"PreSel", "OnlyOneVtx", "FullSel"};
+  const vector<string> histTypes = {"EventHistos"};//, "VertexHistos"};
+  const vector<string> variants = {"PreSel", "OnlyOneVtx"};//, "FullSel"};
 
   const bool make_all_TH1 = true; // If true, it makes all available TH1 objects
 
 
   map<string, vector<string>> hnames_by_histType;
   if (make_all_TH1) {
-    // const vector<string> match_keys = {"h_vertex_seed_track_", "h_n_vertex_seed_tracks", "h_sv_all_track_", "_ptgt4"};
-    get_all_hnames(hnames_by_histType, histTypes, yrs[0], ntrks[0], variants[0], dat_prefix, dat_suffix);
+    const vector<string> match_keys = {"_ht"};//"h_vertex_seed_track_", "h_n_vertex_seed_tracks", "h_sv_all_track_", "_ptgt4"};
+    get_all_hnames(hnames_by_histType, histTypes, yrs[0], ntrks[0], variants[0], dat_prefix, dat_suffix, match_keys);
   } else {
     hnames_by_histType["EventHistos"] = {
       // "h_vertex_seed_track_pt", "h_vertex_seed_track_eta", // Check plot formatting
