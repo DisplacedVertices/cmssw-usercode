@@ -8,12 +8,12 @@ using namespace std;
 const string trig = "bjet"; // "lep" or "bjet"
 
 // Flags
-const int perc_dat = 20; // Percent unblinded
+const int perc_dat = 100; // Percent unblinded
 const bool scale_mc_dn = true; // Scale MC down by perc_dat?
 const bool scale = true;
 const bool data_ax = true; // Use data or MC y-axis?
 const bool scale_ratio = false; // When the ratio plot is calculated, use MC pre- or post-scale?
-const bool overlay_sig = true; // Draw signal on top?
+const bool overlay_sig = false; // Draw signal on top?
 const bool scale_sig = true; // Scale signal to match data normalization?
 const bool debug = true; // Print debug statements?
 
@@ -70,7 +70,7 @@ void init_configs(
 
   const map<string, string> fn_root_configs = {
     {"lep",  "/uscms/home/yuqingwu/nobackup/crabdirs/26-07-15-Histos_tag002Lepm-pT4GeVCut-VtxEtaDz-2DPlots/"},
-    {"bjet", "/uscms/home/yuqingwu/nobackup/crabdirs/26-09-01-Histos_tag004BvetoLHTm-PltBtagJetTrig/"}
+    {"bjet", "/uscms/home/yuqingwu/nobackup/crabdirs/26-11-21-Histos_tag004BvetoLHTm-JetBtagByTrig/"}
   };
   fn_root = get_config_value(fn_root_configs, trig, "fn_root_configs");
 
@@ -170,7 +170,7 @@ void init_configs(
   };
   sigcol_mods = get_config_value(sigcol_mods_configs, trig, "sigcol_mods_configs");
 
-  out_fn_tag = "/uscms/home/yuqingwu/nobackup/DV-testing/26-08_BjetOverlay/" + trig_tag + "-OUT-PNG/";
+  out_fn_tag = "/uscms/home/yuqingwu/nobackup/DV-testing/26-11_HLTYields/" + trig_tag + "-OUT-PNG/";
 
   cout << "Loaded config:" << endl;
   cout << "  trig_tag = " << trig_tag << endl;
@@ -220,7 +220,7 @@ void init_override_keys(map<string, map<string, vector<string>>>& override_keys)
   // EventHistos
   override_keys["_pt"]["x_axis"] = {"", "400"};
   override_keys["_energy"]["x_axis"] = {"", "600"};
-  override_keys["_ht"]["x_axis"] = {"", "600"};
+  override_keys["_ht"]["x_axis"] = {"", "1500"};
   override_keys["_iso"]["x_axis"] = {"", "0.2"};
   override_keys["_njets"]["x_axis"] = {"", "15"};
   override_keys["_n_vertex_seed_tracks"]["x_axis"] = {"", "40"};
