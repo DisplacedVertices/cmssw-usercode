@@ -20,6 +20,9 @@ pickle_prefixes = {
     "disp_trig_uncerts": _ntpaths["disp_trig_uncerts"],
 }
 
+ggH_pTH_csv_path = _ntpaths["ggH_pTH_csv"]
+thu_ggH_sources = ["Mu", "Res", "Mig01", "Mig12", "PT60", "PT120", "qmtop"]
+
 pickle_triple_prefixes = {
     "example": {
         "base":    "location of pickle files",

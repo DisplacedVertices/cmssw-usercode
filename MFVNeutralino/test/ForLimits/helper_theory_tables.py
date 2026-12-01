@@ -56,3 +56,29 @@ def get_fac_scale_VH_table():
     if _fac_scale_VH_table is None:
         _fac_scale_VH_table = load_fac_scale_VH_table(ns_conf.fac_scale_VH_csv_path)
     return _fac_scale_VH_table
+
+
+def load_ggH_pTH_table(csv_path):
+    table = {}
+    with open(csv_path) as f:
+        for r in _csv.DictReader(f):
+            row = {"n":      [int(r["n_bin%d" % b]) for b in range(4)],
+                   "weight": [float(r["weight_bin%d" % b]) for b in range(4)]}
+            for src in ns_conf.thu_ggH_sources:
+                row[src] = [float(r["%s_bin%d" % (src, b)]) for b in range(4)]
+            table[(r["proc"], int(r["mass_gev"]), int(r["ctau_um"]), r["year"])] = row
+    return table
+
+
+_ggH_pTH_table = None
+
+
+def get_ggH_pTH_row(siginfo, year):
+    global _ggH_pTH_table
+    if _ggH_pTH_table is None:
+        _ggH_pTH_table = load_ggH_pTH_table(ns_conf.ggH_pTH_csv_path)
+    key = (siginfo.proc, siginfo.return_mass_as_int(),
+           int(round(siginfo.return_lifetime_in_unit(unit="um"))), year)
+    if key not in _ggH_pTH_table:
+        raise Exception("No ggH pT(H) table entry for %s" % (key,))
+    return _ggH_pTH_table[key]
