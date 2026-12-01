@@ -13,7 +13,7 @@ const bool scale_mc_dn = true; // Scale MC down by perc_dat?
 const bool scale = true;
 const bool data_ax = true; // Use data or MC y-axis?
 const bool scale_ratio = false; // When the ratio plot is calculated, use MC pre- or post-scale?
-const bool overlay_sig = false; // Draw signal on top?
+const bool overlay_sig = true; // Draw signal on top?
 const bool scale_sig = true; // Scale signal to match data normalization?
 const bool debug = true; // Print debug statements?
 
@@ -127,7 +127,9 @@ void init_configs(
     }},
     {"bjet", {
       {
-        "ggHToSSTodddd_tau1mm_M55_"
+        "ggHToSSTodddd_tau1mm_M55_",
+      }, {
+        "ggHToSSTodddd_tau1mm_M15_",
       }
     }}
   };
@@ -141,36 +143,38 @@ void init_configs(
       3*(4.14e-03),
     }}},
     {"bjet", {{
-      1e-2, // FIXME this isn't the right value
+      1e-3, // FIXME this isn't the right value
+    }, {
+      1e-3,
     }}}
   };
   sigxsecs = get_config_value(sigxsecs_configs, trig, "sigxsecs_configs");
 
   const map<string, vector<float>> sigBRs_configs = {
-    {"lep",  {0.001}},
-    {"bjet", {0.001}}
+    {"lep",  {0.01}},
+    {"bjet", {0.01, 0.01}}
   };
   sigBRs = get_config_value(sigBRs_configs, trig, "sigBRs_configs");
 
   const map<string, vector<string>> siglabels_configs = {
     {"lep",  {"VH, 55GeV, 10mm"}},
-    {"bjet", {"ggH, 55GeV, 1mm"}}
+    {"bjet", {"ggH, 55GeV, 1mm", "ggH, 15GeV, 1mm"}}
   };
   siglabels = get_config_value(siglabels_configs, trig, "siglabels_configs");
 
   const map<string, vector<EColor>> sigcolors_configs = {
     {"lep",  {kCyan}},
-    {"bjet", {kCyan}}
+    {"bjet", {kCyan, kMagenta}}
   };
   sigcolors = get_config_value(sigcolors_configs, trig, "sigcolors_configs");
 
   const map<string, vector<int>> sigcol_mods_configs = {
     {"lep",  {-3}},
-    {"bjet", {-3}}
+    {"bjet", {-3, -5}}
   };
   sigcol_mods = get_config_value(sigcol_mods_configs, trig, "sigcol_mods_configs");
 
-  out_fn_tag = "/uscms/home/yuqingwu/nobackup/DV-testing/26-11_HLTYields/" + trig_tag + "-OUT-PNG/";
+  out_fn_tag = "/uscms/home/yuqingwu/nobackup/DV-testing/26-12-AN-HLTPlots/" + trig_tag + "-OUT-PNG/";
 
   cout << "Loaded config:" << endl;
   cout << "  trig_tag = " << trig_tag << endl;
