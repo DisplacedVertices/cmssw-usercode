@@ -187,6 +187,8 @@ namespace corr_2d_helpers {
 
 namespace hlt_trig_helpers {
 
+  static const bool split_by_hlt = false; // Flag for whether to split histograms
+
   struct hlt_trig_info { // struct storing HLT trigger information
     int year;
     std::string path;
@@ -198,7 +200,7 @@ namespace hlt_trig_helpers {
   static const int hlt_trig_num = hlt_trig_year == 2016 ? 5 : 4; // #triggers is hard-coded to match AN
   // static const int hlt_trig_num = 11;
 
-  static const int hlt_trig_nentries = hlt_trig_num + 1; // +1 for the "all" entry
+  static const int hlt_trig_nentries = split_by_hlt ? hlt_trig_num + 1 : 1; // +1 for the "all" entry
 
 
   static const vector<hlt_trig_info> hlt_trig_AN_list = { // Store the HLT trigger information: year applicable, path, and display name
@@ -278,6 +280,11 @@ namespace hlt_trig_helpers {
   template <typename EventT>
   inline void fill_by_hlt(TH1F** hs, const EventT& event, const double val, const double w) {
     hs[0]->Fill(val, w);
+
+    if (!split_by_hlt) {
+      return;
+    }
+
     bool found_trig = false;
     for (int i = 0; i < hlt_trig_num; ++i) {
       const int path_i = hlt_path_indices[i];
