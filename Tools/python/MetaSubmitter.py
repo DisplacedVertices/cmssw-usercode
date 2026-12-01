@@ -391,7 +391,7 @@ def set_splitting(samples, dataset, jobtype='default', data_json=None, default_f
 ####
 
 def pick_samples(dataset, both_years=False,
-                 qcd=False, qcd_lep=False, ttbar=False, all_signal=False, all_lep_signal=False, all_bjet_signal=False, custom_bjet_signal=False, span_signal=False, data=False, BTagCSV_data=False, Lepton_data=False, Muon_data=False, Electron_data=False, JetHT_data=False, DisplacedJet_data=False, leptonic=False, bjet=False, splitSUSY=False, Zvv=False, met=False, diboson=False):
+                 qcd=False, qcd_lep=False, ttbar=False, all_signal=False, all_lep_signal=False, all_bjet_signal=False, custom_bjet_signal=False, lep_benchmark=False, bjet_benchmark=False, span_signal=False, data=False, BTagCSV_data=False, Lepton_data=False, Muon_data=False, Electron_data=False, JetHT_data=False, DisplacedJet_data=False, leptonic=False, bjet=False, splitSUSY=False, Zvv=False, met=False, diboson=False):
 
     if all_signal :
         sys.exit('all_signal has been replaced with all_lep_signal and all_bjet_signal, please fix and try again. Exiting.')
@@ -404,7 +404,7 @@ def pick_samples(dataset, both_years=False,
         all_lep_signal = False
         all_bjet_signal = False
 
-    argnames = 'qcd', 'qcd_lep', 'ttbar', 'all_lep_signal', 'all_bjet_signal', 'custom_bjet_signal', 'span_signal', 'data', 'BTagCSV_data', 'Lepton_data', 'Muon_data', 'Electron_data', 'JetHT_data', 'DisplacedJet_data', 'leptonic', 'bjet', 'splitSUSY', 'Zvv', 'met', 'diboson'
+    argnames = 'qcd', 'qcd_lep', 'ttbar', 'all_lep_signal', 'all_bjet_signal', 'custom_bjet_signal', 'lep_benchmark', 'bjet_benchmark', 'span_signal', 'data', 'BTagCSV_data', 'Lepton_data', 'Muon_data', 'Electron_data', 'JetHT_data', 'DisplacedJet_data', 'leptonic', 'bjet', 'splitSUSY', 'Zvv', 'met', 'diboson'
     args = dict([(a,eval(a)) for a in argnames])
     if not set(args.values()).issubset([True, False, 'only']):
         raise ValueError('arg must be one of True, False, "only"')
