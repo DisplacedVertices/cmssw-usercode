@@ -806,6 +806,17 @@ ggHToSSTobbbb_samples_20161 = [
     MCSample('ggHToSSTobbbb_tau100mm_M55_20161',    '/ggH_HToSSTobbbb_MH-125_MS-55_ctauS-100_TuneCP5_13TeV-powheg-pythia8/RunIISummer20UL16MiniAODAPVv2-106X_mcRun2_asymptotic_preVFP_v11-v2/MINIAODSIM', 261353, filter_eff=0.073),
 ]
 
+lep_benchmark_samples_20161 = \
+    [s for s in ttHToSSTo4d_samples_20161 if s.name == 'ttHToSSTo4d_tau10mm_M55_20161'] + \
+    [s for s in WplusHToSSTodddd_samples_20161 if s.name in ('WplusHToSSTodddd_tau1mm_M55_20161', 'WplusHToSSTodddd_tau10mm_M55_20161')] + \
+    [s for s in WminusHToSSTodddd_samples_20161 if s.name in ('WminusHToSSTodddd_tau1mm_M55_20161', 'WminusHToSSTodddd_tau10mm_M55_20161')] + \
+    [s for s in ZHToSSTodddd_samples_20161 if s.name in ('ZHToSSTodddd_tau1mm_M55_20161', 'ZHToSSTodddd_tau10mm_M55_20161')] + \
+    [s for s in ggZHToSSTodddd_samples_20161 if s.name in ('ggZHToSSTodddd_tau1mm_M55_20161', 'ggZHToSSTodddd_tau10mm_M55_20161')]
+
+bjet_benchmark_samples_20161 = \
+    [s for s in mfv_stopdbardbar_samples_20161 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_20161', 'mfv_stopdbardbar_tau000300um_M0400_20161')] + \
+    [s for s in mfv_signal_samples_20161 if s.name == 'mfv_neu_tau001000um_M0400_20161']
+
 all_bjet_signal_samples_20161 = mfv_signal_samples_20161 + mfv_stopdbardbar_samples_20161 + mfv_stopbbarbbar_samples_20161 + ggHToSSTodddd_samples_20161 + ggHToSSTobbbb_samples_20161 + ttHToSSTo4b_samples_20161 + ttHToSSTo4d_samples_20161 + ttHToSSTo2b2d_samples_20161 + ttHToSSTo4s_samples_20161 + VBFHToSSTo4b_samples_20161 + VBFHToSSTo4d_samples_20161 + VBFHToSSTo2b2d_samples_20161 + VBFHToSSTo4s_samples_20161
 all_lep_signal_samples_20161  = ZHToSSTodddd_samples_20161 + WplusHToSSTodddd_samples_20161 + WminusHToSSTodddd_samples_20161 + ggZHToSSTobbbb_samples_20161 + ggZHToSSTodddd_samples_20161 + ttHToSSTo4b_samples_20161 + ttHToSSTo4d_samples_20161 + ttHToSSTo2b2d_samples_20161 + ttHToSSTo4s_samples_20161 + ZHToSSTobbbb_samples_20161 + WplusHToSSTobbbb_samples_20161 + WminusHToSSTobbbb_samples_20161
 all_signal_samples_20161 = list(set(all_bjet_signal_samples_20161 + all_lep_signal_samples_20161)) # the list and set are needed to get the unique entries, to avoid double counting later on
@@ -1495,6 +1506,17 @@ ggHToSSTobbbb_samples_20162 = [
     MCSample('ggHToSSTobbbb_tau10mm_M55_20162',     '/ggH_HToSSTobbbb_MH-125_MS-55_ctauS-10_TuneCP5_13TeV-powheg-pythia8/RunIISummer20UL16MiniAODv2-106X_mcRun2_asymptotic_v17-v2/MINIAODSIM', 270165, filter_eff=0.073),
     MCSample('ggHToSSTobbbb_tau100mm_M55_20162',    '/ggH_HToSSTobbbb_MH-125_MS-55_ctauS-100_TuneCP5_13TeV-powheg-pythia8/RunIISummer20UL16MiniAODv2-106X_mcRun2_asymptotic_v17-v2/MINIAODSIM', 263700, filter_eff=0.073),
 ]
+
+lep_benchmark_samples_20162 = \
+    [s for s in ttHToSSTo4d_samples_20162 if s.name == 'ttHToSSTo4d_tau10mm_M55_20162'] + \
+    [s for s in WplusHToSSTodddd_samples_20162 if s.name in ('WplusHToSSTodddd_tau1mm_M55_20162', 'WplusHToSSTodddd_tau10mm_M55_20162')] + \
+    [s for s in WminusHToSSTodddd_samples_20162 if s.name in ('WminusHToSSTodddd_tau1mm_M55_20162', 'WminusHToSSTodddd_tau10mm_M55_20162')] + \
+    [s for s in ZHToSSTodddd_samples_20162 if s.name in ('ZHToSSTodddd_tau1mm_M55_20162', 'ZHToSSTodddd_tau10mm_M55_20162')] + \
+    [s for s in ggZHToSSTodddd_samples_20162 if s.name in ('ggZHToSSTodddd_tau1mm_M55_20162', 'ggZHToSSTodddd_tau10mm_M55_20162')]
+
+bjet_benchmark_samples_20162 = \
+    [s for s in mfv_stopdbardbar_samples_20162 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_20162', 'mfv_stopdbardbar_tau000300um_M0400_20162')] + \
+    [s for s in mfv_signal_samples_20162 if s.name == 'mfv_neu_tau001000um_M0400_20162']
 
 all_bjet_signal_samples_20162 = mfv_signal_samples_20162 + mfv_stopdbardbar_samples_20162 + mfv_stopbbarbbar_samples_20162 + ggHToSSTodddd_samples_20162 + ggHToSSTobbbb_samples_20162 + ttHToSSTo4b_samples_20162 + ttHToSSTo4d_samples_20162 + ttHToSSTo2b2d_samples_20162 + ttHToSSTo4s_samples_20162 + VBFHToSSTo4b_samples_20162 + VBFHToSSTo4d_samples_20162 + VBFHToSSTo2b2d_samples_20162 + VBFHToSSTo4s_samples_20162
 all_lep_signal_samples_20162  = ZHToSSTodddd_samples_20162 + WplusHToSSTodddd_samples_20162 + WminusHToSSTodddd_samples_20162 + ggZHToSSTobbbb_samples_20162 + ggZHToSSTodddd_samples_20162 + ttHToSSTo4b_samples_20162 + ttHToSSTo4d_samples_20162 + ttHToSSTo2b2d_samples_20162 + ttHToSSTo4s_samples_20162 + ZHToSSTobbbb_samples_20162 + WplusHToSSTobbbb_samples_20162 + WminusHToSSTobbbb_samples_20162
@@ -2244,6 +2266,17 @@ ggHToSSTobbbb_samples_2017 = [
     MCSample('ggHToSSTobbbb_tau100mm_M55_2017',     '/ggH_HToSSTobbbb_MH-125_MS-55_ctauS-100_TuneCP5_13TeV-powheg-pythia8/RunIISummer20UL17MiniAODv2-106X_mc2017_realistic_v9-v2/MINIAODSIM', 525450, filter_eff=0.073),
 ]
 
+lep_benchmark_samples_2017 = \
+    [s for s in ttHToSSTo4d_samples_2017 if s.name == 'ttHToSSTo4d_tau10mm_M55_2017'] + \
+    [s for s in WplusHToSSTodddd_samples_2017 if s.name in ('WplusHToSSTodddd_tau1mm_M55_2017', 'WplusHToSSTodddd_tau10mm_M55_2017')] + \
+    [s for s in WminusHToSSTodddd_samples_2017 if s.name in ('WminusHToSSTodddd_tau1mm_M55_2017', 'WminusHToSSTodddd_tau10mm_M55_2017')] + \
+    [s for s in ZHToSSTodddd_samples_2017 if s.name in ('ZHToSSTodddd_tau1mm_M55_2017', 'ZHToSSTodddd_tau10mm_M55_2017')] + \
+    [s for s in ggZHToSSTodddd_samples_2017 if s.name in ('ggZHToSSTodddd_tau1mm_M55_2017', 'ggZHToSSTodddd_tau10mm_M55_2017')]
+
+bjet_benchmark_samples_2017 = \
+    [s for s in mfv_stopdbardbar_samples_2017 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_2017', 'mfv_stopdbardbar_tau000300um_M0400_2017')] + \
+    [s for s in mfv_signal_samples_2017 if s.name == 'mfv_neu_tau001000um_M0400_2017']
+
 all_bjet_signal_samples_2017 = mfv_signal_samples_2017 + mfv_stopdbardbar_samples_2017 + mfv_stopbbarbbar_samples_2017 + ggHToSSTodddd_samples_2017 + ggHToSSTobbbb_samples_2017 + ttHToSSTo4b_samples_2017 + ttHToSSTo4d_samples_2017 + ttHToSSTo2b2d_samples_2017 + ttHToSSTo4s_samples_2017
 all_lep_signal_samples_2017  = ZHToSSTodddd_samples_2017 + WplusHToSSTodddd_samples_2017 + WminusHToSSTodddd_samples_2017 + ggZHToSSTobbbb_samples_2017 + ggZHToSSTodddd_samples_2017 + ttHToSSTo4b_samples_2017 + ttHToSSTo4d_samples_2017 + ttHToSSTo2b2d_samples_2017 + ttHToSSTo4s_samples_2017 + ZHToSSTobbbb_samples_2017 + WplusHToSSTobbbb_samples_2017 + WminusHToSSTobbbb_samples_2017
 all_signal_samples_2017 = list(set(all_bjet_signal_samples_2017 + all_lep_signal_samples_2017)) # the list and set are needed to get the unique entries, to avoid double counting later on
@@ -2927,6 +2960,17 @@ ggHToSSTobbbb_samples_2018 = [
     MCSample('ggHToSSTobbbb_tau10mm_M55_2018',      '/ggH_HToSSTobbbb_MH-125_MS-55_ctauS-10_TuneCP5_13TeV-powheg-pythia8/RunIISummer20UL18MiniAODv2-106X_upgrade2018_realistic_v16_L1v1-v2/MINIAODSIM', 514921, filter_eff=0.073),
     MCSample('ggHToSSTobbbb_tau100mm_M55_2018',     '/ggH_HToSSTobbbb_MH-125_MS-55_ctauS-100_TuneCP5_13TeV-powheg-pythia8/RunIISummer20UL18MiniAODv2-106X_upgrade2018_realistic_v16_L1v1-v2/MINIAODSIM', 510971, filter_eff=0.073),
 ]
+
+lep_benchmark_samples_2018 = \
+    [s for s in ttHToSSTo4d_samples_2018 if s.name == 'ttHToSSTo4d_tau10mm_M55_2018'] + \
+    [s for s in WplusHToSSTodddd_samples_2018 if s.name in ('WplusHToSSTodddd_tau1mm_M55_2018', 'WplusHToSSTodddd_tau10mm_M55_2018')] + \
+    [s for s in WminusHToSSTodddd_samples_2018 if s.name in ('WminusHToSSTodddd_tau1mm_M55_2018', 'WminusHToSSTodddd_tau10mm_M55_2018')] + \
+    [s for s in ZHToSSTodddd_samples_2018 if s.name in ('ZHToSSTodddd_tau1mm_M55_2018', 'ZHToSSTodddd_tau10mm_M55_2018')] + \
+    [s for s in ggZHToSSTodddd_samples_2018 if s.name in ('ggZHToSSTodddd_tau1mm_M55_2018', 'ggZHToSSTodddd_tau10mm_M55_2018')]
+
+bjet_benchmark_samples_2018 = \
+    [s for s in mfv_stopdbardbar_samples_2018 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_2018', 'mfv_stopdbardbar_tau000300um_M0400_2018')] + \
+    [s for s in mfv_signal_samples_2018 if s.name == 'mfv_neu_tau001000um_M0400_2018']
 
 all_bjet_signal_samples_2018 = mfv_signal_samples_2018 + mfv_stopdbardbar_samples_2018 + mfv_stopbbarbbar_samples_2018 + ggHToSSTodddd_samples_2018 + ggHToSSTobbbb_samples_2018 + ttHToSSTo4b_samples_2018 + ttHToSSTo4d_samples_2018 + ttHToSSTo2b2d_samples_2018 + ttHToSSTo4s_samples_2018
 all_lep_signal_samples_2018  = ZHToSSTodddd_samples_2018 + WplusHToSSTodddd_samples_2018 + WminusHToSSTodddd_samples_2018 + ggZHToSSTobbbb_samples_2018 + ggZHToSSTodddd_samples_2018 + ttHToSSTo4b_samples_2018 + ttHToSSTo4d_samples_2018 + ttHToSSTo2b2d_samples_2018 + ttHToSSTo4s_samples_2018 + ZHToSSTobbbb_samples_2018 + WplusHToSSTobbbb_samples_2018 + WminusHToSSTobbbb_samples_2018
