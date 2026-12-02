@@ -187,7 +187,7 @@ namespace corr_2d_helpers {
 
 namespace hlt_trig_helpers {
 
-  static const bool split_by_hlt = false; // Flag for whether to split histograms
+  static const bool split_by_hlt = true; // Flag for whether to split histograms
 
   struct hlt_trig_info { // struct storing HLT trigger information
     int year;
