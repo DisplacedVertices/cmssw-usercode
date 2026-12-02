@@ -147,6 +147,7 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_jet_nseedtrack[MAX_NJETS+1][hlt_trig_nentries];
   TH1F* h_jet_energy[hlt_trig_nentries];
   TH1F* h_jet_ht[hlt_trig_nentries];
+  TH1F* h_jet_ht_30[hlt_trig_nentries];
   TH1F* h_jet_ht_40[hlt_trig_nentries];
 
   TH1F* h_jet_pairdphi[hlt_trig_nentries];
@@ -415,6 +416,7 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
     }
     h_jet_energy[j] = fs->make<TH1F>(TString::Format("h_jet_energy%s", get_nth_hlt_tag(j).c_str()), TString::Format(";jets energy (GeV)%s;jets/10 GeV", get_nth_hlt_axislabel(j).c_str()), 200, 0, 2000);
     h_jet_ht[j] = fs->make<TH1F>(TString::Format("h_jet_ht%s", get_nth_hlt_tag(j).c_str()), TString::Format(";H_{T} of jets (GeV)%s;events/25 GeV", get_nth_hlt_axislabel(j).c_str()), 200, 0, 5000);
+    h_jet_ht_30[j] = fs->make<TH1F>(TString::Format("h_jet_ht_30%s", get_nth_hlt_tag(j).c_str()), TString::Format(";H_{T} of jets with p_{T} > 30 GeV%s;events/25 GeV", get_nth_hlt_axislabel(j).c_str()), 200, 0, 5000);
     h_jet_ht_40[j] = fs->make<TH1F>(TString::Format("h_jet_ht_40%s", get_nth_hlt_tag(j).c_str()), TString::Format(";H_{T} of jets with p_{T} > 40 GeV%s;events/25 GeV", get_nth_hlt_axislabel(j).c_str()), 200, 0, 5000);
 
     h_jet_pairdphi[j] = fs->make<TH1F>(TString::Format("h_jet_pairdphi%s", get_nth_hlt_tag(j).c_str()), TString::Format(";jet pair #Delta#phi (rad)%s;jet pairs/.063", get_nth_hlt_axislabel(j).c_str()), 100, -3.1416, 3.1416);
@@ -952,6 +954,7 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     fill_by_hlt(h_jet_phi[i], mevent, mevent->nth_jet_phi(i), w);
   }
   fill_by_hlt(h_jet_ht, mevent, mevent->jet_ht(mfv::min_jet_pt), w); // h_jet_ht->Fill(mevent->jet_ht(mfv::min_jet_pt), w);
+  fill_by_hlt(h_jet_ht_30, mevent, mevent->jet_ht(30), w);
   fill_by_hlt(h_jet_ht_40, mevent, mevent->jet_ht(40), w); // h_jet_ht_40->Fill(mevent->jet_ht(40), w);
 
   for (size_t ijet = 0; ijet < mevent->jet_id.size(); ++ijet) {
