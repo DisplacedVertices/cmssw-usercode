@@ -166,6 +166,13 @@ def make_bkg(f):
 # ---------------------------------------------------------------------------
 # Signal
 # ---------------------------------------------------------------------------
+def pTH_corr_in_minitree(siggrp):
+    f = ROOT.TFile.Open(siggrp.sig_ls[0].full_fn)
+    found = bool(f.Get("mfvMiniTree/t").GetBranch("ggH_pTH_weight"))
+    f.Close()
+    return found
+
+
 def apply_pTH_corr(h, siggrp):
     weights = thytab.get_ggH_pTH_row(siggrp, year)["weight"]
     for i in range(1, nbins + 1):
@@ -390,7 +397,8 @@ def make_sigs(f, sig_nums, sig_scales, sig_fake_corrs):
             if n_now != n_tab:
                 raise Exception("ggH pT(H) table was made from different MiniTrees: %s has %s events per bin, table %s"
                                 % (siggrp.return_nuis_key(), n_now, n_tab))
-            apply_pTH_corr(h_sig, siggrp)
+            if not pTH_corr_in_minitree(siggrp):
+                apply_pTH_corr(h_sig, siggrp)
 
         for i in range(1, h_sig.GetNbinsX() + 1):
             if h_sig.GetBinContent(i) < 0:
@@ -488,7 +496,7 @@ def write_sig_updown(f, nuis_ls, siggrp, sig_scales, sig_fake_corrs, sig_id):
 
         for h in [h_sig_up, h_sig_dn]:
             move_overflow_into_last_bin(h)
-            if siggrp.proc in config.sig["pTH_corr_procs"]:
+            if siggrp.proc in config.sig["pTH_corr_procs"] and not pTH_corr_in_minitree(siggrp):
                 apply_pTH_corr(h, siggrp)
             if r_f_corr is not None:
                 h.Scale(float(r_f_corr))

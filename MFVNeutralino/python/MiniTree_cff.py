@@ -11,6 +11,7 @@ mfvMiniTree = cms.EDAnalyzer('MFVMiniTreer',
                              event_src = cms.InputTag('mfvEvent'),
                              vertex_src = cms.InputTag('mfvSelectedVerticesTight'),
                              weight_src = cms.InputTag('mfvWeight'),
+                             ggH_pTH_weight_src = cms.InputTag('mfvWeight', 'ggHpTHweight'),
                              save_tracks = cms.bool(True),
                              no_tree = cms.bool(False)
                              )
