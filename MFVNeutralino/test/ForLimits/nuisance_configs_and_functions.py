@@ -123,12 +123,11 @@ def get_vtx_reco_TM(nuis_name, siginfo, debug_mode=False):
 
 def get_pileup(nuis_name, siginfo, debug_mode=False):
     if siginfo.trig_type == "lep":
-        # AN Sec 6.2.6 quotes 3%, 4%, 6% on the old 3-bin binning; the 4th bin is extrapolated
-        nuis = sth.NuisanceInfo(nuis_name, [1.03, 1.04, 1.06, 1.06], make_updn=False,
+        nuis = sth.NuisanceInfo(nuis_name, [1.03, 1.04, 1.05, 1.05], make_updn=False,
                                 sep_yrs=False, corr=True, nbins=siginfo.nbins,
                                 extrapolate_last=True, owner=siginfo.return_nuis_key())
     elif siginfo.trig_type == "bjet":
-        nuis = sth.NuisanceInfo(nuis_name, 1.03, make_updn=False,
+        nuis = sth.NuisanceInfo(nuis_name, 1.03 if siginfo.proc.startswith("mfv_") else 1.04, make_updn=False,
                                 sep_yrs=False, corr=True, nbins=siginfo.nbins, extrapolate_last=False)
     else:
         raise Exception("Could not add pileup")
