@@ -13,6 +13,12 @@ template_norms = {
         "lep": 0.0544,
         "bjet": 1.024,
     },
+    # Statistical uncertainty of n2v_5x5_run2: "5x5 pred." in the "Total" column of the AN data tables
+    # (Tables 31 lep and 32 displacement in the 2026-12-04 AN). Enters the cards as bkg_norm_stat.
+    "n2v_5x5_run2_unc": {
+        "lep": 0.0024,
+        "bjet": 0.016,
+    },
     "n2v_era_split": {
         "lep": ("3x4", [10.417, 9.410, 45.285, 78.112]),
         "bjet": ("4x4", [21.117, 21.131, 32.062, 58.174]),
@@ -31,16 +37,6 @@ template_norms = {
     },
     "old_lumis": [19664., 16978., 40610., 59683.], # Derived from AnalysisConstants.h. I feel like if these != new lumis, we need corrections.
 }
-
-
-# n2v_uncs disabled until real uncertainties measured after unblinding.
-# To re-enable: fill values below, uncomment, add "n2v_unc" to nuis_bkg.
-#
-# n2v_uncs = {
-#     "lep":  [0.0001, 0.0001, 0.0001, 0.0001],
-#     "bjet": [0.0001, 0.0001, 0.0001, 0.0001],
-# }
-n2v_uncs = None  # sentinel; code must not use this until real values are filled
 
 
 lumi_lit_corrs = {
