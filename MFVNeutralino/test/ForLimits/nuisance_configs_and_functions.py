@@ -185,13 +185,11 @@ def get_calo_inef(nuis_name, siginfo, debug_mode=False):
                              sep_yrs=True, corr=True, nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
 
 
-def get_qcd_scale_ren_ggH(nuis_name, siginfo, debug_mode=False):
-    """QCD renormalization scale theory uncertainty for ggH (2%, year- and bin-correlated)."""
-    if "ggH" not in siginfo.proc:
-        raise Exception("QCDscale_ren_ggH is a ggH-only uncertainty, got " + siginfo.proc)
-
-    return [sth.NuisanceInfo(nuis_name, 1.02, make_updn=False, sep_yrs=False, corr=True,
-                             nbins=siginfo.nbins, ana_spec=False, add_era_tags=False, extrapolate_last=False)]
+def get_thu_ggH(nuis_name, siginfo, debug_mode=False):
+    row = thytab.get_ggH_pTH_row(siginfo, year)
+    return [sth.NuisanceInfo("%s_%s" % (nuis_name, src), row[src], make_updn=False, sep_yrs=False, corr=True,
+                             nbins=siginfo.nbins, ana_spec=False, add_era_tags=False, extrapolate_last=False)
+            for src in ns_conf.thu_ggH_sources]
 
 
 def get_qcd_scale_fac_VH(nuis_name, siginfo, debug_mode=False):

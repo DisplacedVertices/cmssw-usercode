@@ -24,6 +24,7 @@ namespace mfv {
     event = 0;
     gen_flavor_code = pass_hlt = npv = npu = njets = ncalojets = nvtx = ntk0 = ntk1 = 0;
     l1_htt = l1_myhtt = l1_myhttwbug = hlt_ht = bsx = bsy = bsz = bsdxdz = bsdydz = pvx = pvy = pvz = weight = ren_weight_up = ren_weight_dn = fac_weight_up = fac_weight_dn = x0 = y0 = z0 = bs2derr0 = rescale_bs2derr0 = x1 = y1 = z1 = bs2derr1 = rescale_bs2derr1 = met = 0;
+    ggH_pTH_weight = 1;
     costhtkonlymombs0 = 0;
     costhtkonlymombs1 = 0;
     costhtksjetsntkmombs0 = 0;
@@ -410,6 +411,7 @@ namespace mfv {
     tree->Branch("ren_weight_dn", &nt.ren_weight_dn);
     tree->Branch("fac_weight_up", &nt.fac_weight_up);
     tree->Branch("fac_weight_dn", &nt.fac_weight_dn);
+    tree->Branch("ggH_pTH_weight", &nt.ggH_pTH_weight);
     tree->Branch("njets", &nt.njets);
     tree->Branch("jet_pt", nt.jet_pt, "jet_pt[njets]/F");
     tree->Branch("jet_eta", nt.jet_eta, "jet_eta[njets]/F");
@@ -549,6 +551,8 @@ namespace mfv {
     tree->SetBranchAddress("ren_weight_dn", &nt.ren_weight_dn);
     tree->SetBranchAddress("fac_weight_up", &nt.fac_weight_up);
     tree->SetBranchAddress("fac_weight_dn", &nt.fac_weight_dn);
+    if (tree->GetBranch("ggH_pTH_weight"))
+      tree->SetBranchAddress("ggH_pTH_weight", &nt.ggH_pTH_weight);
     tree->SetBranchAddress("njets", &nt.njets);
     tree->SetBranchAddress("jet_pt", nt.jet_pt);
     tree->SetBranchAddress("jet_eta", nt.jet_eta);

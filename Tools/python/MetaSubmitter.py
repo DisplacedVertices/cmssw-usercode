@@ -138,6 +138,11 @@ def ttH_duplicate_check_modifier(sample):
         return ["process.source.duplicateCheckMode = cms.untracked.string('noDuplicateCheck')"], []
     return [], []
 
+def ggH_pTH_weight_modifier(sample):
+    if sample.name.startswith('ggHToSS'):
+        return ["process.mfvWeight.weight_ggH_pTH = True"], []
+    return [], []
+
 class event_veto_modifier:
     def __init__(self, d, filter_path):
         self.d = d
@@ -507,4 +512,5 @@ __all__ = [
     'chain_modifiers',
     'secondary_files_modifier',
     'ttH_duplicate_check_modifier',
+    'ggH_pTH_weight_modifier',
     ]

@@ -4,6 +4,7 @@
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
+#include "DataFormats/Math/interface/deltaR.h"
 #include "JMTucker/Formats/interface/MergeablePOD.h"
 #include "JMTucker/MFVNeutralinoFormats/interface/Event.h"
 #include "JMTucker/MFVNeutralinoFormats/interface/VertexAux.h"
@@ -38,6 +39,11 @@ class MFVWeightProducer : public edm::EDProducer {
     const std::vector<double> npv_weights;
     double npv_weight(int mc_npu) const;
     const std::vector<int> misc_weight_indices;
+    const bool weight_ggH_pTH;
+    const std::vector<double> ggH_pTH_edges;
+    const std::vector<std::vector<double>> ggH_pTH_ratios;
+    std::vector<double> ggH_pTH_logcenters;
+    double ggH_pTH_weight(const MFVEvent&) const;
     const bool apply_lepsf;
     const bool apply_roccor;
     const bool produce_variation_weights;
@@ -83,6 +89,11 @@ MFVWeightProducer::MFVWeightProducer(const edm::ParameterSet& cfg)
   weight_npv(cfg.getParameter<bool>("weight_npv")),
   npv_weights(cfg.getParameter<std::vector<double> >("npv_weights")),
   misc_weight_indices(cfg.getParameter<std::vector<int>>("misc_weight_indices")),
+  weight_ggH_pTH(cfg.getParameter<bool>("weight_ggH_pTH")),
+  ggH_pTH_edges(cfg.getParameter<std::vector<double>>("ggH_pTH_edges")),
+  ggH_pTH_ratios({cfg.getParameter<std::vector<double>>("ggH_pTH_ratios_1j"),
+                  cfg.getParameter<std::vector<double>>("ggH_pTH_ratios_2j"),
+                  cfg.getParameter<std::vector<double>>("ggH_pTH_ratios_3j")}),
   apply_lepsf(cfg.getParameter<bool>("apply_lepsf")),
   apply_roccor(cfg.getParameter<bool>("apply_roccor")),
   produce_variation_weights(cfg.getParameter<bool>("produce_variation_weights")),
@@ -98,6 +109,17 @@ MFVWeightProducer::MFVWeightProducer(const edm::ParameterSet& cfg)
     throw cms::Exception("Configuration", "can only set one of weight_gen, weight_gen_sign_only");
 
   produces<double>();
+  produces<double>("ggHpTHweight");
+
+  if (ggH_pTH_edges.size() < 2)
+    throw cms::Exception("Configuration", "ggH_pTH_edges needs at least two edges");
+  for (const auto& r : ggH_pTH_ratios)
+    if (r.size() != ggH_pTH_edges.size() - 1)
+      throw cms::Exception("Configuration", "each ggH_pTH_ratios vector needs one entry per ggH_pTH_edges bin");
+  // The ratios are given per pT(H) bin. ggH_pTH_weight interpolates them linearly in log(pT(H)) between the bin
+  // centers (geometric means of the edges), so the weight has no steps at the bin edges. See PR #48.
+  for (size_t i = 0; i + 1 < ggH_pTH_edges.size(); ++i)
+    ggH_pTH_logcenters.push_back(0.5 * (log(ggH_pTH_edges[i]) + log(ggH_pTH_edges[i+1])));
 
   // Nominal lepton outputs are raw scale factors, not event weights.
   produces<double>("leprecoSF");
@@ -191,6 +213,36 @@ double MFVWeightProducer::npv_weight(int mc_npv) const {
 }
 
 
+double MFVWeightProducer::ggH_pTH_weight(const MFVEvent& mevent) const {
+  const double px = mevent.gen_lsp_pt[0] * cos(mevent.gen_lsp_phi[0]) + mevent.gen_lsp_pt[1] * cos(mevent.gen_lsp_phi[1]);
+  const double py = mevent.gen_lsp_pt[0] * sin(mevent.gen_lsp_phi[0]) + mevent.gen_lsp_pt[1] * sin(mevent.gen_lsp_phi[1]);
+  const double x = log(std::max(hypot(px, py), ggH_pTH_edges.front()));
+
+  int njets = 0;
+  for (const TLorentzVector& jet : mevent.gen_jets) {
+    if (jet.Pt() <= 30)
+      continue;
+    bool from_s = false;
+    for (const TLorentzVector& d : mevent.gen_daughters) {
+      if (reco::deltaR(jet.Eta(), jet.Phi(), d.Eta(), d.Phi()) < 0.4) {
+        from_s = true;
+        break;
+      }
+    }
+    if (!from_s)
+      ++njets;
+  }
+
+  // The ratios exist for 1, 2 and >= 3 extra gen jets (pT > 30 GeV, not within dR 0.4 of an S daughter).
+  // 0-jet events use the 1-jet ratios, as in the derivation (PR #48).
+  const std::vector<double>& r = ggH_pTH_ratios[std::min(std::max(njets, 1), 3) - 1];
+  const std::vector<double>& c = ggH_pTH_logcenters;
+  if (x <= c.front()) return r.front();
+  if (x >= c.back()) return r.back();
+  const size_t i = std::upper_bound(c.begin(), c.end(), x) - c.begin() - 1;
+  return r[i] + (r[i+1] - r[i]) * (x - c[i]) / (c[i+1] - c[i]);
+}
+
 double MFVWeightProducer::run (const std::unique_ptr<correction::CorrectionSet>& cset, const std::string& key, const std::map<std::string, correction::Variable::Type>& values) const {
   correction::Correction::Ref sf = cset->at(key);
   std::vector<correction::Variable::Type> inputs;
@@ -215,6 +267,7 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
     printf("MFVWeight: r,l,e: %u, %u, %llu  ", event.id().run(), event.luminosityBlock(), event.id().event());
 
   std::unique_ptr<double> weight(new double(1.));
+  std::unique_ptr<double> ggHpTHweight(new double(1.));
   std::unique_ptr<double> weightPUUp(new double(1.));
   std::unique_ptr<double> weightPUDown(new double(1.));
   std::unique_ptr<double> leprecoSF(new double(1.));
@@ -339,6 +392,13 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
         if (prints)
           printf("misc weight %i: %g  ", mwi, w);
         *weight *= w;
+      }
+
+      if (weight_ggH_pTH) {
+        *ggHpTHweight = ggH_pTH_weight(*mevent);
+        if (prints)
+          printf("ggH pT(H) weight: %g  ", *ggHpTHweight);
+        *weight *= *ggHpTHweight;
       }
       //std::cout << "Before Lepton SFs" << std::endl;
       //Lepton SF workspace
@@ -714,6 +774,7 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
     printf("total weight: %g\n", *weight);
 
   event.put(std::move(weight));
+  event.put(std::move(ggHpTHweight), "ggHpTHweight");
   event.put(std::move(leprecoSF), "leprecoSF");
   event.put(std::move(lepidSF), "lepidSF");
   event.put(std::move(lepisoSF), "lepisoSF");

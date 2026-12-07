@@ -42,6 +42,7 @@ namespace mfv {
     float ren_weight_dn;
     float fac_weight_up;
     float fac_weight_dn;
+    float ggH_pTH_weight;
     unsigned char njets;
     float jet_pt[50];
     float jet_eta[50];
