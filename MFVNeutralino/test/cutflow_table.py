@@ -4,7 +4,6 @@ import os, sys, re, math, glob, argparse
 from collections import OrderedDict
 from JMTucker.Tools.ROOTTools import ROOT
 from JMTucker.Tools import Samples
-from JMTucker.Tools.Sample import sumw_from_file
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ForLimits'))
 from sig_and_bkg_configs import template_norms
 
@@ -17,7 +16,7 @@ labels = {
     'OfflineTrigger': 'Offline trigger selection',
     'LeptonHTVeto':   'Lepton and HT trigger vetoes',
     'METFilters':     'MET filters',
-    'OneVertex':      '>= 1 vertex',
+    'OneVertex':      '>= 1 vertex (>= 3 tracks, inside beampipe)',
     'Dbv':            '  dBV',
     'Ntracks':        '  Ntracks',
     'DbvErr':         '  sigma(dBV)',
@@ -53,8 +52,9 @@ for fn in fns:
     if row_names is None:
         row_names = names
     assert names == row_names, (fn, names)
-    norm = sample.xsec * template_norms['lumi'][args.channel][eras.index(era)]
-    scale = norm / sumw_from_file(f, 'mfvWeight/h_sums')
+    lumi = template_norms['lumi'][args.channel][eras.index(era)]
+    norm = sample.xsec * lumi
+    scale = sample.partial_weight(f) * lumi
     p = points.setdefault(point_name(sample.name), dict((n, [0., 0., 0]) for n in names))
     def sums(cut):
         h = ROOT.TH1D('h_sums_cutflow', '', 1, 0, 1)
@@ -107,14 +107,15 @@ if args.latex:
     print r'\hline'
     print r'\end{tabular}'
 else:
+    w = max(len(labels.get(n, n)) for n in row_names)
     for pname, p in points.items():
         print pname
-        print '  %-30s %24s %22s %10s %10s' % ('selection', 'yield', 'cumul.', 'relative', 'events')
+        print '  %-*s %24s %22s %10s %10s' % (w, 'selection', 'yield', 'cumul.', 'relative', 'events')
         prev = None
         for n in row_names:
             v, e, raw = p[n]
             tot = p[row_names[0]][0]
             rel = v / prev if prev else 1.
-            print '  %-30s %24s %22s %10s %10i' % (labels.get(n, n), pm(v, e), pm(v / tot, e / tot**2), sig(rel), raw)
+            print '  %-*s %24s %22s %10s %10i' % (w, labels.get(n, n), pm(v, e), pm(v / tot, e / tot**2), sig(rel), raw)
             prev = v
         print
