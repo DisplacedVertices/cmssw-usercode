@@ -116,6 +116,8 @@ MFVWeightProducer::MFVWeightProducer(const edm::ParameterSet& cfg)
   for (const auto& r : ggH_pTH_ratios)
     if (r.size() != ggH_pTH_edges.size() - 1)
       throw cms::Exception("Configuration", "each ggH_pTH_ratios vector needs one entry per ggH_pTH_edges bin");
+  // The ratios are given per pT(H) bin. ggH_pTH_weight interpolates them linearly in log(pT(H)) between the bin
+  // centers (geometric means of the edges), so the weight has no steps at the bin edges. See PR #48.
   for (size_t i = 0; i + 1 < ggH_pTH_edges.size(); ++i)
     ggH_pTH_logcenters.push_back(0.5 * (log(ggH_pTH_edges[i]) + log(ggH_pTH_edges[i+1])));
 
@@ -221,15 +223,18 @@ double MFVWeightProducer::ggH_pTH_weight(const MFVEvent& mevent) const {
     if (jet.Pt() <= 30)
       continue;
     bool from_s = false;
-    for (const TLorentzVector& d : mevent.gen_daughters)
+    for (const TLorentzVector& d : mevent.gen_daughters) {
       if (reco::deltaR(jet.Eta(), jet.Phi(), d.Eta(), d.Phi()) < 0.4) {
         from_s = true;
         break;
       }
+    }
     if (!from_s)
       ++njets;
   }
 
+  // The ratios exist for 1, 2 and >= 3 extra gen jets (pT > 30 GeV, not within dR 0.4 of an S daughter).
+  // 0-jet events use the 1-jet ratios, as in the derivation (PR #48).
   const std::vector<double>& r = ggH_pTH_ratios[std::min(std::max(njets, 1), 3) - 1];
   const std::vector<double>& c = ggH_pTH_logcenters;
   if (x <= c.front()) return r.front();

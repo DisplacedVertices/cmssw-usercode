@@ -95,6 +95,6 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     cs = CondorSubmitter('CutFlow' + version,
                          ex = year,
                          dataset = dataset,
-                         pset_modifier = chain_modifiers(per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier),
+                         pset_modifier = chain_modifiers(per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier),
                          )
     cs.submit_all(samples)

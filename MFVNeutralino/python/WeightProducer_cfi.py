@@ -49,6 +49,8 @@ mfvWeight = cms.EDProducer('MFVWeightProducer',
                            weight_npv = cms.bool(False),
                            npv_weights = cms.vdouble(),
                            misc_weight_indices = cms.vint32(),
+                           # ggH pT(H) weight: NNLOPS (HJ-MiNLO, normalized to N3LO) / POWHEG+Pythia as produced, at generator level,
+                           # per pT(H) bin (edges) and per number of extra gen jets (1, 2, >= 3). Derivation: PR #48.
                            weight_ggH_pTH = cms.bool(False),
                            ggH_pTH_edges = cms.vdouble(100.0, 120.0, 140.0, 160.0, 180.0, 200.0, 225.0, 250.0, 280.0, 320.0, 380.0, 450.0, 600.0, 1500.0),
                            ggH_pTH_ratios_1j = cms.vdouble(0.9047422944733913, 0.9118508545996532, 0.854037059589201, 0.8425055534852021, 0.8606675328799522, 0.7914166138074096, 0.6997657574861095, 0.717412895938598, 0.6343182463950245, 0.6003785675292814, 0.5796589345612941, 0.47057260419270974, 0.4622456814687563),
