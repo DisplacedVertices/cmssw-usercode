@@ -6,9 +6,18 @@ template_norms = {
         "lep": [52.19, 77.35, 442.23, 694.77],
         "bjet": [1004.1395, 434.13558, 187.79967, 276.98182],
     },
+    # Run 2 5x5 predicted yield N*_5x5 = N_2v,tot * (N_1v,5 / N_1v,tot)^2 from the Run 2 total
+    # 1-vertex and 2-vertex data yields ("Total" column of the AN data tables, AN Sec. 5.2 and Eq. 2).
+    # This is not the sum of the per-era predictions (0.0559 lep, 1.113 bjet).
     "n2v_5x5_run2": {
-        "lep": 0.00220 + 0.00208 + 0.01859 + 0.03306,
-        "bjet": 0.14665 + 0.13089 + 0.31056 + 0.52454,
+        "lep": 0.0544,
+        "bjet": 1.024,
+    },
+    # Statistical uncertainty of n2v_5x5_run2: "5x5 pred." in the "Total" column of the AN data tables
+    # (Tables 31 lep and 32 displacement in the 2026-12-04 AN). Enters the cards as bkg_norm_stat.
+    "n2v_5x5_run2_unc": {
+        "lep": 0.0024,
+        "bjet": 0.016,
     },
     "n2v_era_split": {
         "lep": ("3x4", [10.417, 9.410, 45.285, 78.112]),
@@ -30,16 +39,6 @@ template_norms = {
 }
 
 
-# n2v_uncs disabled until real uncertainties measured after unblinding.
-# To re-enable: fill values below, uncomment, add "n2v_unc" to nuis_bkg.
-#
-# n2v_uncs = {
-#     "lep":  [0.0001, 0.0001, 0.0001, 0.0001],
-#     "bjet": [0.0001, 0.0001, 0.0001, 0.0001],
-# }
-n2v_uncs = None  # sentinel; code must not use this until real values are filled
-
-
 lumi_lit_corrs = {
     "lumi_13TeV_1516_l":     {"2016": 1.0118, "2017": None,   "2018": None  },
     "lumi_13TeV_151617_l":   {"2016": 1.0004, "2017": 1.0055, "2018": None  },
@@ -50,6 +49,13 @@ lumi_lit_corrs = {
 bkg_norm_uncs = {
     "lep":  1.17,
     "bjet": 1.32,
+}
+
+# Signal contamination of the background normalization (AN Sec. 6.3.2): one-sided, +X% / -0%.
+# Normalization component only; a shape component will be added once that study is final.
+sig_cont_uncs = {
+    "lep":  1.07,
+    "bjet": 1.01,
 }
 
 bkg_shape_uncs = {

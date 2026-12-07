@@ -42,7 +42,7 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
         if is_mc:
             #samples = pick_samples(dataset, qcd=True, ttbar=True, all_signal=False, data=True, bjet=False) # no data currently; no sliced ttbar since inclusive is used
             samples = pick_samples(dataset, all_bjet_signal=True, qcd=True, ttbar=True)
-            pset_modifier = chain_modifiers(per_sample_pileup_weights_modifier())
+            pset_modifier = chain_modifiers(per_sample_pileup_weights_modifier(), ggH_pTH_weight_modifier)
         else:
             #samples = pick_samples(dataset, qcd=True, ttbar=True, all_signal=False, data=True, bjet=False) # no data currently; no sliced ttbar since inclusive is used
             samples = pick_samples(dataset, BTagCSV_data=True, DisplacedJet_data=True)

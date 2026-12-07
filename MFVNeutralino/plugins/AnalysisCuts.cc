@@ -68,6 +68,7 @@ private:
   const bool require_trig_obj_match;
   const bool require_gen_sumdbv;
   const bool require_bjet_psel;
+  const bool require_trig_offline_cuts;
   const bool require_isomu27;
   const bool study_btag_sf;
   const int  study_btag_sfvar;
@@ -149,6 +150,7 @@ MFVAnalysisCuts::MFVAnalysisCuts(const edm::ParameterSet& cfg)
     require_trig_obj_match(cfg.getParameter<bool>("require_trig_obj_match")),
     require_gen_sumdbv(cfg.getParameter<bool>("require_gen_sumdbv")),
     require_bjet_psel(cfg.getParameter<bool>("require_bjet_psel")),
+    require_trig_offline_cuts(cfg.getParameter<bool>("require_trig_offline_cuts")),
     require_isomu27(cfg.getParameter<bool>("require_isomu27")),
     study_btag_sf(cfg.getParameter<bool>("study_btag_sf")),
     study_btag_sfvar(cfg.getParameter<int>("study_btag_sfvar")),
@@ -771,31 +773,37 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
     case mfv::b_HLT_PFHT1050 :
       {
         if(year != 2017 && year != 2018) return false;
+        if(!require_trig_offline_cuts) return true;
         return mevent->jet_ht(40) >= 1200 && mevent->njets(20) >= 4;
       }
     case mfv::b_HLT_PFHT800 :
       {
         if(year != 20161 && year != 20162) return false;
+        if(!require_trig_offline_cuts) return true;
         return mevent->jet_ht(40) >= 1000 && mevent->njets(20) >= 4;
       }
     case mfv::b_HLT_PFHT900 :
       {
         if(year != 20161 && year != 20162) return false;
+        if(!require_trig_offline_cuts) return true;
         return mevent->jet_ht(40) >= 1000 && mevent->njets(20) >= 4;
       }
     case mfv::b_HLT_PFJet450 :
       {
         if(year != 20161 && year != 20162) return false;
+        if(!require_trig_offline_cuts) return true;
         return mevent->jet_ht(40) >= 1000 && mevent->njets(20) >= 4;
       }
     case mfv::b_HLT_AK8PFJet450 :
       {
         if(year != 20161 && year != 20162) return false;
+        if(!require_trig_offline_cuts) return true;
         return mevent->jet_ht(40) >= 1000 && mevent->njets(20) >= 4;
       }
     case mfv::b_HLT_DoublePFJets100MaxDeta1p6_DoubleCaloBTagCSV_p33 :
         {
             if(year != 2017) return false;
+            if(!require_trig_offline_cuts) return true;
             if(require_bjet_psel and sel_btags_hard < 2) return false;
 
             for(int j0 = 0; j0 < njets; ++j0){
@@ -814,6 +822,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
     case mfv::b_HLT_PFHT300PT30_QuadPFJet_75_60_45_40_TriplePFBTagCSV_3p0 :
         {
             if(year != 2017) return false;
+            if(!require_trig_offline_cuts) return true;
             if(jet_ht_check_30 < 350 || njets < 4) return false;
             if(require_bjet_psel and sel_btags < 3) return false;
 
@@ -842,6 +851,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
             //std::cout << "\nTesting b_HLT_DoublePFJets116MaxDeta1p6_DoubleCaloBTagDeepCSV_p71" << std::endl;
             //printf("year: %i   sel_btags_hard: %i   pt0: %f    pt1: %f  \n", year, sel_btags_hard, jet_pt_checks[0], jet_pt_checks[1]);
             if(year != 2018) return false;
+            if(!require_trig_offline_cuts) return true;
             if(require_bjet_psel and sel_btags_hard < 2) return false;
 
             for(int j0 = 0; j0 < njets; ++j0){
@@ -865,6 +875,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
             //printf("year: %i   jet_ht_check: %f   njets: %i    sel_btags: %i \n", year, jet_ht_check_30, njets, sel_btags);
             //printf("pt0: %f   pt1: %f   pt2: %f   pt3: %f  \n", jet_pt_checks[0], jet_pt_checks[1], jet_pt_checks[2], jet_pt_checks[3]);
             if(year != 2018) return false;
+            if(!require_trig_offline_cuts) return true;
             if(jet_ht_check_30 < 425 || njets < 4) return false;
             if(require_bjet_psel and sel_btags < 3) return false;
 
@@ -894,6 +905,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
             //std::cout << "\nTesting b_HLT_HT430_DisplacedDijet40_DisplacedTrack" << std::endl;
             //printf("year: %i   jet_ht_check: %f   pfjet_ngood[0]: %i  \n", year, jet_ht_check_40, pfjet_ngood[0]);
             if(year != 2018 && year != 2017) return false;
+            if(!require_trig_offline_cuts) return true;
             if(alt_calo_ht < 430 || ncalojets < 2 || calojet_ngood[0] < 2) return false;
 
             passed_kinematics = true;
@@ -905,6 +917,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
             //std::cout << "\nTesting b_HLT_HT650_DisplacedDijet60_Inclusive" << std::endl;
             //printf("year: %i   jet_ht_check: %f   pfjet_ngood[1]: %i  \n", year, jet_ht_check_40, pfjet_ngood[1]);
             if(year != 2018 && year != 2017) return false;
+            if(!require_trig_offline_cuts) return true;
             if(alt_calo_ht < 650 || ncalojets < 2 || calojet_ngood[1] < 2) return false;
 
             passed_kinematics = true;
@@ -916,6 +929,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
     case mfv::b_HLT_HT350_DisplacedDijet40_DisplacedTrack :
        {
             if(year != 20161 && year != 20162) return false;
+            if(!require_trig_offline_cuts) return true;
             if(alt_calo_ht < 470 || ncalojets < 2) return false;
 
             for(int j0 = 0; j0 < ncalojets; ++j0){
@@ -931,6 +945,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
     case mfv::b_HLT_HT650_DisplacedDijet80_Inclusive :
        {
             if(year != 20161 && year != 20162) return false;
+            if(!require_trig_offline_cuts) return true;
             if(alt_calo_ht < 800 || ncalojets < 2) return false;
 
             for(int j0 = 0; j0 < ncalojets; ++j0){
@@ -946,6 +961,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
     case mfv::b_HLT_QuadJet45_TripleBTagCSV_p087 :
        {
             if(year != 20161 && year != 20162) return false;
+            if(!require_trig_offline_cuts) return true;
             if(njets < 4) return false;
             if(sel_btags < 3) return false;
 
@@ -973,6 +989,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
     case mfv::b_HLT_DoubleJet90_Double30_TripleBTagCSV_p087 :
        {
             if(year != 20161 && year != 20162) return false;
+            if(!require_trig_offline_cuts) return true;
             if(njets < 4) return false;
             if(sel_btags < 3) return false;
 
@@ -999,6 +1016,7 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
     case mfv::b_HLT_DoubleJetsC100_DoubleBTagCSV_p014_DoublePFJetsC100MaxDeta1p6 :
         {
             if(year != 20161 && year != 20162) return false;
+            if(!require_trig_offline_cuts) return true;
             if(sel_btags_hard < 2) return false;
 
             for(int j0 = 0; j0 < njets; ++j0){
@@ -1048,6 +1066,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
   case mfv::b_HLT_Ele27_WPTight_Gsf : //for 2016
     {
     if (year != 20161 && year !=20162) return false;
+    if (!require_trig_offline_cuts) return true;
     for(int ie =0; ie < nelectrons; ++ie){
       if (mevent->electron_pt[ie] < 30) continue; //for 2016
       if (mevent->electron_ID[ie][3] == 1) {
@@ -1064,6 +1083,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
   case mfv::b_HLT_Ele35_WPTight_Gsf : //for 2017
     {
     if (year != 2017) return false;
+    if (!require_trig_offline_cuts) return true;
     for(int ie =0; ie < nelectrons; ++ie){
       if (mevent->electron_pt[ie] < 38) continue; //for 2017
       if (mevent->electron_ID[ie][3] == 1) {
@@ -1080,6 +1100,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
   case mfv::b_HLT_Ele32_WPTight_Gsf : //for 2018
     {
       if (year != 2018) return false;
+      if (!require_trig_offline_cuts) return true;
       for(int ie =0; ie < nelectrons; ++ie){
         if (mevent->electron_pt[ie] < 35) continue; //for 2018
 	      if (mevent->electron_ID[ie][3] == 1) {
@@ -1097,6 +1118,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
   case mfv::b_HLT_IsoMu27 : //for 2017
     {
     if (year != 2017) return false;
+    if (!require_trig_offline_cuts) return true;
     for(int im =0; im < nmuons; ++im) {
       if (mevent->muon_pt[im] < 30) continue; //for 2017
       if (mevent->muon_ID[im][1] == 1) {
@@ -1117,6 +1139,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
   case mfv::b_HLT_IsoMu24 : //for 2016,2018
     {
       if (year != 20161 && year != 20162 && year != 2018) return false;
+      if (!require_trig_offline_cuts) return true;
       for(int im =0; im < nmuons; ++im) {
         if (mevent->muon_pt[im] < 27) continue; //for 2016,2018
 	      if (mevent->muon_ID[im][1] == 1) {
@@ -1137,6 +1160,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
   
   case mfv::b_HLT_Mu50 :
     {
+      if (!require_trig_offline_cuts) return true;
       for(int im=0; im < nmuons; ++im) {
 	    if (mevent->muon_pt[im] < 53) continue;
 	      if (mevent->muon_ID[im][1] == 1) {
@@ -1157,6 +1181,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
     
   case mfv::b_HLT_Ele115_CaloIdVT_GsfTrkIdT :
     {
+      if (!require_trig_offline_cuts) return true;
       for(int ie =0; ie < nelectrons; ++ie){
 	      if (mevent->electron_pt[ie] < 120) continue;
 	      if (mevent->electron_ID[ie][3] == 1) {
@@ -1173,6 +1198,7 @@ bool MFVAnalysisCuts::satisfiesLepTrigger(edm::Handle<MFVEvent> mevent, size_t t
     
   case  mfv::b_HLT_Ele50_CaloIdVT_GsfTrkIdT_PFJet165 :
     {
+      if (!require_trig_offline_cuts) return true;
       for(int ie =0; ie < nelectrons; ++ie){
 	      if (mevent->electron_pt[ie] < 55) continue;
 	      if (mevent->electron_ID[ie][3] == 1) {

@@ -58,6 +58,7 @@ nuisance_tables:
   vtx_reco_TM:    "NuisTabStore_TrkMvr/pickle"
   disp_trig_uncerts: "NuisTabStore_7p4p1/pickle"
   fac_scale_VH_csv: "TheoryTables/fac_scale_shape_bins.csv"
+  ggH_pTH_csv:      "TheoryTables/ggH_pTH_bins.csv"
 
 # ---- Observed events (set to 0 for blind analysis) -----------
 observations:

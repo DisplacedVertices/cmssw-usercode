@@ -120,9 +120,10 @@ sig = {
             "channels": frozenset(["lep"]),
         },
         # Process-specific theory systematics (year- and bin-correlated, no CMS_EXO24035_ prefix)
-        "qcd_scale_ren_ggH": {"procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]), "channels": None},
+        "thu_ggH":           {"procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]), "channels": None},
         "qcd_scale_fac_VH":  {"procs": frozenset(["VHToSSTodddd", "VHToSSTobbbb"]),   "channels": None},
     },
+    "pTH_corr_procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]),
 }
 
 for _ch in ("lep", "bjet"):
@@ -204,6 +205,7 @@ nuisance_table_paths = {
     "vtx_reco_TM":       _abs(_cfg["nuisance_tables"]["vtx_reco_TM"]),
     "disp_trig_uncerts": _abs(_cfg["nuisance_tables"]["disp_trig_uncerts"]),
     "fac_scale_VH_csv": _abs(_cfg["nuisance_tables"]["fac_scale_VH_csv"]),
+    "ggH_pTH_csv":      _abs(_cfg["nuisance_tables"]["ggH_pTH_csv"]),
 }
 
 # --------------------------------------------------------------------------

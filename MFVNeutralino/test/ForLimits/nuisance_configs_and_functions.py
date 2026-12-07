@@ -124,12 +124,11 @@ def get_vtx_reco_TM(nuis_name, siginfo, debug_mode=False):
 
 def get_pileup(nuis_name, siginfo, debug_mode=False):
     if siginfo.trig_type == "lep":
-        # AN Sec 6.2.6 quotes 3%, 4%, 6% on the old 3-bin binning; the 4th bin is extrapolated
-        nuis = sth.NuisanceInfo(nuis_name, [1.03, 1.04, 1.06, 1.06], make_updn=False,
+        nuis = sth.NuisanceInfo(nuis_name, [1.03, 1.04, 1.05, 1.05], make_updn=False,
                                 sep_yrs=False, corr=True, nbins=siginfo.nbins,
                                 extrapolate_last=True, owner=siginfo.return_nuis_key())
     elif siginfo.trig_type == "bjet":
-        nuis = sth.NuisanceInfo(nuis_name, 1.03, make_updn=False,
+        nuis = sth.NuisanceInfo(nuis_name, 1.03 if siginfo.proc.startswith("mfv_") else 1.04, make_updn=False,
                                 sep_yrs=False, corr=True, nbins=siginfo.nbins, extrapolate_last=False)
     else:
         raise Exception("Could not add pileup")
@@ -249,13 +248,11 @@ def get_calo_inef(nuis_name, siginfo, debug_mode=False):
                              sep_yrs=True, corr=True, nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
 
 
-def get_qcd_scale_ren_ggH(nuis_name, siginfo, debug_mode=False):
-    """QCD renormalization scale theory uncertainty for ggH (2%, year- and bin-correlated)."""
-    if "ggH" not in siginfo.proc:
-        raise Exception("QCDscale_ren_ggH is a ggH-only uncertainty, got " + siginfo.proc)
-
-    return [sth.NuisanceInfo(nuis_name, 1.02, make_updn=False, sep_yrs=False, corr=True,
-                             nbins=siginfo.nbins, ana_spec=False, add_era_tags=False, extrapolate_last=False)]
+def get_thu_ggH(nuis_name, siginfo, debug_mode=False):
+    row = thytab.get_ggH_pTH_row(siginfo, year)
+    return [sth.NuisanceInfo("%s_%s" % (nuis_name, src), row[src], make_updn=False, sep_yrs=False, corr=True,
+                             nbins=siginfo.nbins, ana_spec=False, add_era_tags=False, extrapolate_last=False)
+            for src in ns_conf.thu_ggH_sources]
 
 
 def get_qcd_scale_fac_VH(nuis_name, siginfo, debug_mode=False):
@@ -321,11 +318,13 @@ def get_bkg_pileup(nuis_name, debug_mode=False):
 
 
 def get_bkg_sig_cont(nuis_name, debug_mode=False):
-    up_nuis = sth.NuisanceInfo(nuis_name, 1.05, make_updn=False, sep_yrs=False, corr=True,
-                               nuis_type="special", nbins=nbins, ana_spec=True,
+    """Signal contamination of the background normalization (AN Sec. 6.3.2): one-sided upward lnN,
+    +7% lep / +1% bjet, correlated across bins and eras."""
+    up_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type, sb_conf.sig_cont_uncs[sig_type], make_updn=False,
+                               sep_yrs=False, corr=True, nuis_type="special", nbins=nbins, ana_spec=True,
                                extra_info=["updn_pair", "up"], extrapolate_last=False)
-    dn_nuis = sth.NuisanceInfo(nuis_name, 1.00, make_updn=False, sep_yrs=False, corr=True,
-                               nuis_type="special", nbins=nbins, ana_spec=True,
+    dn_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type, 1.00, make_updn=False,
+                               sep_yrs=False, corr=True, nuis_type="special", nbins=nbins, ana_spec=True,
                                extra_info=["updn_pair", "dn"], extrapolate_last=False)
     return [up_nuis, dn_nuis]
 
@@ -345,7 +344,7 @@ def get_bkg_stat(nuis_name, bkg_stat, debug_mode=False):
                              sep_yrs=False, corr=False, nbins=nbins, ana_spec=True, extrapolate_last=False)]
 
 
-def get_bkg_n2v_unc(nuis_name, debug_mode=False):
-    frac_unc = sb_conf.n2v_uncs[sig_type][year_id] / sb_conf.template_norms["n2v"][sig_type][year_id]
-    return [sth.NuisanceInfo(nuis_name, 1 + frac_unc, make_updn=False,
-                             sep_yrs=True, corr=True, nbins=nbins, ana_spec=True, extrapolate_last=False)]
+def get_bkg_norm_stat(nuis_name, debug_mode=False):
+    frac_unc = sb_conf.template_norms["n2v_5x5_run2_unc"][sig_type] / sb_conf.template_norms["n2v_5x5_run2"][sig_type]
+    return [sth.NuisanceInfo(nuis_name + "_" + sig_type, 1 + frac_unc, make_updn=False,
+                             sep_yrs=False, corr=True, nbins=nbins, ana_spec=True, extrapolate_last=False)]

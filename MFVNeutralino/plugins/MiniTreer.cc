@@ -21,6 +21,7 @@ public:
   const edm::EDGetTokenT<MFVEvent> event_token;
   const edm::EDGetTokenT<MFVVertexAuxCollection> vertex_token;
   const edm::EDGetTokenT<double> weight_token;
+  const edm::EDGetTokenT<double> ggH_pTH_weight_token;
 
   const bool save_tracks;
   const bool no_tree;
@@ -39,6 +40,7 @@ MFVMiniTreer::MFVMiniTreer(const edm::ParameterSet& cfg)
   : event_token(consumes<MFVEvent>(cfg.getParameter<edm::InputTag>("event_src"))),
     vertex_token(consumes<MFVVertexAuxCollection>(cfg.getParameter<edm::InputTag>("vertex_src"))),
     weight_token(consumes<double>(cfg.getParameter<edm::InputTag>("weight_src"))),
+    ggH_pTH_weight_token(consumes<double>(cfg.getParameter<edm::InputTag>("ggH_pTH_weight_src"))),
     save_tracks(cfg.getParameter<bool>("save_tracks")),
     no_tree(cfg.getParameter<bool>("no_tree")),
     calo_jet_variator(cfg.getParameter<std::string>("calo_jet_variation"),
@@ -99,6 +101,10 @@ void MFVMiniTreer::analyze(const edm::Event& event, const edm::EventSetup&) {
   edm::Handle<double> weight;
   event.getByToken(weight_token, weight);
   nt.weight = *weight;
+
+  edm::Handle<double> ggH_pTH_weight;
+  event.getByToken(ggH_pTH_weight_token, ggH_pTH_weight);
+  nt.ggH_pTH_weight = *ggH_pTH_weight;
 
   nt.ren_weight_up = mevent->ren_weight_up;
   nt.ren_weight_dn = mevent->ren_weight_dn;
