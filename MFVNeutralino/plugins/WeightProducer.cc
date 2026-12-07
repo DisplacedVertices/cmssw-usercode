@@ -440,7 +440,7 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
         float leading_leppt;
         float leading_lepeta;
         //int leading_lepid;
-        int leading_leptype; //0 == mu, 1 == ele
+        int leading_leptype; //0 == mu, 1 == ele, -1 == no lepton above the offline trigger threshold
 
         if (year == 2017) {
           if (leading_muonpt > 30.) {
@@ -448,10 +448,10 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
             leading_lepeta = leading_muoneta;
             leading_leptype = 0;
           }
-          else { //no pt cut for electron here since otherwise the event would not have passed the trigger, will not work for dilepton trigger or similar
+          else {
             leading_leppt = leading_electronpt;
             leading_lepeta = leading_electroneta;
-            leading_leptype = 1;
+            leading_leptype = leading_electronpt >= 38. ? 1 : -1;
           }
         }
         else {
@@ -460,10 +460,10 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
             leading_lepeta = leading_muoneta;
             leading_leptype = 0;
           }
-          else { //no pt cut for electron here since otherwise the event would not have passed the trigger, will not work for dilepton trigger or similar
+          else {
             leading_leppt = leading_electronpt;
             leading_lepeta = leading_electroneta;
-            leading_leptype = 1;
+            leading_leptype = leading_electronpt >= (year == 2018 ? 35. : 30.) ? 1 : -1;
           }
         }
         //std::cout << "Before get SF depending on the lepton" << std::endl;
@@ -565,7 +565,7 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
           }
 
         }
-        else { // leading lepton is an electron
+        else if (leading_leptype == 1) { // leading lepton is an electron
           std::string year_id;
           if (year == 20161) year_id = "2016preVFP";
           else if (year == 20162) year_id = "2016postVFP";

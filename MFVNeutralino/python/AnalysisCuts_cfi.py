@@ -24,6 +24,7 @@ mfvAnalysisCuts = cms.EDFilter('MFVAnalysisCuts',
                                require_trig_obj_match = cms.bool(False), # note only implemented for PF/calo jets. We found it to be inefficient for the displacement triggers in 2016 for some reason
                                require_gen_sumdbv  = cms.bool(False),
                                require_bjet_psel   = cms.bool(True) if (use_BTagDispJet_vetoLepHT_triggers or use_BTag_triggers or use_DispJet_triggers) else cms.bool(False) , # Used to turn on/off the nbjet requirement in bjet-trigger presel
+                               require_trig_offline_cuts = cms.bool(True),
                                require_isomu27 = cms.bool(False),
                                study_btag_sf       = cms.bool(False),
                                study_btag_sfvar    = cms.int32(0), # Only used if above bool = True. Set to +1 for up-var, -1 for dn-var, 0 for central val
