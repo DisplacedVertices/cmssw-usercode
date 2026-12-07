@@ -255,11 +255,13 @@ def get_bkg_pileup(nuis_name, debug_mode=False):
 
 
 def get_bkg_sig_cont(nuis_name, debug_mode=False):
-    up_nuis = sth.NuisanceInfo(nuis_name, 1.05, make_updn=False, sep_yrs=False, corr=True,
-                               nuis_type="special", nbins=nbins, ana_spec=True,
+    """Signal contamination of the background normalization (AN Sec. 6.3.2): one-sided upward lnN,
+    +7% lep / +1% bjet, correlated across bins and eras."""
+    up_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type, sb_conf.sig_cont_uncs[sig_type], make_updn=False,
+                               sep_yrs=False, corr=True, nuis_type="special", nbins=nbins, ana_spec=True,
                                extra_info=["updn_pair", "up"], extrapolate_last=False)
-    dn_nuis = sth.NuisanceInfo(nuis_name, 1.00, make_updn=False, sep_yrs=False, corr=True,
-                               nuis_type="special", nbins=nbins, ana_spec=True,
+    dn_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type, 1.00, make_updn=False,
+                               sep_yrs=False, corr=True, nuis_type="special", nbins=nbins, ana_spec=True,
                                extra_info=["updn_pair", "dn"], extrapolate_last=False)
     return [up_nuis, dn_nuis]
 

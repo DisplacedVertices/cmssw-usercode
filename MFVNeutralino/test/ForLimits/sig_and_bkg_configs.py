@@ -6,9 +6,12 @@ template_norms = {
         "lep": [52.19, 77.35, 442.23, 694.77],
         "bjet": [1004.1395, 434.13558, 187.79967, 276.98182],
     },
+    # Run 2 5x5 predicted yield N*_5x5 = N_2v,tot * (N_1v,5 / N_1v,tot)^2 from the Run 2 total
+    # 1-vertex and 2-vertex data yields ("Total" column of the AN data tables, AN Sec. 5.2 and Eq. 2).
+    # This is not the sum of the per-era predictions (0.0559 lep, 1.113 bjet).
     "n2v_5x5_run2": {
-        "lep": 0.00220 + 0.00208 + 0.01859 + 0.03306,
-        "bjet": 0.14665 + 0.13089 + 0.31056 + 0.52454,
+        "lep": 0.0544,
+        "bjet": 1.024,
     },
     "n2v_era_split": {
         "lep": ("3x4", [10.417, 9.410, 45.285, 78.112]),
@@ -50,6 +53,13 @@ lumi_lit_corrs = {
 bkg_norm_uncs = {
     "lep":  1.17,
     "bjet": 1.32,
+}
+
+# Signal contamination of the background normalization (AN Sec. 6.3.2): one-sided, +X% / -0%.
+# Normalization component only; a shape component will be added once that study is final.
+sig_cont_uncs = {
+    "lep":  1.07,
+    "bjet": 1.01,
 }
 
 bkg_shape_uncs = {
