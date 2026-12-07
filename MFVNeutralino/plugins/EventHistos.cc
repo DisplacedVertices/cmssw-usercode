@@ -104,6 +104,7 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_bsy;
   TH1F* h_bsz;
   TH1F* h_bsphi;
+  */
 
   TH1F* h_npv;
   TH1F* h_pvx;
@@ -137,7 +138,6 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_pvsmindz_minscore;
   TH1F* h_pvsmaxdz_minscore;
 
-  */
   TH1F* h_njets[hlt_trig_nentries];
   TH1F* h_njets20[hlt_trig_nentries];
   static const int MAX_NJETS = 10;
@@ -370,6 +370,7 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
   h_bsy = fs->make<TH1F>("h_bsy", ";beamspot y (cm);events/10 #mum", 200, -0.1, 0.1);
   h_bsz = fs->make<TH1F>("h_bsz", ";beamspot z (cm);events/400 #mum", 200, -4, 4);
   h_bsphi = fs->make<TH1F>("h_bsphi", ";beamspot #phi (rad);events/.063", 100, -3.1416, 3.1416);
+  */
 
   h_npv = fs->make<TH1F>("h_npv", ";# of primary vertices;events", 120, 0, 120);
   h_pvx = fs->make<TH1F>("h_pvx", ";primary vertex x (cm);events/2 #mum", 200, -0.02, 0.02);
@@ -403,7 +404,6 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
   h_pvsmindz_minscore = fs->make<TH1F>("h_pvmindz_minscore", ";min primary vertices pairs (with score req) #delta z (cm);events/1 mm", 100, 0, 10);
   h_pvsmaxdz_minscore = fs->make<TH1F>("h_pvmaxdz_minscore", ";max primary vertices pairs (with score req) #delta z (cm);events/1 mm", 100, 0, 10);
 
-  */
   for (int j = 0; j < hlt_trig_nentries; ++j) {
     h_njets[j] = fs->make<TH1F>(TString::Format("h_njets%s", get_nth_hlt_tag(j).c_str()), TString::Format(";# of jets%s;events", get_nth_hlt_axislabel(j).c_str()), 30, 0, 30);
     h_njets20[j] = fs->make<TH1F>(TString::Format("h_njets20%s", get_nth_hlt_tag(j).c_str()), TString::Format(";# of jets w. p_{T} > 20 GeV%s;events", get_nth_hlt_axislabel(j).c_str()), 20, 0, 20);
@@ -899,8 +899,9 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
   h_bsy->Fill(mevent->bsy, w);
   h_bsz->Fill(mevent->bsz, w);
   h_bsphi->Fill(atan2(mevent->bsy, mevent->bsx), w);
+  */
 
-  h_npv->Fill(mevent->npv, w);
+  fill_by_hlt(h_npv, mevent, mevent->npv, w);
   for (auto h : { h_pvx, h_pvxwide }) h->Fill(mevent->pvx - mevent->bsx_at_z(mevent->pvz), w);
   for (auto h : { h_pvy, h_pvywide }) h->Fill(mevent->pvy - mevent->bsy_at_z(mevent->pvz), w);
   h_pvz->Fill(mevent->pvz - mevent->bsz, w);
@@ -944,7 +945,6 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     h_pvsmaxdz_minscore->Fill(maxdz_minscore, w);
   }
 
-  */
   fill_by_hlt(h_njets, mevent, mevent->njets(), w); // h_njets->Fill(mevent->njets(), w);
   fill_by_hlt(h_njets20, mevent, mevent->njets(20), w); // h_njets20->Fill(mevent->njets(20), w);
 
