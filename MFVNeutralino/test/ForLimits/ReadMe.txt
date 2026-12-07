@@ -57,7 +57,9 @@ Datacards_4bin/<channel>/ (combine .txt cards). Both are created if missing.
 
     bash run_limits_bjet_allyears.sh /uscms_data/d3/joeyr/crabdirs/MiniTree_tag004BvetoLHTm <bkg-template-dir> <out-dir>  # bjet, all years
 
-Signals are the files in tag004_signal_minitrees.txt under --minitree-dir, so pass the folder exactly as written there.
+Signals are the files in tag004_signal_minitrees.txt under --minitree-dir, so pass the folder exactly as written there. To use a different list, pass --minitree-list <file>.
+
+Displacement (bjet) cards also get two calo-jet uncertainties for the displaced-dijet offline cuts: CMS_EXO24035_calojet_jes_13TeV (calo jets scaled by +-10%) and CMS_EXO24035_calojet_jer_13TeV (calo jets smeared with 2 sigma_JER and 2 s_JER - 1). Each is the per-era 2-vertex signal yield in the matching mfvMiniTreeCalo* tree over the yield in mfvMiniTree. Every MC MiniTree carries those trees (MiniTree_cff.py). MiniTrees made before they existed make the script stop with an error; set calo_jet_variations: false in limits_config.yaml only if you really want cards without these two uncertainties.
 
 --bkg-template-dir holds ULV30Lepm_5track_background_template.root and ULV30BvetoLHTm_5track_background_template.root, each with one histogram, h_1: the 4 bins and their stat errors. The normalization (Run 2 5x5 prediction and its per-era split) goes in template_norms in sig_and_bkg_configs.py.
 
@@ -108,7 +110,7 @@ copy of that one.
 
 To regenerate the pickles (usually not needed):
 
-    python turn_7p4p1_to_2darr.py    # displaced trigger uncertainties
+    python turn_7p4p1_to_2darr.py    # displaced trigger uncertainties (stored without their JER part, which calojet_jer replaces)
     python turn_TrkMvr_to_2darr.py   # TrackMover vertex reco uncertainties
 
 

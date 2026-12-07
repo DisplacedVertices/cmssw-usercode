@@ -34,6 +34,13 @@ mfvAnalysisCuts = cms.EDFilter('MFVAnalysisCuts',
                                study_jer           = cms.bool(False),
                                study_jes           = cms.bool(False),
                                jes_jer_var_up      = cms.bool(False), # Only used if study_jer or study_jes is true. True = var_up, False = var_down
+                               # Calo-jet JES/JER variation for the displaced-dijet offline cuts (calo HT, calo-jet pT).
+                               # 'nominal' leaves the cuts as they are. jes_up/jes_down scale calo jets by 1 +/- calo_jet_jes_shift;
+                               # jer/jer_up/jer_down smear them with 2 sigma_JER and 2 s_JER - 1 (EXO-19-021 recipe) at rho = calo_jet_jer_rho.
+                               # See interface/CaloJetVariations.h. The MiniTree runs each variation in its own path (MiniTree_cff.py).
+                               calo_jet_variation  = cms.string('nominal'),
+                               calo_jet_jes_shift  = cms.double(0.10),
+                               calo_jet_jer_rho    = cms.double(20.),
                                btagger_choice  = cms.int32(2), # 0 = CSV, 1 = DeepCSV, 2 = DeepJet
                                btag_wp         = cms.int32(0), # 0 = Loose, 1 = Medium, 2 = Tight
                                trigbit_tostudy = cms.int32(99999),

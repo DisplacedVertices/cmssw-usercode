@@ -31,6 +31,9 @@ nuis_bjet = set([
     "JER",          # Jet Energy Resolution
     "calo_inef",
 ])
+# Calo-jet JES/JER of the displaced-dijet offline cuts, from the MiniTree variation trees
+if config.sig["calo_jet_variations"]:
+    nuis_bjet.update(["calojet_jes", "calojet_jer"])
 
 # Replacements merge groups of nuisances into a single combined uncertainty
 nuis_replacements = {
@@ -78,6 +81,8 @@ def get_nuis_fromname(nuis_name, siginfo, nuis_ls, debug_mode=False):
     elif nuis_name == "lep_effi":      new_nuis = nsfc.get_lep_effi("CMS_eff_", siginfo, debug_mode=debug_mode)
     elif nuis_name == "trig_JESR_btag":       new_nuis = nsfc.get_trig_JESR_btag("disp_trig_uncerts", siginfo, debug_mode=debug_mode)
     elif nuis_name == "calo_inef":            new_nuis = nsfc.get_calo_inef("calo_ineff", siginfo, debug_mode=debug_mode)
+    elif nuis_name == "calojet_jes":          new_nuis = nsfc.get_calojet_jes("calojet_jes", siginfo, debug_mode=debug_mode)
+    elif nuis_name == "calojet_jer":          new_nuis = nsfc.get_calojet_jer("calojet_jer", siginfo, debug_mode=debug_mode)
     elif nuis_name == "qcd_scale_ren_ggH":   new_nuis = nsfc.get_qcd_scale_ren_ggH("QCDscale_ren_ggH", siginfo, debug_mode=debug_mode)
     elif nuis_name == "qcd_scale_fac_VH":    new_nuis = nsfc.get_qcd_scale_fac_VH("QCDscale_fac_VH",  siginfo, debug_mode=debug_mode)
     else:

@@ -16,6 +16,7 @@
 #include "JMTucker/MFVNeutralinoFormats/interface/Event.h"
 #include "JMTucker/MFVNeutralinoFormats/interface/VertexAux.h"
 #include "JMTucker/MFVNeutralino/interface/EventTools.h"
+#include "JMTucker/MFVNeutralino/interface/CaloJetVariations.h"
 #include "JMTucker/Tools/interface/BTagging.h"
 #include "JMTucker/Tools/interface/Year.h"
 #include "JMTucker/Tools/interface/UncertTools.h"
@@ -77,6 +78,10 @@ private:
   const bool study_jer;
   const bool study_jes;
   const bool jes_jer_var_up;
+  // Calo-jet JES/JER variation applied to the displaced-dijet offline cuts (interface/CaloJetVariations.h).
+  // calo_jet_pt_used is filled once per event in filter() and read by satisfiesTrigger.
+  const mfv::CaloJetVariator calo_jet_variator;
+  std::vector<float> calo_jet_pt_used;
   const int btagger_choice;
   const int btag_wp;
   const int  trigbit_tostudy;
@@ -154,6 +159,9 @@ MFVAnalysisCuts::MFVAnalysisCuts(const edm::ParameterSet& cfg)
     study_jer(cfg.getParameter<bool>("study_jer")),
     study_jes(cfg.getParameter<bool>("study_jes")),
     jes_jer_var_up(cfg.getParameter<bool>("jes_jer_var_up")),
+    calo_jet_variator(cfg.getParameter<std::string>("calo_jet_variation"),
+                      cfg.getParameter<double>("calo_jet_jes_shift"),
+                      cfg.getParameter<double>("calo_jet_jer_rho")),
     btagger_choice(cfg.getParameter<int>("btagger_choice")),
     btag_wp(cfg.getParameter<int>("btag_wp")),
     trigbit_tostudy(cfg.getParameter<int>("trigbit_tostudy")),
@@ -228,6 +236,10 @@ bool MFVAnalysisCuts::filter(edm::Event& event, const edm::EventSetup& setup) {
 
     if (use_mevent) {
         event.getByToken(mevent_token, mevent);
+
+        // Calo-jet pT used by the displaced-dijet offline cuts: the stored pT for the nominal
+        // selection, or the JES/JER-varied pT when calo_jet_variation is set.
+        calo_jet_pt_used = calo_jet_variator.varied_pt(*mevent, event.id());
 
         // HT trigger + offline selection (including multiple trigger paths in 2016)
         if (apply_presel == 1) {
@@ -673,36 +685,10 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
 
   // FIXME Fix this comment once the code is done
   for (int ic=0; ic < ncalojets; ic++) {
-    float cj_pt = mevent->calo_jet_pt[ic];
+    float cj_pt = calo_jet_pt_used[ic]; // varied when calo_jet_variation != nominal
     float cj_aeta = fabs(mevent->calo_jet_eta[ic]);
 
-    // Do this loop if we want to study correction for JER
-    /*
-    if (study_jer) {
-        float cj_E  = mevent->calo_jet_energy[ic];
-        float closest_pf_dR = 9.9;
-        int   closest_pf_idx = 999;
-
-        for (int ip=0; ip < njets; ip++) {
-            float temp_dR = reco::deltaR(mevent->jet_eta[ip], mevent->jet_phi[ip], mevent->calo_jet_eta[ic], mevent->calo_jet_phi[ic]);
-            if (temp_dR < closest_pf_dR) {
-                closest_pf_dR = temp_dR;
-                closest_pf_idx = ip;
-            }
-        }
-
-        cj_pt = jmt::UncertTools::jer_pt(mevent->jet_gen_energy[closest_pf_idx], cj_E, cj_pt, cj_aeta, jes_jer_var_up);
-
-    }
-
-    else if (study_jes) {
-        jec_unc.setJetEta(mevent->calo_jet_eta[ic]);
-        jec_unc.setJetPt(mevent->calo_jet_pt[ic]);
-        if (    jes_jer_var_up) { cj_pt *= (1 + jec_unc.getUncertainty(true)); }
-        if (not jes_jer_var_up) { cj_pt *= (1 - jec_unc.getUncertainty(false)); }
-    }
-    */
-    if (cj_pt > 30.0 and cj_aeta < 2.5) alt_calo_ht += mevent->calo_jet_pt[ic];
+    if (cj_pt > 30.0 and cj_aeta < 2.5) alt_calo_ht += cj_pt;
 
     // Don't do the following CPU-intensive for loop if it's not a relevant jet
     if (cj_pt < 40.0 or fabs(mevent->calo_jet_eta[ic]) > 2.0 or !calo_offline_displaced_jet_hlt_match(mevent, ic)) continue;
@@ -933,10 +919,10 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
             if(alt_calo_ht < 470 || ncalojets < 2) return false;
 
             for(int j0 = 0; j0 < ncalojets; ++j0){
-                if(mevent->calo_jet_pt[j0] < 50 || fabs(mevent->calo_jet_eta[j0]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j0)) continue;
+                if(calo_jet_pt_used[j0] < 50 || fabs(mevent->calo_jet_eta[j0]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j0)) continue;
 
                 for(int j1 = j0+1; j1 < ncalojets; ++j1){
-                    if(mevent->calo_jet_pt[j1] < 50 || fabs(mevent->calo_jet_eta[j1]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j1)) continue;
+                    if(calo_jet_pt_used[j1] < 50 || fabs(mevent->calo_jet_eta[j1]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j1)) continue;
                     passed_kinematics = true;
                 }
             }
@@ -948,10 +934,10 @@ bool MFVAnalysisCuts::satisfiesTrigger(edm::Handle<MFVEvent> mevent, size_t trig
             if(alt_calo_ht < 800 || ncalojets < 2) return false;
 
             for(int j0 = 0; j0 < ncalojets; ++j0){
-                if(mevent->calo_jet_pt[j0] < 100 || fabs(mevent->calo_jet_eta[j0]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j0)) continue;
+                if(calo_jet_pt_used[j0] < 100 || fabs(mevent->calo_jet_eta[j0]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j0)) continue;
 
                 for(int j1 = j0+1; j1 < ncalojets; ++j1){
-                    if(mevent->calo_jet_pt[j1] < 100 || fabs(mevent->calo_jet_eta[j1]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j1)) continue;
+                    if(calo_jet_pt_used[j1] < 100 || fabs(mevent->calo_jet_eta[j1]) > 2.0 || !calo_offline_displaced_jet_hlt_match(mevent, j1)) continue;
                     passed_kinematics = true;
                 }
             }

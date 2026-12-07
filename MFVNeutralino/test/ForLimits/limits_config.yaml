@@ -21,6 +21,17 @@ signal:
   bjet:
     minitree_list: "tag004_signal_minitrees.txt"
 
+# ---- Calo-jet JES/JER uncertainties (displacement channel) ---
+# The displaced-dijet offline cuts use calo jets, which have no JERC uncertainties of their own.
+# Every MC MiniTree carries mfvMiniTreeCalo{JesUp,JesDown,Jer,JerUp,JerDown}/t next to
+# mfvMiniTree/t (MiniTree_cff.py): the events passing with calo jets scaled by +-10% or smeared
+# with 2 sigma_JER and 2 s_JER - 1 (EXO-19-021 recipe). Their 5-track 2-vertex yield over the
+# nominal one, per era, becomes CMS_EXO24035_calojet_jes_13TeV (asymmetric lnN) and
+# CMS_EXO24035_calojet_jer_13TeV (symmetric lnN). The JER part of the old trigger uncertainty
+# was taken out of disp_trig_uncerts to make room (turn_7p4p1_to_2darr.py).
+# Set to false only for MiniTrees made before those trees existed; the cards then lack both.
+calo_jet_variations: true
+
 # ---- Input background paths ---------------------------------
 # The folder is the required --bkg-template-dir argument; only the filename lives here.
 background:
