@@ -50,7 +50,7 @@ nuis_replacements = {
     "lep": {},
 }
 
-nuis_bkg = set(["bkg_norm", "bkg_shape", "bkg_stat"])
+nuis_bkg = set(["bkg_norm", "bkg_shape", "bkg_stat", "sig_cont"])
 nuis_bkg_replacements = {}
 
 
