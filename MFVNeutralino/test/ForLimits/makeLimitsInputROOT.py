@@ -30,6 +30,8 @@ def _parse_args():
                    help="Folder holding the background templates for this channel")
     p.add_argument("--out-dir",          required=True,
                    help="Base output folder; LimitsInput and Datacard subfolders are made under it")
+    p.add_argument("--minitree-list",    default=None,
+                   help="File listing the MiniTrees to use (default: minitree_list in limits_config.yaml)")
     p.add_argument("--year",    default=None, help="Year to process: 20161/20162/2017/2018/all")
     p.add_argument("--channel", default=None, choices=["lep", "bjet"], help="Trigger channel")
     p.add_argument("--debug",   action="store_true", default=None, help="Verbose output")
@@ -41,7 +43,8 @@ def _apply_args(args):
     """Push CLI overrides back into config dicts so the rest of the code is unchanged."""
     config.set_paths(minitree_dir=args.minitree_dir,
                      bkg_template_dir=args.bkg_template_dir,
-                     out_dir=args.out_dir)
+                     out_dir=args.out_dir,
+                     minitree_list=args.minitree_list)
     if args.year and args.year != "all":
         config.datacard["year"] = args.year
     if args.channel:
@@ -166,6 +169,31 @@ def make_bkg(f):
 # ---------------------------------------------------------------------------
 # Signal
 # ---------------------------------------------------------------------------
+# Calo-jet JES/JER variation trees that MiniTree_cff.py writes next to mfvMiniTree in every MC MiniTree
+CALO_JET_VARIATIONS = ("JesUp", "JesDown", "Jer", "JerUp", "JerDown")
+
+
+def calo_jet_yields(full_fn, hname):
+    """Weighted 5-track >= 2-vertex yield of one MiniTree file in the nominal tree ("nominal")
+    and in each calo-jet variation tree. Same selection and weight as the signal histograms."""
+    out = {}
+    for v in ("nominal",) + CALO_JET_VARIATIONS:
+        tname = "mfvMiniTree/t" if v == "nominal" else "mfvMiniTreeCalo%s/t" % v
+        t = ROOT.TChain(tname)
+        if t.Add(full_fn, 0) != 1:  # with nentries = 0, Add returns 0 when the tree is missing
+            raise Exception(
+                "%s has no %s. Remake the MiniTrees with the calo-jet variation paths (MiniTree_cff.py), "
+                "or set calo_jet_variations: false in limits_config.yaml to make cards without the "
+                "calo-jet JES/JER uncertainties." % (full_fn, tname))
+        ROOT.TH1.AddDirectory(1)
+        h = ROOT.TH1D(hname + v, "", 1, 0, 1)
+        t.Draw("0.5>>%s" % (hname + v), "weight*(nvtx>=2)", "goff")
+        h.SetDirectory(0)
+        ROOT.TH1.AddDirectory(0)
+        out[v] = h.Integral(0, 2)
+    return out
+
+
 def pTH_corr_in_minitree(siggrp):
     f = ROOT.TFile.Open(siggrp.sig_ls[0].full_fn)
     found = bool(f.Get("mfvMiniTree/t").GetBranch("ggH_pTH_weight"))
@@ -310,6 +338,10 @@ def make_sigs(f, sig_nums, sig_scales, sig_fake_corrs):
         h_allw_tot.SetStatOverflows(ROOT.kTRUE)
         h_sigw_tot.SetStatOverflows(ROOT.kTRUE)
 
+        # Calo-jet JES/JER: scaled yields summed over the cluster members, like the signal itself
+        use_calo_jet_vars = sig_type == "bjet" and config.sig["calo_jet_variations"]
+        calo_jet_sums = dict.fromkeys(("nominal",) + CALO_JET_VARIATIONS, 0.0)
+
         wt_id = int(0)
         for sig in siggrp.sig_ls:
             if debug:
@@ -323,6 +355,9 @@ def make_sigs(f, sig_nums, sig_scales, sig_fake_corrs):
             this_sigyield  = this_xsec * sb_conf.template_norms["lumi"][sig.trig_type][year_id]
             this_scale     = this_sigyield / this_sumw
             scales.append(this_scale)
+            if use_calo_jet_vars:
+                for v, w in calo_jet_yields(sig.full_fn, n(sig_id, "calojet_tmp")).items():
+                    calo_jet_sums[v] += this_scale * w
             if debug:
                 print("  xsec=%.3g  sumw=%.3g  yield=%.3g  scale=%.3g" % (
                     this_xsec, this_sumw, this_sigyield, this_scale))
@@ -373,6 +408,22 @@ def make_sigs(f, sig_nums, sig_scales, sig_fake_corrs):
             wt_id += 1
 
         sig_scales[siggrp] = scales
+
+        if use_calo_jet_vars:
+            nom = calo_jet_sums["nominal"]
+            # A point with no 2-vertex signal gets ratio 1, i.e. no calo-jet uncertainty
+            siggrp.calojet_ratios = dict((v, calo_jet_sums[v] / nom if nom > 0 else 1.0)
+                                         for v in CALO_JET_VARIATIONS)
+            h_calo = ROOT.TH1D(n(sig_id, "calojet_ratios"), siggrp.proc + "_" + year,
+                               len(CALO_JET_VARIATIONS), 0, len(CALO_JET_VARIATIONS))
+            for i, v in enumerate(CALO_JET_VARIATIONS):
+                h_calo.GetXaxis().SetBinLabel(i + 1, v)
+                h_calo.SetBinContent(i + 1, siggrp.calojet_ratios[v])
+            f.cd()
+            h_calo.Write()
+            if debug:
+                print("  calo-jet yield ratios:", " ".join("%s %.4f" % (v, siggrp.calojet_ratios[v])
+                                                         for v in CALO_JET_VARIATIONS))
 
         h_sig = h_sumdbv_tot.Rebin(nbins, "sig" + year_tag + sig_id, bins)
         move_overflow_into_last_bin(h_sig)

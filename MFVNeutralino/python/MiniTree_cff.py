@@ -13,11 +13,31 @@ mfvMiniTree = cms.EDAnalyzer('MFVMiniTreer',
                              weight_src = cms.InputTag('mfvWeight'),
                              ggH_pTH_weight_src = cms.InputTag('mfvWeight', 'ggHpTHweight'),
                              save_tracks = cms.bool(True),
-                             no_tree = cms.bool(False)
+                             no_tree = cms.bool(False),
+                             calo_jet_variation = cms.string('nominal'),
+                             calo_jet_jes_shift = mfvAnalysisCuts.calo_jet_jes_shift,
+                             calo_jet_jer_rho = mfvAnalysisCuts.calo_jet_jer_rho,
                              )
 
 #pMiniTree = cms.Path(mfvWeight * mfvSelectedVerticesTight * mfvAnalysisCutsGE1Vtx * mfvMiniTree) #Alec commented
 pMiniTree = cms.Path(mfvSelectedVerticesTight * mfvWeight * mfvAnalysisCutsGE1Vtx * mfvMiniTree)
+
+# Calo-jet JES/JER variations of the displaced-dijet offline cuts (interface/CaloJetVariations.h),
+# for the signal uncertainty from calo-jet energy scale and resolution.
+# Each variation gets its own AnalysisCuts and MiniTreer in its own path, so the nominal tree above
+# is untouched and mfvMiniTreeCalo<Variation>/t holds exactly the events that pass with the varied
+# calo jets (same >= 1 vertex selection as the nominal tree, no tracks saved). The uncertainty is
+# the signal yield in each of these trees relative to mfvMiniTree/t. minitree.py drops these paths for data.
+calo_jet_variations = [('JesUp', 'jes_up'), ('JesDown', 'jes_down'), ('Jer', 'jer'), ('JerUp', 'jer_up'), ('JerDown', 'jer_down')]
+calo_jet_variation_paths = []
+for _suffix, _variation in calo_jet_variations:
+    _cuts = mfvAnalysisCutsGE1Vtx.clone(calo_jet_variation = _variation)
+    _tree = mfvMiniTree.clone(calo_jet_variation = _variation, save_tracks = False)
+    globals()['mfvAnalysisCutsGE1VtxCalo' + _suffix] = _cuts
+    globals()['mfvMiniTreeCalo' + _suffix] = _tree
+    globals()['pMiniTreeCalo' + _suffix] = cms.Path(mfvSelectedVerticesTight * mfvWeight * _cuts * _tree)
+    calo_jet_variation_paths.append('pMiniTreeCalo' + _suffix)
+del _suffix, _variation, _cuts, _tree
 
 mfvAnalysisCutsGE1VtxNtk3    = mfvAnalysisCutsGE1Vtx.clone(vertex_src = 'mfvSelectedVerticesTightNtk3')
 mfvAnalysisCutsGE1VtxNtk4    = mfvAnalysisCutsGE1Vtx.clone(vertex_src = 'mfvSelectedVerticesTightNtk4')

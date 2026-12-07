@@ -37,6 +37,11 @@ if not is_mc :
     process.mfvAnalysisCutsGE1VtxNtk3or5.max_nvertex = 1 # 5-track 2-vertex blind
     process.mfvAnalysisCutsGE1VtxNtk4or5.max_nvertex = 1 # 5-track 2-vertex blind
 
+    # the calo-jet JES/JER variation trees are for MC only
+    from JMTucker.MFVNeutralino.MiniTree_cff import calo_jet_variation_paths
+    for p in calo_jet_variation_paths:
+        delattr(process, p)
+
 if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     from JMTucker.Tools.MetaSubmitter import *
 
