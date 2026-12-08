@@ -126,65 +126,75 @@ namespace eta_helpers {
 
 
 
-namespace corr_2d_helpers {
+namespace pu_helpers {
 
-  enum corr_2d_axes {
-    dxy_ax,
-    dxy_err_ax,
-    pt_ax,
-    pt_err_ax,
-    eta_ax,
-    phi_ax,
-    nlayers_ax,
-    npxlayers_ax,
-    nstlayers_ax,
-    dz_ax,
-    dz_err_ax,
+  static const bool split_by_pu = true; // Switch to turn PU-splitting on and off
+
+  static const int pu_n_entries = 4;
+
+  static const int pu_num_regions = split_by_pu ? pu_n_entries+1 : 1;
+
+  static const int pu_year = MFVNEUTRALINO_YEAR == 20161 || MFVNEUTRALINO_YEAR == 20162 ? 2016 : MFVNEUTRALINO_YEAR;
+
+
+  static const int pu_cutoffs_2016[3] = {20, 30, 40}; // PU regions for each year
+  static const int pu_cutoffs_2017[3] = {20, 30, 40};
+  static const int pu_cutoffs_2018[3] = {20, 30, 40};
+
+  static const char* pu_region_tags[] = {
+    "",
+    "_npv1",
+    "_npv2",
+    "_npv3",
+    "_npv4"
   };
 
-  static const int corr_2d_num_axes = 11;
 
-  static const char* corr_2d_tags[corr_2d_num_axes] = {
-    "_dxy",
-    "_dxy_err",
-    "_pt",
-    "_pt_err",
-    "_eta",
-    "_phi",
-    "_nlayers",
-    "_npxlayers",
-    "_nstlayers",
-    "_dz",
-    "_dz_err"
-  };
+  inline const int* get_pu_cutoffs() {
+    if (pu_year == 2016) {
+      return pu_cutoffs_2016;
+    }
+    else if (pu_year == 2017) {
+      return pu_cutoffs_2017;
+    }
+    return pu_cutoffs_2018;
+  }
 
-  static const char* corr_2d_ax_labels[corr_2d_num_axes] = {
-    "dxy (cm)",
-    "#sigma(dxy) (cm)",
-    "p_{T} (GeV)",
-    "#sigma(p_{T})/p_{T} (GeV)",
-    "#eta",
-    "#phi",
-    "# layers",
-    "# pixel layers",
-    "# strip layers",
-    "dz (cm)",
-    "#sigma(dz) (cm)"
-  };
+  static const int* pu_cutoffs = get_pu_cutoffs();
 
-  static const vector<vector<double>> corr_2d_bins = {
-    {100, -0.5, 0.5}, // dxy
-    {30, 0, 0.03}, // dxy_err
-    {300, 0, 300}, // pt
-    {50, 0, 0.5}, // pt_err
-    {40, -2.6, 2.6}, // eta
-    {40, -3.15, 3.15}, // phi
-    {30, 0, 30}, // nlayers
-    {10, 0, 10}, // npxlayers
-    {20, 0, 20}, // nstlayers
-    {80, -0.2, 0.2}, // dz
-    {60, 0, 0.15} // dz_err
-  };
+
+  inline std::string get_nth_pu_axislabel(const int n) { // For x-axis label
+    if (n == 0) {
+      return "";
+    }
+    if (n == 1) {
+      return " (0 to " + std::to_string(pu_cutoffs[0] - 1) + " #PV)";
+    }
+    if (n < pu_n_entries) {
+      return " (" + std::to_string(pu_cutoffs[n-2]) + " to " + std::to_string(pu_cutoffs[n-1] - 1) + " #PV)";
+    }
+    return " (" + std::to_string(pu_cutoffs[pu_n_entries-2]) + "+ #PV)";
+  }
+
+  inline int get_pu_region(const int npv) {
+    for (int i = 0; i < pu_n_entries - 1; ++i) {
+      if (npv < pu_cutoffs[i]) {
+        return i + 1;
+      }
+    }
+    return pu_n_entries;
+  }
+
+  template <typename EventT>
+  inline void fill_by_pu(TH1F** hs, const EventT& event, const double val, const double w) {
+    hs[0]->Fill(val, w);
+
+    if (!split_by_pu) {
+      return;
+    }
+
+    hs[get_pu_region(event->npv)]->Fill(val, w);
+  }
 
 }
 
@@ -306,6 +316,68 @@ namespace hlt_trig_helpers {
 }
 
 
+
+namespace corr_2d_helpers {
+
+  enum corr_2d_axes {
+    dxy_ax,
+    dxy_err_ax,
+    pt_ax,
+    pt_err_ax,
+    eta_ax,
+    phi_ax,
+    nlayers_ax,
+    npxlayers_ax,
+    nstlayers_ax,
+    dz_ax,
+    dz_err_ax,
+  };
+
+  static const int corr_2d_num_axes = 11;
+
+  static const char* corr_2d_tags[corr_2d_num_axes] = {
+    "_dxy",
+    "_dxy_err",
+    "_pt",
+    "_pt_err",
+    "_eta",
+    "_phi",
+    "_nlayers",
+    "_npxlayers",
+    "_nstlayers",
+    "_dz",
+    "_dz_err"
+  };
+
+  static const char* corr_2d_ax_labels[corr_2d_num_axes] = {
+    "dxy (cm)",
+    "#sigma(dxy) (cm)",
+    "p_{T} (GeV)",
+    "#sigma(p_{T})/p_{T} (GeV)",
+    "#eta",
+    "#phi",
+    "# layers",
+    "# pixel layers",
+    "# strip layers",
+    "dz (cm)",
+    "#sigma(dz) (cm)"
+  };
+
+  static const vector<vector<double>> corr_2d_bins = {
+    {100, -0.5, 0.5}, // dxy
+    {30, 0, 0.03}, // dxy_err
+    {300, 0, 300}, // pt
+    {50, 0, 0.5}, // pt_err
+    {40, -2.6, 2.6}, // eta
+    {40, -3.15, 3.15}, // phi
+    {30, 0, 30}, // nlayers
+    {10, 0, 10}, // npxlayers
+    {20, 0, 20}, // nstlayers
+    {80, -0.2, 0.2}, // dz
+    {60, 0, 0.15} // dz_err
+  };
+
+}
+
+
 #endif
-
-

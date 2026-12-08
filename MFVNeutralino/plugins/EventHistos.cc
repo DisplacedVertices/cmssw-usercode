@@ -22,8 +22,9 @@
 
 using namespace pt_helpers; // Newly defined file
 using namespace eta_helpers;
-using namespace corr_2d_helpers;
+using namespace pu_helpers;
 using namespace hlt_trig_helpers;
+using namespace corr_2d_helpers;
 using namespace std;
 
 // NOTE we had many histograms related to the b-jet triggers that were dropped at some point. If we need them again for future diagnostics, look through the changes in
@@ -138,8 +139,8 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_pvsmindz_minscore;
   TH1F* h_pvsmaxdz_minscore;
 
-  TH1F* h_njets[hlt_trig_nentries];
-  TH1F* h_njets20[hlt_trig_nentries];
+  TH1F* h_njets[pu_num_regions];
+  TH1F* h_njets20[pu_num_regions];
   static const int MAX_NJETS = 10;
   TH1F* h_jet_pt[MAX_NJETS+1][hlt_trig_nentries];
   TH1F* h_jet_eta[MAX_NJETS+1][hlt_trig_nentries];
@@ -258,26 +259,26 @@ class MFVEventHistos : public edm::EDAnalyzer {
 
   // TH2F* h_vertex_seed_track_corr_2d[corr_2d_num_axes][corr_2d_num_axes];
   
-  TH1F* h_n_vertex_seed_tracks[eta_num_regions];
-  TH1F* h_vertex_seed_track_chi2dof[eta_num_regions];
-  TH1F* h_vertex_seed_track_q[eta_num_regions];
-  TH1F* h_vertex_seed_track_pt[eta_num_regions];
+  TH1F* h_n_vertex_seed_tracks[pu_num_regions];
+  TH1F* h_vertex_seed_track_chi2dof[pu_num_regions];
+  TH1F* h_vertex_seed_track_q[pu_num_regions];
+  TH1F* h_vertex_seed_track_pt[pu_num_regions];
   // TH1F* h_vertex_seed_track_pt_barrel;
   // TH1F* h_vertex_seed_track_pt_endcap;
-  TH1F* h_vertex_seed_track_p[eta_num_regions];
+  TH1F* h_vertex_seed_track_p[pu_num_regions];
   TH1F* h_vertex_seed_track_eta;
-  TH1F* h_vertex_seed_track_phi[eta_num_regions];
+  TH1F* h_vertex_seed_track_phi[pu_num_regions];
   TH2F* h_vertex_seed_track_phi_v_eta;
-  TH1F* h_vertex_seed_track_dxy[eta_num_regions];
-  TH1F* h_vertex_seed_track_dz[eta_num_regions];
-  TH1F* h_vertex_seed_track_err_pt[eta_num_regions];
-  TH1F* h_vertex_seed_track_err_eta[eta_num_regions];
-  TH1F* h_vertex_seed_track_err_phi[eta_num_regions];
-  TH1F* h_vertex_seed_track_err_dxy[eta_num_regions];
-  TH1F* h_vertex_seed_track_rescale_err_dxy[eta_num_regions];
-  TH1F* h_vertex_seed_track_err_dz[eta_num_regions];
-  TH1F* h_vertex_seed_track_nsigmadxy[eta_num_regions];
-  TH1F* h_vertex_seed_track_rescale_nsigmadxy[eta_num_regions];
+  TH1F* h_vertex_seed_track_dxy[pu_num_regions];
+  TH1F* h_vertex_seed_track_dz[pu_num_regions];
+  TH1F* h_vertex_seed_track_err_pt[pu_num_regions];
+  TH1F* h_vertex_seed_track_err_eta[pu_num_regions];
+  TH1F* h_vertex_seed_track_err_phi[pu_num_regions];
+  TH1F* h_vertex_seed_track_err_dxy[pu_num_regions];
+  TH1F* h_vertex_seed_track_rescale_err_dxy[pu_num_regions];
+  TH1F* h_vertex_seed_track_err_dz[pu_num_regions];
+  TH1F* h_vertex_seed_track_nsigmadxy[pu_num_regions];
+  TH1F* h_vertex_seed_track_rescale_nsigmadxy[pu_num_regions];
   TH1F* h_vertex_seed_track_npxhits[eta_num_regions];
   TH1F* h_vertex_seed_track_nsthits[eta_num_regions];
   TH1F* h_vertex_seed_track_nhits[eta_num_regions];
@@ -406,9 +407,12 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
   h_pvsmindz_minscore = fs->make<TH1F>("h_pvmindz_minscore", ";min primary vertices pairs (with score req) #delta z (cm);events/1 mm", 100, 0, 10);
   h_pvsmaxdz_minscore = fs->make<TH1F>("h_pvmaxdz_minscore", ";max primary vertices pairs (with score req) #delta z (cm);events/1 mm", 100, 0, 10);
 
+  for (int i = 0; i < pu_num_regions; ++i) {
+    h_njets[i] = fs->make<TH1F>(TString::Format("h_njets%s", pu_region_tags[i]), TString::Format(";# of jets%s;events", get_nth_pu_axislabel(i).c_str()), 30, 0, 30);
+    h_njets20[i] = fs->make<TH1F>(TString::Format("h_njets20%s", pu_region_tags[i]), TString::Format(";# of jets w. p_{T} > 20 GeV%s;events", get_nth_pu_axislabel(i).c_str()), 20, 0, 20);
+  }
+
   for (int j = 0; j < hlt_trig_nentries; ++j) {
-    h_njets[j] = fs->make<TH1F>(TString::Format("h_njets%s", get_nth_hlt_tag(j).c_str()), TString::Format(";# of jets%s;events", get_nth_hlt_axislabel(j).c_str()), 30, 0, 30);
-    h_njets20[j] = fs->make<TH1F>(TString::Format("h_njets20%s", get_nth_hlt_tag(j).c_str()), TString::Format(";# of jets w. p_{T} > 20 GeV%s;events", get_nth_hlt_axislabel(j).c_str()), 20, 0, 20);
     for (int i = 0; i < MAX_NJETS+1; ++i) {
       TString ijet = i == MAX_NJETS ? TString("all") : TString::Format("%i", i);
       h_jet_pt[i][j] = fs->make<TH1F>(TString::Format("h_jet_pt_%s%s", ijet.Data(), get_nth_hlt_tag(j).c_str()), TString::Format(";p_{T} of jet #%s (GeV)%s;events/10 GeV", ijet.Data(), get_nth_hlt_axislabel(j).c_str()), 200, 0, 2000);
@@ -439,7 +443,24 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
   }
   */
   h_vertex_seed_track_eta = fs->make<TH1F>(TString::Format("h_vertex_seed_track_eta%s", seed_track_pt_tag.c_str()), ";all seed track #eta;tracks/0.052", 100, -2.6, 2.6);
-  for (int i = 0; i < eta_num_regions; ++i) {
+  for (int i = 0; i < pu_num_regions; ++i) {
+    h_n_vertex_seed_tracks[i] = fs->make<TH1F>(TString::Format("h_n_vertex_seed_tracks%s", pu_region_tags[i]), TString::Format(";# all seed tracks%s;events", get_nth_pu_axislabel(i).c_str()), 100, 0, 100);
+    h_vertex_seed_track_chi2dof[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_chi2dof%s", pu_region_tags[i]), TString::Format(";all seed track #chi^{2}/dof%s;tracks/1", get_nth_pu_axislabel(i).c_str()), 10, 0, 10);
+    h_vertex_seed_track_q[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_q%s", pu_region_tags[i]), TString::Format(";all seed track charge%s;tracks", get_nth_pu_axislabel(i).c_str()), 3, -1, 2);
+    h_vertex_seed_track_pt[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_pt%s", pu_region_tags[i]), TString::Format(";all seed track p_{T} (GeV)%s;tracks/GeV", get_nth_pu_axislabel(i).c_str()), 600, 0, 300);
+    h_vertex_seed_track_p[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_p%s", pu_region_tags[i]), TString::Format(";all seed track p (GeV)%s;tracks/GeV", get_nth_pu_axislabel(i).c_str()), 300, 0, 300);
+    h_vertex_seed_track_phi[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_phi%s", pu_region_tags[i]), TString::Format(";all seed track #phi%s;tracks/0.063", get_nth_pu_axislabel(i).c_str()), 100, -3.15, 3.15);
+    h_vertex_seed_track_dxy[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_dxy%s", pu_region_tags[i]), TString::Format(";all seed track dxy (cm)%s;tracks/10 #mum", get_nth_pu_axislabel(i).c_str()), 500, -0.5, 0.5);
+    h_vertex_seed_track_dz[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_dz%s", pu_region_tags[i]), TString::Format(";all seed track dz (cm)%s;tracks/10 #mum", get_nth_pu_axislabel(i).c_str()), 400, -0.2, 0.2);
+    h_vertex_seed_track_err_pt[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_err_pt%s", pu_region_tags[i]), TString::Format(";all seed track #sigma(p_{T})/p_{T} (GeV)%s;tracks/0.005", get_nth_pu_axislabel(i).c_str()), 100, 0, 0.5);
+    h_vertex_seed_track_err_eta[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_err_eta%s", pu_region_tags[i]), TString::Format(";all seed track #sigma(#eta)%s;tracks/5e-5", get_nth_pu_axislabel(i).c_str()), 100, 0, 0.005);
+    h_vertex_seed_track_err_phi[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_err_phi%s", pu_region_tags[i]), TString::Format(";all seed track #sigma(#phi)%s;tracks/5e-5", get_nth_pu_axislabel(i).c_str()), 100, 0, 0.005);
+    h_vertex_seed_track_err_dxy[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_err_dxy%s", pu_region_tags[i]), TString::Format(";all seed track #sigma(dxy) (cm)%s;tracks/3 #mum", get_nth_pu_axislabel(i).c_str()), 100, 0, 0.03);
+    h_vertex_seed_track_rescale_err_dxy[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_rescale_err_dxy%s", pu_region_tags[i]), TString::Format(";all seed track rescaled #sigma(dxy) (cm)%s;tracks/3 #mum", get_nth_pu_axislabel(i).c_str()), 100, 0, 0.03);
+    h_vertex_seed_track_err_dz[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_err_dz%s", pu_region_tags[i]), TString::Format(";all seed track #sigma(dz) (cm)%s;tracks/15 #mum", get_nth_pu_axislabel(i).c_str()), 100, 0, 0.15);
+    h_vertex_seed_track_nsigmadxy[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_nsigmadxy%s", pu_region_tags[i]), TString::Format(";all seed track n#sigma(dxy)%s;tracks/arb. units", get_nth_pu_axislabel(i).c_str()), 400, -100, 100);
+    h_vertex_seed_track_rescale_nsigmadxy[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_rescale_nsigmadxy%s", pu_region_tags[i]), TString::Format(";all seed track rescaled n#sigma(dxy)%s;tracks/arb. units", get_nth_pu_axislabel(i).c_str()), 400, -100, 100);
+    /*
     h_n_vertex_seed_tracks[i] = fs->make<TH1F>(TString::Format("h_n_vertex_seed_tracks%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s # all seed tracks;events", eta_region_names[i]), 100, 0, 100);
     h_vertex_seed_track_chi2dof[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_chi2dof%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track #chi^{2}/dof;tracks/1", eta_region_names[i]), 10, 0, 10);
     h_vertex_seed_track_q[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_q%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track charge;tracks", eta_region_names[i]), 3, -1, 2);
@@ -456,6 +477,9 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
     h_vertex_seed_track_err_dz[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_err_dz%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track #sigma(dz) (cm);tracks/15 #mum", eta_region_names[i]), 100, 0, 0.15);
     h_vertex_seed_track_nsigmadxy[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_nsigmadxy%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track n#sigma(dxy);tracks/arb. units", eta_region_names[i]), 400, -100, 100);
     h_vertex_seed_track_rescale_nsigmadxy[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_rescale_nsigmadxy%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track rescaled n#sigma(dxy);tracks/arb. units", eta_region_names[i]), 400, -100, 100);
+    */
+  }
+  for (int i = 0; i < eta_num_regions; ++i) {
     h_vertex_seed_track_npxhits[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_npxhits%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track # pixel hits;tracks", eta_region_names[i]), 10, 0, 10);
     h_vertex_seed_track_nsthits[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_nsthits%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track # strip hits;tracks", eta_region_names[i]), 50, 0, 50);
     h_vertex_seed_track_nhits[i] = fs->make<TH1F>(TString::Format("h_vertex_seed_track_nhits%s%s", eta_region_tags[i], seed_track_pt_tag.c_str()), TString::Format(";%s all seed track # hits;tracks", eta_region_names[i]), 60, 0, 60);
@@ -947,8 +971,8 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     h_pvsmaxdz_minscore->Fill(maxdz_minscore, w);
   }
 
-  fill_by_hlt(h_njets, mevent, mevent->njets(), w); // h_njets->Fill(mevent->njets(), w);
-  fill_by_hlt(h_njets20, mevent, mevent->njets(20), w); // h_njets20->Fill(mevent->njets(20), w);
+  fill_by_pu(h_njets, mevent, mevent->njets(), w); // h_njets->Fill(mevent->njets(), w);
+  fill_by_pu(h_njets20, mevent, mevent->njets(20), w); // h_njets20->Fill(mevent->njets(20), w);
 
   for (int i = 0; i < MAX_NJETS; ++i) {
     fill_by_hlt(h_jet_pt[i], mevent, mevent->nth_jet_pt(i), w);
@@ -1266,9 +1290,10 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
       n_vertex_seed_tracks_eta[region] += 1;
     }
   }
-  for (int i = 0; i < eta_num_regions; ++i) {
-    h_n_vertex_seed_tracks[i]->Fill(n_vertex_seed_tracks_eta[i], w);
-  }
+  //for (int i = 0; i < eta_num_regions; ++i) {
+  //  h_n_vertex_seed_tracks[i]->Fill(n_vertex_seed_tracks_eta[i], w);
+  //}
+  fill_by_pu(h_n_vertex_seed_tracks, mevent, n_vertex_seed_tracks_eta[int(eta_all)], w);
   // h_n_vertex_seed_tracks->Fill(n_vertex_seed_tracks, w);
   for (size_t i = 0; i < n_vertex_seed_tracks; ++i) {
     if (filter_seed_tracks_w_low_pt && get_general_pt_region(mevent->vertex_seed_track_pt(i)) == pt_none) {
@@ -1295,9 +1320,9 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
       }
     }
     */
-    fill_general_eta(h_vertex_seed_track_chi2dof, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_chi2dof[i], w);
-    fill_general_eta(h_vertex_seed_track_q, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_q(i), w);
-    fill_general_eta(h_vertex_seed_track_pt, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_pt(i), w);
+    fill_by_pu(h_vertex_seed_track_chi2dof, mevent, mevent->vertex_seed_track_chi2dof[i], w);
+    fill_by_pu(h_vertex_seed_track_q, mevent, mevent->vertex_seed_track_q(i), w);
+    fill_by_pu(h_vertex_seed_track_pt, mevent, mevent->vertex_seed_track_pt(i), w);
     // h_vertex_seed_track_pt->Fill(mevent->vertex_seed_track_pt(i), w);
     // if (abs(mevent->vertex_seed_track_eta[i])<1.4){
       // h_vertex_seed_track_pt_barrel->Fill(mevent->vertex_seed_track_pt(i), w);
@@ -1307,21 +1332,21 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     // }
     TVector3 v;
     v.SetPtEtaPhi(mevent->vertex_seed_track_pt(i),mevent->vertex_seed_track_eta[i],mevent->vertex_seed_track_phi[i]);
-    fill_general_eta(h_vertex_seed_track_p, mevent->vertex_seed_track_eta[i], v.Mag(), w);
+    fill_by_pu(h_vertex_seed_track_p, mevent, v.Mag(), w);
 
     h_vertex_seed_track_eta->Fill(mevent->vertex_seed_track_eta[i], w);
-    fill_general_eta(h_vertex_seed_track_phi, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_phi[i], w);
+    fill_by_pu(h_vertex_seed_track_phi, mevent, mevent->vertex_seed_track_phi[i], w);
     h_vertex_seed_track_phi_v_eta->Fill(mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_phi[i], w);
-    fill_general_eta(h_vertex_seed_track_dxy, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_dxy[i], w);
-    fill_general_eta(h_vertex_seed_track_dz, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_dz[i], w);
-    fill_general_eta(h_vertex_seed_track_err_pt, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_err_pt[i] / mevent->vertex_seed_track_pt(i), w);
-    fill_general_eta(h_vertex_seed_track_err_eta, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_err_eta[i], w);
-    fill_general_eta(h_vertex_seed_track_err_phi, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_err_phi[i], w);
-    fill_general_eta(h_vertex_seed_track_err_dxy, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_err_dxy[i], w);
-    fill_general_eta(h_vertex_seed_track_rescale_err_dxy, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_rescale_err_dxy[i], w);
-    fill_general_eta(h_vertex_seed_track_err_dz, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_err_dz[i], w);
-    fill_general_eta(h_vertex_seed_track_nsigmadxy, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_err_dxy[i], w);
-    fill_general_eta(h_vertex_seed_track_rescale_nsigmadxy, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_rescale_err_dxy[i], w);
+    fill_by_pu(h_vertex_seed_track_dxy, mevent, mevent->vertex_seed_track_dxy[i], w);
+    fill_by_pu(h_vertex_seed_track_dz, mevent, mevent->vertex_seed_track_dz[i], w);
+    fill_by_pu(h_vertex_seed_track_err_pt, mevent, mevent->vertex_seed_track_err_pt[i] / mevent->vertex_seed_track_pt(i), w);
+    fill_by_pu(h_vertex_seed_track_err_eta, mevent, mevent->vertex_seed_track_err_eta[i], w);
+    fill_by_pu(h_vertex_seed_track_err_phi, mevent, mevent->vertex_seed_track_err_phi[i], w);
+    fill_by_pu(h_vertex_seed_track_err_dxy, mevent, mevent->vertex_seed_track_err_dxy[i], w);
+    fill_by_pu(h_vertex_seed_track_rescale_err_dxy, mevent, mevent->vertex_seed_track_rescale_err_dxy[i], w);
+    fill_by_pu(h_vertex_seed_track_err_dz, mevent, mevent->vertex_seed_track_err_dz[i], w);
+    fill_by_pu(h_vertex_seed_track_nsigmadxy, mevent, mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_err_dxy[i], w);
+    fill_by_pu(h_vertex_seed_track_rescale_nsigmadxy, mevent, mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_rescale_err_dxy[i], w);
     fill_general_eta(h_vertex_seed_track_npxhits, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_npxhits(i), w);
     fill_general_eta(h_vertex_seed_track_nsthits, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_nsthits(i), w);
     fill_general_eta(h_vertex_seed_track_nhits, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_nhits(i), w);
