@@ -106,7 +106,7 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_bsphi;
   */
 
-  TH1F* h_npv;
+  TH1F* h_npv[hlt_trig_nentries];
   TH1F* h_pvx;
   TH1F* h_pvy;
   TH1F* h_pvxwide;
@@ -372,7 +372,9 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
   h_bsphi = fs->make<TH1F>("h_bsphi", ";beamspot #phi (rad);events/.063", 100, -3.1416, 3.1416);
   */
 
-  h_npv = fs->make<TH1F>("h_npv", ";# of primary vertices;events", 120, 0, 120);
+  for (int i = 0; i < hlt_trig_nentries; ++i) {
+    h_npv[i] = fs->make<TH1F>(TString::Format("h_npv%s", get_nth_hlt_tag(i).c_str()), TString::Format(";# of primary vertices%s;events", get_nth_hlt_axislabel(i).c_str()), 120, 0, 120);
+  }
   h_pvx = fs->make<TH1F>("h_pvx", ";primary vertex x (cm);events/2 #mum", 200, -0.02, 0.02);
   h_pvy = fs->make<TH1F>("h_pvy", ";primary vertex y (cm);events/2 #mum", 200, -0.02, 0.02);
   h_pvxwide = fs->make<TH1F>("h_pvxwide", ";primary vertex x (cm);events/40 #mum", 50, -0.1, 0.1);
