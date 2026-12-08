@@ -70,7 +70,7 @@ void init_configs(
 
   const map<string, string> fn_root_configs = {
     {"lep",  "/uscms/home/yuqingwu/nobackup/crabdirs/26-07-15-Histos_tag002Lepm-pT4GeVCut-VtxEtaDz-2DPlots/"},
-    {"bjet", "/uscms/home/yuqingwu/nobackup/crabdirs/26-11-21-Histos_tag004BvetoLHTm-JetBtagByTrig/"}
+    {"bjet", "/uscms/home/yuqingwu/nobackup/crabdirs/26-12-07-Histos_tag004BvetoLHTm-nPV-2018DatMC/"}
   };
   fn_root = get_config_value(fn_root_configs, trig, "fn_root_configs");
 
@@ -129,7 +129,7 @@ void init_configs(
       {
         "ggHToSSTodddd_tau1mm_M55_",
       }, {
-        "ggHToSSTodddd_tau1mm_M15_",
+        "mfv_stopdbardbar_tau000300um_M0400_",
       }
     }}
   };
@@ -158,7 +158,7 @@ void init_configs(
 
   const map<string, vector<string>> siglabels_configs = {
     {"lep",  {"VH, 55GeV, 10mm"}},
-    {"bjet", {"ggH, 55GeV, 1mm", "ggH, 15GeV, 1mm"}}
+    {"bjet", {"ggH, 55GeV, 1mm", "Stop, 400GeV, 300um"}}
   };
   siglabels = get_config_value(siglabels_configs, trig, "siglabels_configs");
 
@@ -174,7 +174,7 @@ void init_configs(
   };
   sigcol_mods = get_config_value(sigcol_mods_configs, trig, "sigcol_mods_configs");
 
-  out_fn_tag = "/uscms/home/yuqingwu/nobackup/DV-testing/26-12-AN-HLTPlots/" + trig_tag + "-OUT-PNG/";
+  out_fn_tag = "/uscms/home/yuqingwu/nobackup/DV-testing/26-12-nPU-PV/" + trig_tag + "-OUT-PNG/";
 
   cout << "Loaded config:" << endl;
   cout << "  trig_tag = " << trig_tag << endl;
