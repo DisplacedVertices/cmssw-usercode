@@ -814,6 +814,7 @@ lep_benchmark_samples_20161 = \
     [s for s in ggZHToSSTodddd_samples_20161 if s.name in ('ggZHToSSTodddd_tau1mm_M55_20161', 'ggZHToSSTodddd_tau10mm_M55_20161')]
 
 bjet_benchmark_samples_20161 = \
+    [s for s in ggHToSSTodddd_samples_20161 if s.name == 'ggHToSSTodddd_tau1mm_M55_20161'] + \
     [s for s in mfv_stopdbardbar_samples_20161 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_20161', 'mfv_stopdbardbar_tau000300um_M0400_20161')] + \
     [s for s in mfv_signal_samples_20161 if s.name == 'mfv_neu_tau001000um_M0400_20161']
 
@@ -1515,6 +1516,7 @@ lep_benchmark_samples_20162 = \
     [s for s in ggZHToSSTodddd_samples_20162 if s.name in ('ggZHToSSTodddd_tau1mm_M55_20162', 'ggZHToSSTodddd_tau10mm_M55_20162')]
 
 bjet_benchmark_samples_20162 = \
+    [s for s in ggHToSSTodddd_samples_20162 if s.name == 'ggHToSSTodddd_tau1mm_M55_20162'] + \
     [s for s in mfv_stopdbardbar_samples_20162 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_20162', 'mfv_stopdbardbar_tau000300um_M0400_20162')] + \
     [s for s in mfv_signal_samples_20162 if s.name == 'mfv_neu_tau001000um_M0400_20162']
 
@@ -2274,6 +2276,7 @@ lep_benchmark_samples_2017 = \
     [s for s in ggZHToSSTodddd_samples_2017 if s.name in ('ggZHToSSTodddd_tau1mm_M55_2017', 'ggZHToSSTodddd_tau10mm_M55_2017')]
 
 bjet_benchmark_samples_2017 = \
+    [s for s in ggHToSSTodddd_samples_2017 if s.name == 'ggHToSSTodddd_tau1mm_M55_2017'] + \
     [s for s in mfv_stopdbardbar_samples_2017 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_2017', 'mfv_stopdbardbar_tau000300um_M0400_2017')] + \
     [s for s in mfv_signal_samples_2017 if s.name == 'mfv_neu_tau001000um_M0400_2017']
 
@@ -2969,6 +2972,7 @@ lep_benchmark_samples_2018 = \
     [s for s in ggZHToSSTodddd_samples_2018 if s.name in ('ggZHToSSTodddd_tau1mm_M55_2018', 'ggZHToSSTodddd_tau10mm_M55_2018')]
 
 bjet_benchmark_samples_2018 = \
+    [s for s in ggHToSSTodddd_samples_2018 if s.name == 'ggHToSSTodddd_tau1mm_M55_2018'] + \
     [s for s in mfv_stopdbardbar_samples_2018 if s.name in ('mfv_stopdbardbar_tau001000um_M0200_2018', 'mfv_stopdbardbar_tau000300um_M0400_2018')] + \
     [s for s in mfv_signal_samples_2018 if s.name == 'mfv_neu_tau001000um_M0400_2018']
 
