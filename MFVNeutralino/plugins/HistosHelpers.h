@@ -82,15 +82,17 @@ namespace eta_helpers {
     eta_endcap
   };
 
-  static const int eta_num_regions = 3;
-  
-  static const char* eta_region_tags[eta_num_regions] = {
+  static const bool split_by_eta = false;
+
+  static const int eta_num_regions = split_by_eta ? 3 : 1;
+
+  static const char* eta_region_tags[] = {
     "",
     "_barrel",
     "_endcap"
   };
 
-  static const char* eta_region_names[eta_num_regions] = {
+  static const char* eta_region_names[] = {
     "",
     "barrel",
     "endcap"
@@ -109,6 +111,9 @@ namespace eta_helpers {
   // Eta region fillers
   inline void fill_general_eta(TH1F** hs, const double eta, const double val, const double w) {
     hs[int(eta_all)]->Fill(val, w);
+    if (!split_by_eta) {
+      return;
+    }
     const int region = int(get_general_eta_region(eta));
     if (region >= 0) {
       hs[int(region)]->Fill(val, w);
