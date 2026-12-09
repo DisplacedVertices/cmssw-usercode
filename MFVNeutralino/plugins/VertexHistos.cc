@@ -18,6 +18,7 @@
 
 using namespace pt_helpers; // Newly defined file
 using namespace eta_helpers;
+using namespace pu_helpers;
 using namespace corr_2d_helpers;
 
 class MFVVertexHistos : public edm::EDAnalyzer {
@@ -45,6 +46,16 @@ class MFVVertexHistos : public edm::EDAnalyzer {
     if (region >= 0) {
       fill(&hs[region], 0, val, weight);
     };
+  }
+
+  template <typename EventT>
+  void vtx_hist_fill_pu(TH1F* hs[pu_num_regions], const EventT& mevent, const double val, const double weight) const {
+    fill(&hs[0], 0, val, weight); // Change this behavior if fill() changes
+    if (!split_by_pu) {
+      return;
+    }
+    const int region = get_pu_region(mevent->npv);
+    fill(&hs[region], 0, val, weight);
   }
 
   PairwiseHistos h_sv[sv_num_indices];
@@ -90,32 +101,32 @@ class MFVVertexHistos : public edm::EDAnalyzer {
 
   // TH2F* h_sv_track_corr_2d[sv_num_indices][corr_2d_num_axes][corr_2d_num_axes];
 
-  TH1F* h_sv_track_weight[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_q[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_pt[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_eta[sv_num_indices];
-  TH1F* h_sv_track_phi[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_dxy[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_dz[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_pt_err[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_eta_err[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_phi_err[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_dxy_err[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_dxy_rescale_err[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_dz_err[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_nsigmadxy[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_rescale_nsigmadxy[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_chi2dof[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_npxhits[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_nsthits[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_nhitsbehind[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_nhitslost[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_nhits[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_nlayers[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_nstlayers[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_npxlayers[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_injet[sv_num_indices][eta_num_regions];
-  TH1F* h_sv_track_inpv[sv_num_indices][eta_num_regions];
+  TH1F* h_sv_track_weight[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_q[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_pt[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_eta[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_phi[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_dxy[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_dz[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_pt_err[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_eta_err[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_phi_err[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_dxy_err[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_dxy_rescale_err[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_dz_err[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_nsigmadxy[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_rescale_nsigmadxy[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_chi2dof[sv_num_indices][pu_num_regions];
+  TH1F* h_sv_track_npxhits[sv_num_indices];
+  TH1F* h_sv_track_nsthits[sv_num_indices];
+  TH1F* h_sv_track_nhitsbehind[sv_num_indices];
+  TH1F* h_sv_track_nhitslost[sv_num_indices];
+  TH1F* h_sv_track_nhits[sv_num_indices];
+  TH1F* h_sv_track_nlayers[sv_num_indices];
+  //TH1F* h_sv_track_nstlayers[sv_num_indices];
+  //TH1F* h_sv_track_npxlayers[sv_num_indices];
+  TH1F* h_sv_track_injet[sv_num_indices];
+  TH1F* h_sv_track_inpv[sv_num_indices];
 };
 
 const char* MFVVertexHistos::sv_index_names[MFVVertexHistos::sv_num_indices] = { "all" };
@@ -375,62 +386,61 @@ MFVVertexHistos::MFVVertexHistos(const edm::ParameterSet& cfg)
       };
     };
     */
-    h_sv_track_eta[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta%s", exc, vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #eta;arb. units", exc), 50, -4, 4);
-    // h_sv_track_eta[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta", exc), TString::Format(";%s SV tracks #eta;arb. units", exc), 50, -4, 4);
-    for (int i = 0; i < eta_num_regions; ++i) {
-      h_sv_track_weight[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_weight%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks weight;arb. units", eta_region_names[i], exc), 21, 0, 1.05);
-      h_sv_track_q[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_q%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks charge;arb. units.", eta_region_names[i], exc), 4, -2, 2);
-      h_sv_track_pt[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks p_{T} (GeV);arb. units", eta_region_names[i], exc), 400, 0, 200);
-      h_sv_track_phi[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks #phi;arb. units", eta_region_names[i], exc), 50, -3.15, 3.15);
-      h_sv_track_dxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks dxy (cm);arb. units", eta_region_names[i], exc), 100, 0, 1);
-      h_sv_track_dz[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks dz (cm);arb. units", eta_region_names[i], exc), 100, 0, 1);
-      h_sv_track_pt_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt_err%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks #sigma(p_{T})/p_{T};arb. units", eta_region_names[i], exc), 100, 0, 2);
-      h_sv_track_eta_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta_err%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks #sigma(#eta);arb. units", eta_region_names[i], exc), 200, 0, 0.02);
-      h_sv_track_phi_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi_err%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks #sigma(#phi);arb. units", eta_region_names[i], exc), 200, 0, 0.02);
-      h_sv_track_dxy_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_err%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks rescaled #sigma(dxy) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
-      h_sv_track_dxy_rescale_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_rescale_err%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks rescaled #sigma(dxy) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
-      h_sv_track_dz_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz_err%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks #sigma(dz) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
-      h_sv_track_nsigmadxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsigmadxy%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks n#sigma(dxy);arb. units", eta_region_names[i], exc), 200, 0, 100);
-      h_sv_track_rescale_nsigmadxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_rescale_nsigmadxy%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks rescaled n#sigma(dxy);arb. units", eta_region_names[i], exc), 200, 0, 100);
-      h_sv_track_chi2dof[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_chi2dof%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks #chi^{2}/dof;arb. units", eta_region_names[i], exc), 100, 0, 10);
-      h_sv_track_npxhits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_npxhits%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of pixel hits;arb. units", eta_region_names[i], exc), 12, 0, 12);
-      h_sv_track_nsthits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsthits%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of strip hits;arb. units", eta_region_names[i], exc), 28, 0, 28);
-      h_sv_track_nhitsbehind[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitsbehind%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of hits behind;arb. units", eta_region_names[i], exc), 10, 0, 10);
-      h_sv_track_nhitslost[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitslost%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of hits lost;arb. units", eta_region_names[i], exc), 10, 0, 10);
-      h_sv_track_nhits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhits%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of hits", eta_region_names[i], exc), 40, 0, 40);
-      h_sv_track_npxlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_npxlayers%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of pixel layers", eta_region_names[i], exc), 10, 0, 10);
-      h_sv_track_nstlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nstlayers%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of strip layers", eta_region_names[i], exc), 20, 0, 20);
-      h_sv_track_nlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nlayers%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks number of layers", eta_region_names[i], exc), 30, 0, 30);
-      h_sv_track_injet[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_injet%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks in-jet?", eta_region_names[i], exc), 2, 0, 2);
-      h_sv_track_inpv[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_inpv%s%s", exc, eta_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s %s SV tracks in-PV?", eta_region_names[i], exc), 10, -1, 9);
-      /*
-      h_sv_track_weight[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_weight%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks weight;arb. units", eta_region_names[i], exc), 21, 0, 1.05);
-      h_sv_track_q[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_q%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks charge;arb. units.", eta_region_names[i], exc), 4, -2, 2);
-      h_sv_track_pt[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks p_{T} (GeV);arb. units", eta_region_names[i], exc), 400, 0, 200);
 
-      h_sv_track_phi[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #phi;arb. units", eta_region_names[i], exc), 50, -3.15, 3.15);
-      h_sv_track_dxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks dxy (cm);arb. units", eta_region_names[i], exc), 100, 0, 1);
-      h_sv_track_dz[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks dz (cm);arb. units", eta_region_names[i], exc), 100, 0, 1);
-      h_sv_track_pt_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(p_{T})/p_{T};arb. units", eta_region_names[i], exc), 100, 0, 2);
-      h_sv_track_eta_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(#eta);arb. units", eta_region_names[i], exc), 200, 0, 0.02);
-      h_sv_track_phi_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(#phi);arb. units", eta_region_names[i], exc), 200, 0, 0.02);
-      h_sv_track_dxy_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(dxy) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
-      h_sv_track_dxy_rescale_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_rescale_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks rescaled #sigma(dxy) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
-      h_sv_track_dz_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(dz) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
-      h_sv_track_nsigmadxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsigmadxy%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks rescaled n#sigma(dxy);arb. units", eta_region_names[i], exc), 400, 0, 40);
-      h_sv_track_chi2dof[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_chi2dof%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #chi^{2}/dof;arb. units", eta_region_names[i], exc), 100, 0, 10);
-      h_sv_track_npxhits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_npxhits%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of pixel hits;arb. units", eta_region_names[i], exc), 12, 0, 12);
-      h_sv_track_nsthits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsthits%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of strip hits;arb. units", eta_region_names[i], exc), 28, 0, 28);
-      h_sv_track_nhitsbehind[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitsbehind%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of hits behind;arb. units", eta_region_names[i], exc), 10, 0, 10);
-      h_sv_track_nhitslost[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitslost%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of hits lost;arb. units", eta_region_names[i], exc), 10, 0, 10);
-      h_sv_track_nhits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhits%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of hits", eta_region_names[i], exc), 40, 0, 40);
-      h_sv_track_nlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nlayers%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of layers", eta_region_names[i], exc), 30, 0, 30);
-      h_sv_track_npxlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_npxlayers%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of pixel layers", eta_region_names[i], exc), 10, 0, 10);
-      h_sv_track_nstlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nstlayers%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of strip layers", eta_region_names[i], exc), 20, 0, 20);
-      h_sv_track_injet[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_injet%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks in-jet?", eta_region_names[i], exc), 2, 0, 2);
-      h_sv_track_inpv[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_inpv%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks in-PV?", eta_region_names[i], exc), 10, -1, 9);
-      */
+    for (int i = 0; i < pu_num_regions; ++i) {
+      h_sv_track_weight[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_weight%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks weight%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 21, 0, 1.05);
+      h_sv_track_q[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_q%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks charge%s;arb. units.", exc, get_nth_pu_axislabel(i).c_str()), 4, -2, 2);
+      h_sv_track_pt[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks p_{T} (GeV)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 200, 0, 200);
+      h_sv_track_eta[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #eta%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 50, -4, 4);
+      h_sv_track_phi[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #phi%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 50, -3.15, 3.15);
+      h_sv_track_dxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks dxy (cm)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 100, 0, 1);
+      h_sv_track_dz[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks dz (cm)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 100, 0, 1);
+      h_sv_track_pt_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt_err%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #sigma(p_{T})/p_{T}%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 200, 0, 2);
+      h_sv_track_eta_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta_err%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #sigma(#eta)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 200, 0, 0.02);
+      h_sv_track_phi_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi_err%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #sigma(#phi)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 200, 0, 0.02);
+      h_sv_track_dxy_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_err%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #sigma(dxy) (cm)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 100, 0, 0.1);
+      h_sv_track_dxy_rescale_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_rescale_err%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks rescaled #sigma(dxy) (cm)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 100, 0, 0.1);
+      h_sv_track_dz_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz_err%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #sigma(dz) (cm)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 100, 0, 0.1);
+      h_sv_track_nsigmadxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsigmadxy%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks n#sigma(dxy)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 400, 0, 40);
+      h_sv_track_rescale_nsigmadxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_rescale_nsigmadxy%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks rescaled n#sigma(dxy)%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 400, 0, 40);
+      h_sv_track_chi2dof[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_chi2dof%s%s", exc, pu_region_tags[i], vtx_pt_tag.c_str()), TString::Format(";%s SV tracks #chi^{2}/dof%s;arb. units", exc, get_nth_pu_axislabel(i).c_str()), 100, 0, 10);
     }
+    h_sv_track_npxhits[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_npxhits", exc), TString::Format(";%s SV tracks number of pixel hits;arb. units", exc), 12, 0, 12);
+    h_sv_track_nsthits[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsthits", exc), TString::Format(";%s SV tracks number of strip hits;arb. units", exc), 28, 0, 28);
+    h_sv_track_nhitsbehind[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitsbehind", exc), TString::Format(";%s SV tracks number of hits behind;arb. units", exc), 10, 0, 10);
+    h_sv_track_nhitslost[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitslost", exc), TString::Format(";%s SV tracks number of hits lost;arb. units", exc), 10, 0, 10);
+    h_sv_track_nhits[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhits", exc), TString::Format(";%s SV tracks number of hits", exc), 40, 0, 40);
+    h_sv_track_injet[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_injet", exc), TString::Format(";%s SV tracks in-jet?", exc), 2, 0, 2);
+    h_sv_track_inpv[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_inpv", exc), TString::Format(";%s SV tracks in-PV?", exc), 10, -1, 9);
+
+    /*
+    h_sv_track_weight[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_weight%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks weight;arb. units", eta_region_names[i], exc), 21, 0, 1.05);
+    h_sv_track_q[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_q%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks charge;arb. units.", eta_region_names[i], exc), 4, -2, 2);
+    h_sv_track_pt[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks p_{T} (GeV);arb. units", eta_region_names[i], exc), 400, 0, 200);
+
+    h_sv_track_phi[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #phi;arb. units", eta_region_names[i], exc), 50, -3.15, 3.15);
+    h_sv_track_dxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks dxy (cm);arb. units", eta_region_names[i], exc), 100, 0, 1);
+    h_sv_track_dz[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks dz (cm);arb. units", eta_region_names[i], exc), 100, 0, 1);
+    h_sv_track_pt_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(p_{T})/p_{T};arb. units", eta_region_names[i], exc), 100, 0, 2);
+    h_sv_track_eta_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(#eta);arb. units", eta_region_names[i], exc), 200, 0, 0.02);
+    h_sv_track_phi_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(#phi);arb. units", eta_region_names[i], exc), 200, 0, 0.02);
+    h_sv_track_dxy_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(dxy) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
+    h_sv_track_dxy_rescale_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy_rescale_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks rescaled #sigma(dxy) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
+    h_sv_track_dz_err[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dz_err%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #sigma(dz) (cm);arb. units", eta_region_names[i], exc), 100, 0, 0.1);
+    h_sv_track_nsigmadxy[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsigmadxy%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks rescaled n#sigma(dxy);arb. units", eta_region_names[i], exc), 400, 0, 40);
+    h_sv_track_chi2dof[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_chi2dof%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks #chi^{2}/dof;arb. units", eta_region_names[i], exc), 100, 0, 10);
+    h_sv_track_npxhits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_npxhits%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of pixel hits;arb. units", eta_region_names[i], exc), 12, 0, 12);
+    h_sv_track_nsthits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nsthits%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of strip hits;arb. units", eta_region_names[i], exc), 28, 0, 28);
+    h_sv_track_nhitsbehind[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitsbehind%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of hits behind;arb. units", eta_region_names[i], exc), 10, 0, 10);
+    h_sv_track_nhitslost[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhitslost%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of hits lost;arb. units", eta_region_names[i], exc), 10, 0, 10);
+    h_sv_track_nhits[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nhits%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of hits", eta_region_names[i], exc), 40, 0, 40);
+    h_sv_track_nlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nlayers%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of layers", eta_region_names[i], exc), 30, 0, 30);
+    h_sv_track_npxlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_npxlayers%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of pixel layers", eta_region_names[i], exc), 10, 0, 10);
+    h_sv_track_nstlayers[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_nstlayers%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks number of strip layers", eta_region_names[i], exc), 20, 0, 20);
+    h_sv_track_injet[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_injet%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks in-jet?", eta_region_names[i], exc), 2, 0, 2);
+    h_sv_track_inpv[j][i] = fs->make<TH1F>(TString::Format("h_sv_%s_track_inpv%s", exc, eta_region_tags[i]), TString::Format(";%s %s SV tracks in-PV?", eta_region_names[i], exc), 10, -1, 9);
+    }
+      */
   }
 
   /*
@@ -807,11 +817,11 @@ void MFVVertexHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     // fill(h_sv_bs2derr_bsbs2ddist, isv, mevent->bs2ddist(aux), aux.bs2derr, w);
     // fill(h_pvrho_bsbs2ddist, isv, mevent->bs2ddist(aux), mevent->pv_rho(), w);
 
-    /*
     for (int i = 0; i < ntracks; ++i) {
       if (remove_vertex(aux)) {
         break;
       }
+      /*
       const double corr_2d_entries[corr_2d_num_axes] = {
         aux.track_dxy[i],
         aux.track_rescale_dxyerr[i],
@@ -831,34 +841,54 @@ void MFVVertexHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
           h_sv_track_corr_2d[sv_all][j][k]->Fill(corr_2d_entries[j], corr_2d_entries[k], w);
         }
       }
-      vtx_hist_fill_eta(h_sv_track_weight[sv_all], aux.track_eta[i], aux.track_weight(i), w);
-      vtx_hist_fill_eta(h_sv_track_q[sv_all], aux.track_eta[i], aux.track_q(i), w);
-      vtx_hist_fill_eta(h_sv_track_pt[sv_all], aux.track_eta[i], aux.track_pt(i), w);
+      fill(h_sv_track_weight, isv, aux.track_weight(i), w);
+      fill(h_sv_track_q, isv, aux.track_q(i), w);
+      fill(h_sv_track_pt, isv, aux.track_pt(i), w);
       fill(h_sv_track_eta, isv, aux.track_eta[i], w);
-      vtx_hist_fill_eta(h_sv_track_phi[sv_all], aux.track_eta[i], aux.track_phi[i], w);
-      vtx_hist_fill_eta(h_sv_track_dxy[sv_all], aux.track_eta[i], aux.track_dxy[i], w);
-      vtx_hist_fill_eta(h_sv_track_dz[sv_all], aux.track_eta[i], aux.track_dz[i], w);
-      vtx_hist_fill_eta(h_sv_track_pt_err[sv_all], aux.track_eta[i], aux.track_pt_err[i], w);
-      vtx_hist_fill_eta(h_sv_track_eta_err[sv_all], aux.track_eta[i], aux.track_eta_err(i), w);
-      vtx_hist_fill_eta(h_sv_track_phi_err[sv_all], aux.track_eta[i], aux.track_phi_err(i), w);
-      vtx_hist_fill_eta(h_sv_track_dxy_err[sv_all], aux.track_eta[i], aux.track_dxy_rescale_err(i), w);
-      vtx_hist_fill_eta(h_sv_track_dxy_rescale_err[sv_all], aux.track_eta[i], aux.track_dxy_rescale_err(i), w); // The VertexAux.h quantity
-      vtx_hist_fill_eta(h_sv_track_dz_err[sv_all], aux.track_eta[i], aux.track_dz_err(i), w);
-      vtx_hist_fill_eta(h_sv_track_nsigmadxy[sv_all], aux.track_eta[i], aux.track_dxy_nsigma(i), w);
-      vtx_hist_fill_eta(h_sv_track_rescale_nsigmadxy[sv_all], aux.track_eta[i], aux.track_dxy_rescale_nsigma(i), w);
-      vtx_hist_fill_eta(h_sv_track_chi2dof[sv_all], aux.track_eta[i], aux.track_chi2dof(i), w);
-      vtx_hist_fill_eta(h_sv_track_npxhits[sv_all], aux.track_eta[i], aux.track_npxhits(i), w);
-      vtx_hist_fill_eta(h_sv_track_nsthits[sv_all], aux.track_eta[i], aux.track_nsthits(i), w);
-      vtx_hist_fill_eta(h_sv_track_nhitsbehind[sv_all], aux.track_eta[i], aux.track_nhitsbehind(i), w);
-      vtx_hist_fill_eta(h_sv_track_nhitslost[sv_all], aux.track_eta[i], aux.track_nhitslost(i), w);
-      vtx_hist_fill_eta(h_sv_track_nhits[sv_all], aux.track_eta[i], aux.track_nhits(i), w);
-      vtx_hist_fill_eta(h_sv_track_nlayers[sv_all], aux.track_eta[i], aux.track_nlayers(i), w);
-      vtx_hist_fill_eta(h_sv_track_npxlayers[sv_all], aux.track_eta[i], aux.track_npxlayers(i), w);
-      vtx_hist_fill_eta(h_sv_track_nstlayers[sv_all], aux.track_eta[i], aux.track_nstlayers(i), w);
-      vtx_hist_fill_eta(h_sv_track_injet[sv_all], aux.track_eta[i], aux.track_injet[i], w);
-      vtx_hist_fill_eta(h_sv_track_inpv[sv_all], aux.track_eta[i], aux.track_inpv[i], w);
+      fill(h_sv_track_phi, isv, aux.track_phi[i], w);
+      fill(h_sv_track_dxy, isv, aux.track_dxy[i], w);
+      fill(h_sv_track_dz, isv, aux.track_dz[i], w);
+      fill(h_sv_track_pt_err, isv, aux.track_pt_err[i], w);
+      fill(h_sv_track_eta_err, isv, aux.track_eta_err(i), w);
+      fill(h_sv_track_phi_err, isv, aux.track_phi_err(i), w);
+      fill(h_sv_track_dxy_err, isv, aux.track_dxy_err(i), w);
+      fill(h_sv_track_dxy_rescale_err, isv, aux.track_dxy_rescale_err(i), w);
+      fill(h_sv_track_dz_err, isv, aux.track_dz_err(i), w);
+      fill(h_sv_track_nsigmadxy, isv, aux.track_dxy[i] / aux.track_dxy_err(i), w);
+      fill(h_sv_track_rescale_nsigmadxy, isv, aux.track_dxy_rescale_nsigma(i), w);
+      fill(h_sv_track_chi2dof, isv, aux.track_chi2dof(i), w);
+      fill(h_sv_track_npxhits, isv, aux.track_npxhits(i), w);
+      fill(h_sv_track_nsthits, isv, aux.track_nsthits(i), w);
+      fill(h_sv_track_nhitsbehind, isv, aux.track_nhitsbehind(i), w);
+      fill(h_sv_track_nhitslost, isv, aux.track_nhitslost(i), w);
+      fill(h_sv_track_nhits, isv, aux.track_nhits(i), w);
+      fill(h_sv_track_injet, isv, aux.track_injet[i], w);
+      fill(h_sv_track_inpv, isv, aux.track_inpv[i], w);
+      */
+      vtx_hist_fill_pu(h_sv_track_weight[sv_all], mevent, aux.track_weight(i), w); // Comment out either this, or the above
+      vtx_hist_fill_pu(h_sv_track_q[sv_all], mevent, aux.track_q(i), w);
+      vtx_hist_fill_pu(h_sv_track_pt[sv_all], mevent, aux.track_pt(i), w);
+      vtx_hist_fill_pu(h_sv_track_eta[sv_all], mevent, aux.track_eta[i], w);
+      vtx_hist_fill_pu(h_sv_track_phi[sv_all], mevent, aux.track_phi[i], w);
+      vtx_hist_fill_pu(h_sv_track_dxy[sv_all], mevent, aux.track_dxy[i], w);
+      vtx_hist_fill_pu(h_sv_track_dz[sv_all], mevent, aux.track_dz[i], w);
+      vtx_hist_fill_pu(h_sv_track_pt_err[sv_all], mevent, aux.track_pt_err[i], w);
+      vtx_hist_fill_pu(h_sv_track_eta_err[sv_all], mevent, aux.track_eta_err(i), w);
+      vtx_hist_fill_pu(h_sv_track_phi_err[sv_all], mevent, aux.track_phi_err(i), w);
+      vtx_hist_fill_pu(h_sv_track_dxy_err[sv_all], mevent, aux.track_dxy_err(i), w);
+      vtx_hist_fill_pu(h_sv_track_dxy_rescale_err[sv_all], mevent, aux.track_dxy_rescale_err(i), w); // The VertexAux.h quantity
+      vtx_hist_fill_pu(h_sv_track_dz_err[sv_all], mevent, aux.track_dz_err(i), w);
+      vtx_hist_fill_pu(h_sv_track_nsigmadxy[sv_all], mevent, aux.track_dxy_nsigma(i), w);
+      vtx_hist_fill_pu(h_sv_track_rescale_nsigmadxy[sv_all], mevent, aux.track_dxy_rescale_nsigma(i), w);
+      vtx_hist_fill_pu(h_sv_track_chi2dof[sv_all], mevent, aux.track_chi2dof(i), w);
+      fill(h_sv_track_npxhits, isv, aux.track_npxhits(i), w);
+      fill(h_sv_track_nsthits, isv, aux.track_nsthits(i), w);
+      fill(h_sv_track_nhitsbehind, isv, aux.track_nhitsbehind(i), w);
+      fill(h_sv_track_nhitslost, isv, aux.track_nhitslost(i), w);
+      fill(h_sv_track_nhits, isv, aux.track_nhits(i), w);
+      fill(h_sv_track_injet, isv, aux.track_injet[i], w);
+      fill(h_sv_track_inpv, isv, aux.track_inpv[i], w);
     }
-    */
 
     if (max_ntrackplots > 0) {
       std::vector<std::pair<int,float>> itk_pt;
