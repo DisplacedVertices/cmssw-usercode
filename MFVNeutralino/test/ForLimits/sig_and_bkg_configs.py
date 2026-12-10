@@ -8,20 +8,20 @@ template_norms = {
     },
     # Run 2 5x5 predicted yield N*_5x5 = N_2v,tot * (N_1v,5 / N_1v,tot)^2 from the Run 2 total
     # 1-vertex and 2-vertex data yields ("Total" column of the AN data tables, AN Sec. 5.2 and Eq. 2).
-    # This is not the sum of the per-era predictions (0.0559 lep, 1.113 bjet).
+    # This is not the sum of the per-era predictions (0.0552 lep, 1.078 bjet in the 2026-12-10 AN).
     "n2v_5x5_run2": {
-        "lep": 0.0544,
-        "bjet": 1.024,
+        "lep": 0.0537,
+        "bjet": 0.996,
     },
     # Statistical uncertainty of n2v_5x5_run2: "5x5 pred." in the "Total" column of the AN data tables
-    # (Tables 31 lep and 32 displacement in the 2026-12-04 AN). Enters the cards as bkg_norm_stat.
+    # (Tables 32 lep and 33 displacement in the 2026-12-10 AN). Enters the cards as bkg_norm_stat.
     "n2v_5x5_run2_unc": {
         "lep": 0.0024,
         "bjet": 0.016,
     },
     "n2v_era_split": {
-        "lep": ("3x4", [10.417, 9.410, 45.285, 78.112]),
-        "bjet": ("4x4", [21.117, 21.131, 32.062, 58.174]),
+        "lep": ("3x4", [10.1, 9.4, 45.0, 77.6]),
+        "bjet": ("4x4", [20.79, 20.85, 31.20, 56.54]),
     },
     "lumi": {
         "lep": [
@@ -47,15 +47,17 @@ lumi_lit_corrs = {
 
 
 bkg_norm_uncs = {
-    "lep":  1.17,
-    "bjet": 1.32,
+    "lep":  1.18,
+    "bjet": 1.34,
 }
 
-# Signal contamination of the background normalization (AN Sec. 6.3.2): one-sided, +X% / -0%.
-# Normalization component only; a shape component will be added once that study is final.
-sig_cont_uncs = {
-    "lep":  1.07,
-    "bjet": 1.01,
+# Signal contamination of the background shape: largest shift per sum-dBV bin seen with the exotic Higgs
+# signals, plus 1% because the template construction can underestimate bins (Alec, 2026-12-10).
+# Every bin gets the channel's largest value, as a lnN uncorrelated across bins and correlated across eras.
+# Applied to every card, the RPV SUSY ones included.
+sig_cont_shape_uncs = {
+    "lep":  [0.14, 0.10, 0.02, 0.05],
+    "bjet": [0.02, 0.07, 0.02, 0.03],
 }
 
 bkg_shape_uncs = {

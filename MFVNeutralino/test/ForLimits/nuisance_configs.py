@@ -23,6 +23,15 @@ pickle_prefixes = {
 ggH_pTH_csv_path = _ntpaths["ggH_pTH_csv"]
 thu_ggH_sources = ["Mu", "Res", "Mig01", "Mig12", "PT60", "PT120", "qmtop"]
 
+# Shared-jet mitigation (AN Sec. 6.2.2): 100% of its signal inefficiency, set by signal family and lifetime only.
+# RPV values for ctau <= 0.1 mm, 0.3 mm, 1 mm and >= 10 mm; Higgs modes for ctau <= 0.1 mm and above.
+sharedjet_frac_unc_rpv = {
+    "mfv_neu":          (0.10, 0.07, 0.05, 0.02),
+    "mfv_stopdbardbar": (0.05, 0.03, 0.02, 0.01),
+    "mfv_stopbbarbbar": (0.05, 0.03, 0.02, 0.01),
+}
+sharedjet_frac_unc_higgs = (0.02, 0.01)
+
 pickle_triple_prefixes = {
     "example": {
         "base":    "location of pickle files",

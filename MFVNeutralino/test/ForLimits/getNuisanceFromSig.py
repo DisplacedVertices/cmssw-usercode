@@ -15,6 +15,7 @@ nuis_allsigs = set([
     "vtx_reco_TM",  # TrackMover
     "pileup",       # Pileup
     "int_lumi",
+    "sharedjet",    # Shared-jet mitigation
 ])
 
 # lep_effi is NOT included here -- it is added conditionally per signal below.
@@ -53,7 +54,7 @@ nuis_replacements = {
     "lep": {},
 }
 
-nuis_bkg = set(["bkg_norm", "bkg_norm_stat", "bkg_shape", "bkg_stat", "sig_cont"])
+nuis_bkg = set(["bkg_norm", "bkg_norm_stat", "bkg_shape", "bkg_stat", "sig_cont_shape"])
 nuis_bkg_replacements = {}
 
 
@@ -83,6 +84,7 @@ def get_nuis_fromname(nuis_name, siginfo, nuis_ls, debug_mode=False):
     elif nuis_name == "calo_inef":            new_nuis = nsfc.get_calo_inef("calo_ineff", siginfo, debug_mode=debug_mode)
     elif nuis_name == "calojet_jes":          new_nuis = nsfc.get_calojet_jes("calojet_jes", siginfo, debug_mode=debug_mode)
     elif nuis_name == "calojet_jer":          new_nuis = nsfc.get_calojet_jer("calojet_jer", siginfo, debug_mode=debug_mode)
+    elif nuis_name == "sharedjet":           new_nuis = nsfc.get_sharedjet("sharedjet", siginfo, debug_mode=debug_mode)
     elif nuis_name == "thu_ggH":             new_nuis = nsfc.get_thu_ggH("THU_ggH", siginfo, debug_mode=debug_mode)
     elif nuis_name == "qcd_scale_fac_VH":    new_nuis = nsfc.get_qcd_scale_fac_VH("QCDscale_fac_VH",  siginfo, debug_mode=debug_mode)
     else:
@@ -99,7 +101,7 @@ def get_bkg_nuis_fromname(nuis_name, nuis_bkg_ls, bkg_stat, debug_mode=False):
     elif nuis_name == "bkg_vtx_arbi":  new_nuis = nsfc.get_bkg_vtx_arbi("vtx_pair_eff_NtkSeeds", debug_mode=debug_mode)
     elif nuis_name == "bkg_vtx_refi":  new_nuis = nsfc.get_bkg_vtx_refi("vtx_pair_eff_MC", debug_mode=debug_mode)
     elif nuis_name == "pileup":        new_nuis = nsfc.get_bkg_pileup("CMS_pileup", debug_mode=debug_mode)
-    elif nuis_name == "sig_cont":      new_nuis = nsfc.get_bkg_sig_cont(nuis_name, debug_mode=debug_mode)
+    elif nuis_name == "sig_cont_shape": new_nuis = nsfc.get_bkg_sig_cont_shape(nuis_name, debug_mode=debug_mode)
     elif nuis_name == "bkg_norm":      new_nuis = nsfc.get_bkg_bkg_norm("bkg_norm", debug_mode=debug_mode)
     elif nuis_name == "bkg_norm_stat": new_nuis = nsfc.get_bkg_norm_stat("bkg_norm_stat", debug_mode=debug_mode)
     elif nuis_name == "bkg_shape":     new_nuis = nsfc.get_bkg_shape_closure("bkg_shape", debug_mode=debug_mode)

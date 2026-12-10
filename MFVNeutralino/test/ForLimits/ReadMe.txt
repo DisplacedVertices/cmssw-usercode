@@ -51,17 +51,17 @@ Under --out-dir you get LimitsInput_4bin/<channel>/ (ROOT histograms) and
 Datacards_4bin/<channel>/ (combine .txt cards). Both are created if missing.
 
     python makeLimitsInputROOT.py --year 2018 --channel lep \
-        --minitree-dir     /uscms_data/d3/joeyr/crabdirs/MiniTree_tag004Lepm \
+        --minitree-dir     /uscms_data/d3/gdecastr/crabdirs/MiniTree_tag004Lepm6 \
         --bkg-template-dir /path/to/templates \
         --out-dir          /path/to/output
 
-    bash run_limits_bjet_allyears.sh /uscms_data/d3/joeyr/crabdirs/MiniTree_tag004BvetoLHTm <bkg-template-dir> <out-dir>  # bjet, all years
+    bash run_limits_bjet_allyears.sh /uscms_data/d3/gdecastr/crabdirs/MiniTree_tag004BvetoLHTm6 <bkg-template-dir> <out-dir>  # bjet, all years
 
-Signals are the files in tag004_signal_minitrees.txt under --minitree-dir, so pass the folder exactly as written there. To use a different list, pass --minitree-list <file>.
+Signals are the files in tag004m6_signal_minitrees.txt under --minitree-dir, so pass the folder exactly as written there. To use a different list, pass --minitree-list <file>.
 
 Displacement (bjet) cards also get two calo-jet uncertainties for the displaced-dijet offline cuts: CMS_EXO24035_calojet_jes_13TeV (calo jets scaled by +-10%) and CMS_EXO24035_calojet_jer_13TeV (calo jets smeared with 2 sigma_JER and 2 s_JER - 1). Each is the per-era 2-vertex signal yield in the matching mfvMiniTreeCalo* tree over the yield in mfvMiniTree. Every MC MiniTree carries those trees (MiniTree_cff.py). MiniTrees made before they existed make the script stop with an error; set calo_jet_variations: false in limits_config.yaml only if you really want cards without these two uncertainties.
 
---bkg-template-dir holds ULV30Lepm_5track_background_template.root and ULV30BvetoLHTm_5track_background_template.root, each with one histogram, h_1: the 4 bins and their stat errors. The normalization (Run 2 5x5 prediction and its per-era split) goes in template_norms in sig_and_bkg_configs.py.
+--bkg-template-dir holds the background templates named in limits_config.yaml (background: filename, hist), currently ULV30Lepm_5track_background_template_One2Two_20261210.root and ULV30BvetoLHTm_5track_background_template_One2Two_20261210.root, each with one histogram, h_bkg: the 4 bins and their stat errors, with contents divided by the bin width (per_bin_width: true). The normalization (Run 2 5x5 prediction and its per-era split) goes in template_norms in sig_and_bkg_configs.py.
 
 The rest of limits_config.yaml (bins, observations, default year/channel, file names) is shared config and normally does not need editing. The 4-bin setup is [0, 0.1, 0.4, 2.0, 4.0] cm and is the default.
 

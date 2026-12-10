@@ -202,23 +202,8 @@ def parse_sig_id(sig_id):
     return proc, ctau, mass
 
 
-def read_limits(sig_id):
-    """Return {key: r_value} or None.  Keys: obs, exp, dn1, up1, dn2, up2."""
-    method_found = None
-    fn = None
-    for method in ("HybridNew", "AsymptoticLimits"):
-        # HybridNew jobs run with -s 1234, which appends the seed to the filename.
-        for suffix in (".mH120.1234.root", ".mH120.root"):
-            candidate = os.path.join(COMBINE_OUT, sig_id,
-                                     "higgsCombine%s.%s%s" % (sig_id, method, suffix))
-            if os.path.exists(candidate):
-                fn = candidate
-                method_found = method
-                break
-        if fn:
-            break
-    if fn is None:
-        return None
+def _read_limit_file(fn, hybrid):
+    """{key: r} from one combine output (keys obs, exp, dn1, up1, dn2, up2), or None when it holds no expected limit."""
     try:
         f = ROOT.TFile.Open(fn)
         if not f or f.IsZombie():
@@ -227,14 +212,7 @@ def read_limits(sig_id):
         if not t:
             f.Close()
             return None
-        quant_map = {
-            -1.0:  "obs",
-            0.025: "dn2",
-            0.16:  "dn1",
-            0.5:   "exp",
-            0.84:  "up1",
-            0.975: "up2",
-        }
+        quant_map = {-1.0: "obs", 0.025: "dn2", 0.16: "dn1", 0.5: "exp", 0.84: "up1", 0.975: "up2"}
         result = {}
         for _ in t:
             q = round(float(t.quantileExpected), 3)
@@ -243,12 +221,32 @@ def read_limits(sig_id):
                     result[key] = float(t.limit)
         f.Close()
         # -t -1 (Asimov) puts the result in quantileExpected=-1 ("obs" slot) -- remap to "exp".
-        if method_found == "HybridNew" and "obs" in result and "exp" not in result:
+        if hybrid and "obs" in result and "exp" not in result:
             result["exp"] = result.pop("obs")
         return result if "exp" in result else None
     except Exception as exc:
         print("Could not read %s: %s" % (fn, exc))
         return None
+
+
+# HybridNew: the grid quantiles (submitCombine.py --method hybridgrid) first, then the single Asimov run,
+# whose -s 1234 is appended to the filename. A file without an expected limit falls through to the next.
+_LIMIT_SUFFIXES = (".mH120.quantiles.root", ".mH120.1234.root", ".mH120.root")
+
+
+def read_limits(sig_id):
+    """Return {key: r_value} or None.  Keys: obs, exp, dn1, up1, dn2, up2."""
+    for method in ("HybridNew", "AsymptoticLimits"):
+        result = read_limits_method(sig_id, method)
+        if result is not None:
+            # Out-of-order HybridNew quantiles only happen at points with no sensitivity (expected B(H->SS) of 7-64):
+            # the toys cannot trace a CLs curve there. Drop the point; falling through to asymptotic would mix methods.
+            band = [result[k] for k in ("dn2", "dn1", "exp", "up1", "up2") if k in result]
+            if method == "HybridNew" and band != sorted(band):
+                print("Dropping %s: HybridNew quantiles out of order %s" % (sig_id, band))
+                return None
+            return result
+    return None
 
 
 def collect_all():
@@ -568,6 +566,11 @@ def _published_vs_mass(proc, ctau, published, hepdata):
     (log-log within each curve's own ctau range; ATLAS has a single mass and is skipped).
     SUSY: the EXO-19-013 sigma x B^2 grid at this ctau."""
     out = []
+    if proc in _SUSY_PROCS and _PUB_LIMIT == "expected":
+        for c, (m, v) in published.get("susy_vs_mass", {}).get(proc, {}).items():
+            if np.isclose(c, ctau):
+                out.append(("EXO-19-013", np.asarray(m, float), np.asarray(v, float)))
+        return out
     if proc in _SUSY_PROCS:
         hd = (hepdata or {}).get(proc)
         if hd:
@@ -627,6 +630,10 @@ def plot_1d_vs_mass_all(proc, mass_data, out_dir, published=None, hepdata=None, 
 
         col = _COLORS[i % len(_COLORS)]
         lbl = _format_ctau(ctau, " ")
+        dn1, up1 = _band(lims_m, "dn1"), _band(lims_m, "up1")
+        if dn1 and up1:
+            ax.fill_between(mass_vals, [v * s for v, s in zip(dn1, scales)], [v * s for v, s in zip(up1, scales)],
+                            color=col, alpha=0.15, lw=0, zorder=1)
         ours += ax.plot(mass_vals, exp, color=col, lw=2, ls="--", marker="o", ms=5,
                         label=r"$c\tau$ = %s" % lbl)
 
@@ -714,7 +721,7 @@ def _draw_hepdata_pair(ax, hd, c1, c2):
         col = _COLORS[i + 2]
         lbl = _format_ctau(ctau, " ")
         ax.plot(hd_masses_sl[keep], hd_r_sl[keep], color=col, lw=2, ls="-",
-                label=r"$c\tau$ = %s, %s" % (lbl, _PUB_LABEL["EXO-19-013"]))
+                label=r"$c\tau$ = %s, %s" % (lbl, _EXO19013_OBS_LABEL))
 
 
 def plot_1d_vs_mass_pairs(proc, mass_data, out_dir, hepdata=None):
@@ -1005,36 +1012,13 @@ _AS_COLOR = "#d6604d"   # red   — AsymptoticLimits
 
 def read_limits_method(sig_id, method):
     """Read limits for a specific method without priority fallback."""
-    for suffix in (".mH120.1234.root", ".mH120.root"):
-        fn = os.path.join(COMBINE_OUT, sig_id,
-                          "higgsCombine%s.%s%s" % (sig_id, method, suffix))
+    for suffix in _LIMIT_SUFFIXES:
+        fn = os.path.join(COMBINE_OUT, sig_id, "higgsCombine%s.%s%s" % (sig_id, method, suffix))
         if os.path.exists(fn):
-            break
-    else:
-        return None
-    try:
-        f = ROOT.TFile.Open(fn)
-        if not f or f.IsZombie():
-            return None
-        t = f.Get("limit")
-        if not t:
-            f.Close()
-            return None
-        quant_map = {-1.0: "obs", 0.025: "dn2", 0.16: "dn1",
-                     0.5: "exp", 0.84: "up1", 0.975: "up2"}
-        result = {}
-        for _ in t:
-            q = round(float(t.quantileExpected), 3)
-            for qref, key in quant_map.items():
-                if abs(q - qref) < 0.01:
-                    result[key] = float(t.limit)
-        f.Close()
-        if method == "HybridNew" and "obs" in result and "exp" not in result:
-            result["exp"] = result.pop("obs")
-        return result if "exp" in result else None
-    except Exception as exc:
-        print("Could not read %s %s: %s" % (sig_id, method, exc))
-        return None
+            result = _read_limit_file(fn, method == "HybridNew")
+            if result is not None:
+                return result
+    return None
 
 
 def write_limits_table(proc, mass_data_m, out_dir):
@@ -1141,7 +1125,7 @@ def plot_comparison_1d_per_ctau(proc, mass_data_m, out_dir, hepdata=None):
                 keep = hd_r_sl > 0
                 if np.any(keep):
                     ax.plot(hd_masses_sl[keep], hd_r_sl[keep], color="black", lw=1.5, ls="-",
-                            label=_PUB_LABEL["EXO-19-013"], zorder=3)
+                            label=_EXO19013_OBS_LABEL, zorder=3)
                     drew = True
 
         if not drew:
@@ -1295,11 +1279,21 @@ _OVERLAY_EXTRAS_M55 = [
 ]
 
 
+# Which published limits go on the plots: "expected" compares like with like while we are blinded.
+_PUB_LIMIT = "expected"
+_PUB_TAG = {"expected": "exp.", "observed": "obs."}[_PUB_LIMIT]
 _PUB_LABEL = {
-    "EXO-19-021": "CMS Displaced Jets, ggH, 13 TeV (obs.)",
-    "EXO-23-013": "CMS Displaced Jets, ggH, 13.6 TeV (obs.)",
-    "ATLAS":      "ATLAS Inner Detector DVs, VH+VBF, $m_{s}$ = 16 GeV (obs.)",
-    "EXO-19-013": "CMS High-HT Tracker DVs, 13 TeV (obs.)",
+    "EXO-19-021": "CMS Displaced Jets, ggH, 13 TeV (%s)" % _PUB_TAG,
+    "EXO-23-013": "CMS Displaced Jets, ggH, 13.6 TeV (%s)" % _PUB_TAG,
+    "ATLAS":      "ATLAS Inner Detector DVs, VH+VBF, $m_{s}$ = 16 GeV (%s)" % _PUB_TAG,
+    "EXO-19-013": "CMS High-HT Tracker DVs, 13 TeV (%s)" % _PUB_TAG,
+}
+# The Low-HT vs High-HT comparison plots read the observed EXO-19-013 grid (hepdata_ins1861146.json)
+_EXO19013_OBS_LABEL = "CMS High-HT Tracker DVs, 13 TeV (obs.)"
+# EXO-19-013 sigma x B^2 limits vs mass at fixed ctau (HEPData Fig. 8), the only published expected SUSY curves
+_PUB_SUSY_VS_MASS = {
+    "mfv_neu":          {0.3: "Figure8a(upperleft).csv", 1.0: "Figure8c(middleleft).csv", 10.0: "Figure8e(lowerleft).csv"},
+    "mfv_stopdbardbar": {0.3: "Figure8b(upperright).csv", 1.0: "Figure8d(middleright).csv", 10.0: "Figure8f(lowerright).csv"},
 }
 _PUB_COLOR = {"EXO-19-021": "#ff3cff", "EXO-23-013": "#ffd60a", "ATLAS": "#18e0ff", "EXO-19-013": "#ff8c1a"}
 _PUB_MARKER = {"EXO-19-021": "s", "EXO-23-013": "^", "EXO-19-013": "D"}
@@ -1344,26 +1338,33 @@ def load_published(pub_dir):
     for fs, name, contour in (("4b", "Figure4a.csv", "Figure6a.csv"), ("4d", "Figure4b.csv", "Figure6b.csv")):
         out[fs]["EXO-23-013"] = {}
         for header, rows in _read_hepdata_blocks(_tar_text(tar, name)):
-            if "observed" in header:
+            if _PUB_LIMIT in header:
                 pts = [r for r in rows if not np.isnan(r[1])]
-                out[fs]["EXO-23-013"][int(re.search(r"=(\d+)~", header).group(1))] = tuple(np.array(pts).T)
-        rows = [r for h, r in _read_hepdata_blocks(_tar_text(tar, contour)) if "observed" in h][0]
-        out["contours"][fs]["EXO-23-013"] = tuple(np.array(rows).T)
+                out[fs]["EXO-23-013"][int(re.search(r"=(\d+)~", header).group(1))] = tuple(np.array(pts)[:, :2].T)
+        rows = [r for h, r in _read_hepdata_blocks(_tar_text(tar, contour)) if _PUB_LIMIT in h][0]
+        out["contours"][fs]["EXO-23-013"] = tuple(np.array(rows)[:, :2].T)
     rows = list(csv.DictReader(open(os.path.join(pub_dir, "digitized", "EXO-19-021_Fig8a_SToDD.csv"))))
     out["4d"]["EXO-19-021"] = {}
     for m in set(int(r["m_S_GeV"]) for r in rows):
         pts = sorted((float(r["ctau_mm"]), float(r["B"])) for r in rows
-                     if int(r["m_S_GeV"]) == m and r["limit"] == "observed")
+                     if int(r["m_S_GeV"]) == m and r["limit"] == _PUB_LIMIT)
         out["4d"]["EXO-19-021"][m] = tuple(np.array(pts).T)
-    rows = csv.DictReader(open(os.path.join(pub_dir, "digitized", "ATLAS_2403.15332_4u_ms16_AuxTable1.csv")))
-    out["4d"]["ATLAS"] = {16: tuple(np.array(sorted((float(r["ctau_mm"]), float(r["B"])) for r in rows)).T)}
+    if _PUB_LIMIT == "observed":
+        rows = csv.DictReader(open(os.path.join(pub_dir, "digitized", "ATLAS_2403.15332_4u_ms16_AuxTable1.csv")))
+        out["4d"]["ATLAS"] = {16: tuple(np.array(sorted((float(r["ctau_mm"]), float(r["B"])) for r in rows)).T)}
     tar = os.path.join(pub_dir, "hepdata", "HEPData-ins1861146-v3-csv.tar.gz")
     out["susy"] = {}
     for key, name in (("neutralino", "Figure7a(left),neutralinoexclusioncurve.csv"),
                       ("gluino", "Figure7a(left),gluinoexclusioncurve.csv"),
                       ("stop", "Figure7b(right),topsquarkexclusioncurve.csv")):
-        rows = np.array([r for h, r in _read_hepdata_blocks(_tar_text(tar, name)) if "Observed" in h][0])
+        rows = np.array([r for h, r in _read_hepdata_blocks(_tar_text(tar, name)) if _PUB_LIMIT in h.lower()][0])
         out["susy"][key] = (rows[:, 0], rows[:, 1])
+    out["susy_vs_mass"] = {}
+    for proc, files in _PUB_SUSY_VS_MASS.items():
+        out["susy_vs_mass"][proc] = {}
+        for ctau, name in files.items():
+            rows = np.array([r for h, r in _read_hepdata_blocks(_tar_text(tar, name)) if _PUB_LIMIT in h.lower()][0])
+            out["susy_vs_mass"][proc][ctau] = (rows[:, 0], rows[:, 1])
     return out
 
 
@@ -1491,7 +1492,7 @@ def _overlay_legends(fig, ax, ours, points, pubs, refs, loc, stack=False, compac
     l1 = ax.legend(handles, [h.get_label() for h in handles], ncol=ncol, title="Expected limits (blinded)",
                    loc="upper left", **kw)
     ax.add_artist(l1)
-    l2 = ax.legend(pubs, [p.get_label() for p in pubs], title="Published (observed)", loc="upper left", **kw)
+    l2 = ax.legend(pubs, [p.get_label() for p in pubs], title="Published (%s)" % _PUB_LIMIT, loc="upper left", **kw)
     r = fig.canvas.get_renderer()
     b1, b2 = [l.get_window_extent(r).transformed(ax.transAxes.inverted()) for l in (l1, l2)]
     w = max(b1.width, b2.width) if stack else b1.width + b2.width
@@ -1594,6 +1595,8 @@ def plot_higgs_overlay(data, out_dir, published=None, paper=False):
             pubs = []
             if published:
                 for name, m in _PUB_OVERLAY_PANELS[(fs, mass)]:
+                    if m not in published[fs].get(name, {}):
+                        continue
                     ctau, b = published[fs][name][m]
                     pubs += ax.plot(*_cut_curve(ctau, b, xlim), label=_PUB_LABEL[name], **_pub_kw(name))
             else:
@@ -1610,6 +1613,98 @@ def plot_higgs_overlay(data, out_dir, published=None, paper=False):
                                     % (fs, mass, "_paper" if paper else ("_published" if published else ""))))
 
 
+# ---------------------------------------------------------------------------
+# Comparison with the Run 3 scouting search (EXO-26-012, preliminary)
+# ---------------------------------------------------------------------------
+# Their files are combine AsymptoticLimits trees with the five expected quantiles:
+#   Hto2Sto4D-cT<ctau>-MS<m_S>: ggF at 52.23 pb (13.6 TeV) with B = 100% to their final state, so r = B(H->SS).
+#   Stop-M<M>-cT<ctau>: t~ -> d~d~ normalized to 1 fb, so r = sigma x B^2 in fb at 13.6 TeV.
+# Stop limits are shown over each energy's own theory cross section, Higgs limits as B(H->SS).
+_SCOUT_LABEL = "CMS scouting DVs, 13.6 TeV (exp., preliminary)"
+_SCOUT_COLOR = "#7b3294"
+_OURS_COLOR = "#1a1a1a"
+_STOP_XSEC_13_CSV = os.path.join(_ONE2TWO, "stopstop.csv")
+_STOP_XSEC_13P6_CSV = os.path.join(_ONE2TWO, "stopstop_13p6TeV.csv")
+_SCOUT_QUANTILES = {0.025: "dn2", 0.16: "dn1", 0.5: "exp", 0.84: "up1", 0.975: "up2"}
+
+
+def load_scouting(scout_dir):
+    """{"4d": {m_S: {ctau_mm: lims}}, "stop": {M: {ctau_mm: lims}}} with lims keyed like read_limits."""
+    out = {"4d": {}, "stop": {}}
+    for bn in sorted(os.listdir(scout_dir)):
+        mh = re.match(r"Hto2Sto4D-cT([0-9p]+)-MS(\d+)AsymptoticLimits\.root$", bn)
+        ms = re.match(r"Stop-M(\d+)-cT([0-9p]+)AsymptoticLimits\.root$", bn)
+        if mh:
+            key, mass, ct = "4d", int(mh.group(2)), mh.group(1)
+        elif ms:
+            key, mass, ct = "stop", int(ms.group(1)), ms.group(2)
+        else:
+            continue
+        f = ROOT.TFile.Open(os.path.join(scout_dir, bn))
+        t = f.Get("limit")
+        lims = {}
+        for _ in t:
+            for q, k in _SCOUT_QUANTILES.items():
+                if abs(float(t.quantileExpected) - q) < 0.01:
+                    lims[k] = float(t.limit)
+        f.Close()
+        if "exp" in lims:
+            out[key].setdefault(mass, {})[float(ct.replace("p", "."))] = lims
+    return out
+
+
+def _draw_vs_ctau(ax, by_ctau, scale, color, ls, label):
+    ctaus = sorted(by_ctau)
+    lims = [by_ctau[c] for c in ctaus]
+    dn1, up1 = _band(lims, "dn1"), _band(lims, "up1")
+    if dn1 and up1:
+        ax.fill_between(ctaus, np.array(dn1) * scale, np.array(up1) * scale, color=color, alpha=0.2, lw=0)
+    return ax.plot(ctaus, np.array([l["exp"] for l in lims]) * scale, color=color, ls=ls, lw=2, marker="o",
+                   ms=4, label=label)
+
+
+def plot_scouting_overlay(data, out_dir, scouting):
+    """Our expected limits (median and 68% band) against the scouting ones, vs ctau, at the masses both have."""
+    ours_label = "This search (Low-HT), 13 TeV (exp.)"
+    ours_h = data.get("ggHToSSTodddd", {})
+    for m_s in sorted(scouting["4d"]):
+        if str(m_s) not in ours_h:
+            continue
+        fig, ax = plt.subplots(figsize=(8, 6))
+        _draw_vs_ctau(ax, ours_h[str(m_s)], _BR_CARD, _OURS_COLOR, "-", ours_label)
+        _draw_vs_ctau(ax, scouting["4d"][m_s], 1.0, _SCOUT_COLOR, "--", _SCOUT_LABEL)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel(r"$c\tau$ [mm]")
+        ax.set_ylabel(r"95% CL upper limit on $\mathcal{B}(H{\to}SS)$")
+        ax.legend(fontsize=9, title=r"ggH, H$\to$SS, S$\to$d$\bar{\rm d}$, $m_{S}$ = %d GeV" % m_s, title_fontsize=10)
+        ax.grid(True, which="both", ls=":", alpha=0.4)
+        _cms_label(ax, "ggHToSSTodddd")
+        _save(fig, os.path.join(out_dir, "scouting_ggH_4d_M%d.pdf" % m_s))
+
+    if not os.path.exists(_STOP_XSEC_13P6_CSV):
+        print("No 13.6 TeV stop cross sections at %s: scouting stop comparison skipped" % _STOP_XSEC_13P6_CSV)
+        return
+    xs13, xs136 = _load_theory_xsec_csv(_STOP_XSEC_13_CSV), _load_theory_xsec_csv(_STOP_XSEC_13P6_CSV)
+    ours_s = data.get("mfv_stopdbardbar", {})
+    for mass in sorted(scouting["stop"]):
+        if str(mass) not in ours_s:
+            continue
+        fig, ax = plt.subplots(figsize=(8, 6))
+        _draw_vs_ctau(ax, ours_s[str(mass)], 1.0 / _interp_theory_xsec_fb(mass, *xs13), _OURS_COLOR, "-", ours_label)
+        _draw_vs_ctau(ax, scouting["stop"][mass], 1.0 / _interp_theory_xsec_fb(mass, *xs136), _SCOUT_COLOR, "--",
+                      _SCOUT_LABEL)
+        ax.axhline(1.0, color="gray", lw=1, ls=":")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel(r"$c\tau$ [mm]")
+        ax.set_ylabel(r"95% CL upper limit on $\sigma\mathcal{B}^2 / \sigma_{\rm theory}$")
+        ax.legend(fontsize=9, title=r"$\tilde{t} \to \bar{d}\bar{d}$, $M$ = %d GeV" % mass, title_fontsize=10)
+        ax.grid(True, which="both", ls=":", alpha=0.4)
+        _cms_label(ax, "mfv_stopdbardbar")
+        _save(fig, os.path.join(out_dir, "scouting_stopdd_M%d.pdf" % mass))
+
+
 def main():
     global COMBINE_OUT
     ap = argparse.ArgumentParser(description=__doc__,
@@ -1623,6 +1718,9 @@ def main():
     ap.add_argument("--published-dir", default=None,
                     help="Folder with the published limits (hepdata/, digitized/); if set, also write the "
                          "*_published plots with them overlaid and the *_paper set")
+    ap.add_argument("--scouting-dir", default=None,
+                    help="Folder with the EXO-26-012 scouting limit files; if set, also write the scouting_* "
+                         "comparison plots")
     args = ap.parse_args()
 
     COMBINE_OUT = args.combine_out
@@ -1693,6 +1791,9 @@ def main():
     if published:
         plot_higgs_overlay(data, args.out_dir, published)
         plot_higgs_overlay(data, args.out_dir, published, paper=True)
+
+    if args.scouting_dir:
+        plot_scouting_overlay(data, args.out_dir, load_scouting(args.scouting_dir))
 
     print("\nDone. Plots saved to %s" % args.out_dir)
 

@@ -17,9 +17,9 @@ nbins: 4
 # ---- Input signal MiniTrees ---------------------------------
 signal:
   lep:
-    minitree_list: "tag004_signal_minitrees.txt"
+    minitree_list: "tag004m6_signal_minitrees.txt"
   bjet:
-    minitree_list: "tag004_signal_minitrees.txt"
+    minitree_list: "tag004m6_signal_minitrees.txt"
 
 # ---- Calo-jet JES/JER uncertainties (displacement channel) ---
 # The displaced-dijet offline cuts use calo jets, which have no JERC uncertainties of their own.
@@ -34,11 +34,16 @@ calo_jet_variations: true
 
 # ---- Input background paths ---------------------------------
 # The folder is the required --bkg-template-dir argument; only the filename lives here.
+# hist: histogram name in the file; per_bin_width: true when its contents are divided by the bin width
 background:
   lep:
-    filename: "ULV30Lepm_5track_background_template.root"
+    filename: "ULV30Lepm_5track_background_template_One2Two_20261210.root"
+    hist: "h_bkg"
+    per_bin_width: true
   bjet:
-    filename: "ULV30BvetoLHTm_5track_background_template.root"
+    filename: "ULV30BvetoLHTm_5track_background_template_One2Two_20261210.root"
+    hist: "h_bkg"
+    per_bin_width: true
 
 # ---- Output paths -------------------------------------------
 # root_output: the intermediate ROOT file holding histograms
