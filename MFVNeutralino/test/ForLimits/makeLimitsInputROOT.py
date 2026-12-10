@@ -129,11 +129,15 @@ def make_bkg(f):
             print("  observed bin %d = %d" % (i, v))
     new_bkg_hs.append(h_observed)
 
-    h_tmpl = bkg_f.Get("h_1")
+    h_tmpl = bkg_f.Get(config.bkg[sig_type]["hist"])
+    tmpl_edges = [h_tmpl.GetXaxis().GetBinLowEdge(i) for i in range(1, h_tmpl.GetNbinsX() + 2)]
+    if len(tmpl_edges) != len(bins) or any(abs(a - b) > 1e-9 for a, b in zip(tmpl_edges, bins)):
+        raise ValueError("Background template binning %s differs from the datacard binning %s" % (tmpl_edges, list(bins)))
     h_bkg_sumdbv = ROOT.TH1D("bkg" + year_tag, "", nbins, bins)
     for i in range(1, nbins + 2):
-        h_bkg_sumdbv.SetBinContent(i, h_tmpl.GetBinContent(i))
-        h_bkg_sumdbv.SetBinError(i, h_tmpl.GetBinError(i))
+        width = h_tmpl.GetBinWidth(i) if (config.bkg[sig_type]["per_bin_width"] and i <= nbins) else 1.
+        h_bkg_sumdbv.SetBinContent(i, h_tmpl.GetBinContent(i) * width)
+        h_bkg_sumdbv.SetBinError(i, h_tmpl.GetBinError(i) * width)
     move_overflow_into_last_bin(h_bkg_sumdbv)
     bkg_stat = [float(h_bkg_sumdbv.GetBinError(i)) / h_bkg_sumdbv.GetBinContent(i) for i in range(1, nbins + 1)]
     n2v_run2 = sb_conf.template_norms["n2v_5x5_run2"][sig_type]

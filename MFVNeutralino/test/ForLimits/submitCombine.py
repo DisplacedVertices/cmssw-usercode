@@ -237,31 +237,41 @@ def find_hypotheses():
     return by_channel
 
 
-def _write_job(sig_id, cards, dry_run, method="hybridnew", local=False):
+def _build_workspace(sig_id, cards, dry_run, need_combine=False):
+    """Merge the era cards and build the workspace locally (submit node has NFS access).
+    Returns the workspace path, or None on failure."""
     work_dir   = os.path.join(COMBINE_OUT, sig_id)
     condor_dir = os.path.join(CONDOR_DIR,  sig_id)
     _makedirs(work_dir)
     _makedirs(condor_dir)
 
-    # Pre-merge cards and build workspace locally (submit node has NFS access).
     card_args     = " ".join("%s=%s" % (k, v) for k, v in sorted(cards.items()))
     combined_card = os.path.join(condor_dir, "combined_%s.txt" % sig_id)
     workspace     = os.path.join(condor_dir, "workspace_%s.root" % sig_id)
     if not dry_run:
         import shutil
-        for tool in ("combineCards.py", "text2workspace.py") + (("combine",) if local else ()):
+        for tool in ("combineCards.py", "text2workspace.py") + (("combine",) if need_combine else ()):
             if not shutil.which(tool):
                 print("ERROR: %s not in PATH; cannot build workspace for %s -- skipping" % (tool, sig_id))
-                return False
+                return None
         ret = subprocess.call("combineCards.py %s > %s" % (card_args, combined_card), shell=True)
         if ret != 0:
             print("WARNING: combineCards.py failed for %s -- skipping" % sig_id)
-            return False
+            return None
         ret = subprocess.call(
             "text2workspace.py %s -m 125 -o %s" % (combined_card, workspace), shell=True)
         if ret != 0:
             print("WARNING: text2workspace.py failed for %s -- skipping" % sig_id)
-            return False
+            return None
+    return workspace
+
+
+def _write_job(sig_id, cards, dry_run, method="hybridnew", local=False):
+    work_dir   = os.path.join(COMBINE_OUT, sig_id)
+    condor_dir = os.path.join(CONDOR_DIR,  sig_id)
+    workspace  = _build_workspace(sig_id, cards, dry_run, need_combine=local)
+    if workspace is None:
+        return False
 
     job_sh  = os.path.join(condor_dir, "run.sh")
     log_pfx = os.path.join(condor_dir, "job")
@@ -323,6 +333,188 @@ def _write_job(sig_id, cards, dry_run, method="hybridnew", local=False):
             return False
 
 
+# ---------------------------------------------------------------------------
+# HybridNew expected bands from a grid of r values
+# ---------------------------------------------------------------------------
+# Toys are generated at fixed r values spanning the asymptotic band, then the five expected quantiles are
+# read off the merged grid with --expectedFromGrid. The analysis is blinded and the cards carry dummy
+# observations, so the frequentist nuisance fit and the --expectedFromGrid step both use a background-only
+# Asimov dataset as "data" (-D), made once per hypothesis.
+
+_GRID_QUANTILES = (0.025, 0.16, 0.5, 0.84, 0.975)
+
+_JOB_SH_GRID = """\
+#!/bin/bash
+set -e
+source /cvmfs/cms.cern.ch/cmsset_default.sh
+cd {cvmfs_cmssw14}
+eval $(scramv1 runtime -sh)
+cd /srv
+tar xf combine_env.tar.gz
+export PATH=/srv/combine_env/bin:$PATH
+export LD_LIBRARY_PATH=/srv/combine_env/lib:$LD_LIBRARY_PATH
+
+IDX=$1
+R=$2
+SEED=$3
+echo "=== HybridNew grid point $IDX r=$R seed=$SEED: {sig_id} ==="
+combine -M HybridNew --LHCmode LHC-limits --singlePoint $R --saveToys --saveHybridResult --fullBToys \\
+    -T {toys} -s $SEED --clsAcc 0 --rMax {rmax} -D {asimov}:toys/toy_asimov \\
+    -n {sig_id}_p$IDX workspace_{sig_id}.root -v 0
+echo "=== Done ==="
+"""
+
+_JDL_GRID = """\
+universe                = vanilla
+executable              = {job_sh}
+arguments               = $(idx) $(r) $(seed)
+initialdir              = {work_dir}
+output                  = {log_pfx}_$(idx)_$(seed).out
+error                   = {log_pfx}_$(idx)_$(seed).err
+log                     = {log_pfx}.log
+request_cpus            = 1
+request_memory          = 2000MB
++DesiredOS              = "EL9"
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = {combine_tarball},{workspace},{asimov_path}
+transfer_output_files   = higgsCombine{sig_id}_p$(idx).HybridNew.mH120.$(seed).root
+queue idx,r,seed from {params}
+"""
+
+
+def _read_asymptotic_all(sig_id):
+    """All expected quantiles {q: r} from the AsymptoticLimits output, or None."""
+    root_fn = os.path.join(COMBINE_OUT, sig_id, "higgsCombine%s.AsymptoticLimits.mH120.root" % sig_id)
+    if not os.path.exists(root_fn):
+        return None
+    import ROOT
+    ROOT.PyConfig.IgnoreCommandLineOptions = True
+    ROOT.gROOT.SetBatch(True)
+    f = ROOT.TFile.Open(root_fn)
+    t = f.Get("limit") if f and not f.IsZombie() else None
+    out = {}
+    if t:
+        for _ in t:
+            q = round(float(t.quantileExpected), 3)
+            if q > 0:
+                out[q] = float(t.limit)
+    if f:
+        f.Close()
+    return out if len(out) == len(_GRID_QUANTILES) else None
+
+
+def grid_points(asym, n_points):
+    """Log-spaced r values from half the -2 sigma limit to 1.5 times the +2 sigma limit."""
+    import numpy as np
+    lo, hi = 0.5 * min(asym.values()), 1.5 * max(asym.values())
+    return [float("%.4g" % r) for r in np.logspace(np.log10(lo), np.log10(hi), n_points)]
+
+
+def submit_grid(sig_id, cards, dry_run, n_points, toys, jobs_per_point):
+    asym = _read_asymptotic_all(sig_id)
+    if asym is None:
+        print("SKIP %s: no AsymptoticLimits output with all five quantiles (run --method asymptotic first)" % sig_id)
+        return False
+    work_dir   = os.path.join(COMBINE_OUT, sig_id)
+    condor_dir = os.path.join(CONDOR_DIR,  sig_id)
+    workspace  = _build_workspace(sig_id, cards, dry_run, need_combine=True)
+    if workspace is None:
+        return False
+    asimov = "higgsCombine%s_asimov.GenerateOnly.mH120.123456.root" % sig_id
+    asimov_path = os.path.join(condor_dir, asimov)
+    if not dry_run:
+        ret = subprocess.call("combine -M GenerateOnly -t -1 --saveToys --expectSignal 0 -n %s_asimov %s -v 0"
+                              % (sig_id, workspace), shell=True, cwd=condor_dir)
+        if ret != 0 or not os.path.exists(asimov_path):
+            print("WARNING: Asimov generation failed for %s -- skipping" % sig_id)
+            return False
+
+    rs = grid_points(asym, n_points)
+    params = os.path.join(condor_dir, "grid_params.txt")
+    with open(params, "w") as fh:
+        for i, r in enumerate(rs):
+            for j in range(jobs_per_point):
+                fh.write("%d %s %d\n" % (i, r, 1000 + 100 * i + j))
+    job_sh  = os.path.join(condor_dir, "run_grid.sh")
+    jdl_fn  = os.path.join(condor_dir, "submit_grid.jdl")
+    with open(job_sh, "w") as fh:
+        fh.write(_JOB_SH_GRID.format(cvmfs_cmssw14=CVMFS_CMSSW14, sig_id=sig_id, toys=toys, asimov=asimov,
+                                     rmax="%.4g" % (1.01 * rs[-1])))
+    os.chmod(job_sh, stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH)
+    with open(jdl_fn, "w") as fh:
+        fh.write(_JDL_GRID.format(job_sh=job_sh, work_dir=work_dir, log_pfx=os.path.join(condor_dir, "grid"),
+                                  combine_tarball=COMBINE_TARBALL, workspace=workspace, asimov_path=asimov_path,
+                                  sig_id=sig_id, params=params))
+    n_jobs = len(rs) * jobs_per_point
+    if dry_run:
+        print("  [dry-run] %s: %d grid points r = %s ... %s, %d jobs x %d toys"
+              % (sig_id, len(rs), rs[0], rs[-1], n_jobs, toys))
+        return True
+    ret = subprocess.call("condor_submit " + jdl_fn, shell=True)
+    if ret != 0:
+        print("WARNING: condor_submit returned %d for %s" % (ret, sig_id))
+        return False
+    print("  %s: %d jobs submitted (r = %s ... %s)" % (sig_id, n_jobs, rs[0], rs[-1]))
+    return True
+
+
+def collect_grid(sig_id):
+    """Merge the grid toys and write the five expected quantiles to
+    CombineOutput/<sig_id>/higgsCombine<sig_id>.HybridNew.mH120.quantiles.root."""
+    work_dir   = os.path.join(COMBINE_OUT, sig_id)
+    condor_dir = os.path.join(CONDOR_DIR,  sig_id)
+    params = os.path.join(condor_dir, "grid_params.txt")
+    if not os.path.exists(params):
+        print("SKIP %s: no grid submitted" % sig_id)
+        return False
+    expected = [l.split() for l in open(params) if l.strip()]
+    outs = [os.path.join(work_dir, "higgsCombine%s_p%s.HybridNew.mH120.%s.root" % (sig_id, i, seed))
+            for i, _, seed in expected]
+    missing = [o for o in outs if not os.path.exists(o)]
+    if missing:
+        print("SKIP %s: %d of %d grid jobs have no output yet" % (sig_id, len(missing), len(outs)))
+        return False
+    grid_fn = os.path.join(work_dir, "grid_%s.root" % sig_id)
+    if subprocess.call("hadd -f %s %s > /dev/null" % (grid_fn, " ".join(outs)), shell=True) != 0:
+        print("WARNING: hadd of the grid failed for %s" % sig_id)
+        return False
+    workspace = os.path.join(condor_dir, "workspace_%s.root" % sig_id)
+    asimov = os.path.join(condor_dir, "higgsCombine%s_asimov.GenerateOnly.mH120.123456.root" % sig_id)
+    rmax = "%.4g" % (1.01 * max(float(r) for _, r, _ in expected))
+    for old in glob.glob(os.path.join(work_dir, "higgsCombine%s_q.HybridNew.mH120.quant*.root" % sig_id)):
+        os.remove(old)
+    for q in _GRID_QUANTILES:
+        ret = subprocess.call("combine -M HybridNew --LHCmode LHC-limits --readHybridResults --grid=%s "
+                              "--expectedFromGrid %s --rMax %s --rAbsAcc 0 --rRelAcc 0.001 -D %s:toys/toy_asimov "
+                              "-n %s_q %s -v 0 > /dev/null 2>&1"
+                              % (grid_fn, q, rmax, asimov, sig_id, workspace), shell=True, cwd=work_dir)
+        if ret != 0:
+            print("WARNING: --expectedFromGrid %s failed for %s" % (q, sig_id))
+            return False
+    qfiles = sorted(glob.glob(os.path.join(work_dir, "higgsCombine%s_q.HybridNew.mH120.quant*.root" % sig_id)))
+    if len(qfiles) != len(_GRID_QUANTILES):
+        print("WARNING: expected %d quantile files for %s, found %d" % (len(_GRID_QUANTILES), sig_id, len(qfiles)))
+        return False
+    import ROOT
+    found = []
+    for fn in qfiles:
+        f = ROOT.TFile.Open(fn)
+        t = f.Get("limit") if f and not f.IsZombie() else None
+        found += [round(float(e.quantileExpected), 3) for e in t if e.limit > 0] if t else []
+        if f:
+            f.Close()
+    missing = [q for q in _GRID_QUANTILES if not any(abs(q - x) < 0.01 for x in found)]
+    if missing:
+        print("WARNING: no limit for quantiles %s of %s (combine wrote empty results)" % (missing, sig_id))
+        return False
+    out = os.path.join(work_dir, "higgsCombine%s.HybridNew.mH120.quantiles.root" % sig_id)
+    if subprocess.call("hadd -f %s %s > /dev/null" % (out, " ".join(qfiles)), shell=True) != 0:
+        return False
+    print("  %s: quantiles written to %s" % (sig_id, out))
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -341,8 +533,16 @@ def main():
     ap.add_argument("--out-dir", default=None,
                     help="Base folder holding the tagged directories. Give the same --out-dir "
                          "used for makeLimitsInputROOT.py. Defaults to this ForLimits directory.")
-    ap.add_argument("--method", default="hybridnew", choices=["hybridnew", "asymptotic"],
-                    help="Which combine method to run: hybridnew (default) or asymptotic")
+    ap.add_argument("--method", default="hybridnew", choices=["hybridnew", "asymptotic", "hybridgrid"],
+                    help="hybridnew (single Asimov median, default), asymptotic, or hybridgrid "
+                         "(HybridNew toys on an r grid for the median and the 1/2 sigma bands)")
+    ap.add_argument("--stage", default="submit", choices=["submit", "collect"],
+                    help="hybridgrid only: submit the grid jobs, or collect them into the five quantiles")
+    ap.add_argument("--sig-list", default=None,
+                    help="File with one sig_id per line; only these hypotheses are used")
+    ap.add_argument("--grid-points", type=int, default=16, help="hybridgrid: r values per hypothesis")
+    ap.add_argument("--toys", type=int, default=1000, help="hybridgrid: toys per job")
+    ap.add_argument("--jobs-per-point", type=int, default=2, help="hybridgrid: jobs (seeds) per r value")
     ap.add_argument("--local", action="store_true",
                     help="Run combine here instead of submitting to Condor (asymptotic only)")
     args = ap.parse_args()
@@ -350,6 +550,8 @@ def main():
     if args.local and args.method != "asymptotic":
         raise SystemExit("--local only supports --method asymptotic")
 
+    if args.out_dir:
+        args.out_dir = os.path.abspath(args.out_dir)
     if args.tag:
         _apply_tag(args.tag, base=args.out_dir)
     elif args.out_dir:
@@ -366,6 +568,7 @@ def main():
                 sys.exit(1)
 
     subset = set(args.subset.split(",")) if args.subset else None
+    sig_list = set(l.strip() for l in open(args.sig_list) if l.strip()) if args.sig_list else None
     hyps   = find_hypotheses()
 
     if not hyps:
@@ -379,6 +582,8 @@ def main():
         if args.sig_id and sig_id != args.sig_id:
             continue
         if subset and proc not in subset and not (ch in CHANNELS and base in subset):
+            continue
+        if sig_list is not None and sig_id not in sig_list:
             continue
         selected.append(sig_id)
 
@@ -400,6 +605,17 @@ def main():
         for sig_id in no_signal:
             print("  %s" % sig_id)
         selected = [s for s in selected if s not in no_signal]
+
+    if args.method == "hybridgrid":
+        n = 0
+        for sig_id in selected:
+            if args.stage == "collect":
+                ok = collect_grid(sig_id)
+            else:
+                ok = submit_grid(sig_id, hyps[sig_id], args.dry_run, args.grid_points, args.toys, args.jobs_per_point)
+            n += bool(ok)
+        print("\n%d of %d hypotheses %s" % (n, len(selected), "collected" if args.stage == "collect" else "submitted"))
+        return
 
     n = 0
     n_skip = 0

@@ -248,6 +248,34 @@ def get_calo_inef(nuis_name, siginfo, debug_mode=False):
                              sep_yrs=True, corr=True, nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
 
 
+def is_higgs_proc(proc):
+    return "HToSS" in proc or proc == "VH"
+
+
+def get_sharedjet(nuis_name, siginfo, debug_mode=False):
+    """Shared-jet mitigation: 100% of its signal inefficiency, by signal family and lifetime (all masses).
+    Flat lnN, correlated across bins, eras and channels."""
+    ctau = int(round(siginfo.return_lifetime_in_unit(unit="um")))
+    if siginfo.proc in ns_conf.sharedjet_frac_unc_rpv:
+        tiny, short, mid, longer = ns_conf.sharedjet_frac_unc_rpv[siginfo.proc]
+        if ctau <= 100:
+            frac_unc = tiny
+        elif ctau == 300:
+            frac_unc = short
+        elif ctau == 1000:
+            frac_unc = mid
+        elif ctau >= 10000:
+            frac_unc = longer
+        else:
+            raise Exception("No shared-jet uncertainty defined for %s at ctau = %d um" % (siginfo.proc, ctau))
+    elif is_higgs_proc(siginfo.proc):
+        frac_unc = ns_conf.sharedjet_frac_unc_higgs[0 if ctau <= 100 else 1]
+    else:
+        raise Exception("No shared-jet uncertainty defined for process " + siginfo.proc)
+    return [sth.NuisanceInfo(nuis_name, 1 + frac_unc, make_updn=False, sep_yrs=False, corr=True,
+                             nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
+
+
 def get_thu_ggH(nuis_name, siginfo, debug_mode=False):
     row = thytab.get_ggH_pTH_row(siginfo, year)
     return [sth.NuisanceInfo("%s_%s" % (nuis_name, src), row[src], make_updn=False, sep_yrs=False, corr=True,
@@ -317,16 +345,10 @@ def get_bkg_pileup(nuis_name, debug_mode=False):
                              sep_yrs=False, corr=True, nbins=nbins, extrapolate_last=False)]
 
 
-def get_bkg_sig_cont(nuis_name, debug_mode=False):
-    """Signal contamination of the background normalization (AN Sec. 6.3.2): one-sided upward lnN,
-    +7% lep / +1% bjet, correlated across bins and eras."""
-    up_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type, sb_conf.sig_cont_uncs[sig_type], make_updn=False,
-                               sep_yrs=False, corr=True, nuis_type="special", nbins=nbins, ana_spec=True,
-                               extra_info=["updn_pair", "up"], extrapolate_last=False)
-    dn_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type, 1.00, make_updn=False,
-                               sep_yrs=False, corr=True, nuis_type="special", nbins=nbins, ana_spec=True,
-                               extra_info=["updn_pair", "dn"], extrapolate_last=False)
-    return [up_nuis, dn_nuis]
+def get_bkg_sig_cont_shape(nuis_name, debug_mode=False):
+    return [sth.NuisanceInfo(nuis_name + "_" + sig_type, 1 + max(sb_conf.sig_cont_shape_uncs[sig_type]),
+                             make_updn=False, sep_yrs=False, corr=False, nbins=nbins, ana_spec=True,
+                             extrapolate_last=False)]
 
 
 def get_bkg_bkg_norm(nuis_name, debug_mode=False):
