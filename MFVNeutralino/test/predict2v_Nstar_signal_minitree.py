@@ -190,6 +190,17 @@ def propagate_product(x, y, ex, ey):
 def fb(ft,efft,frt):
     return (ft-frt)/(efft-frt)
 
+def fmt_unc(val, err):
+    '''val +- err with err at one significant figure, where a leading 5-9 rounds up to 1 in the next decade, and val to the same decimal place.'''
+    if err <= 0:
+        return '%g +- 0' % val
+    e = int(math.floor(math.log10(err)))
+    d = int(round(err / 10.**e))
+    if d >= 5:
+        d, e = 1, e + 1
+    ndec = max(0, -e)
+    return '%.*f +- %.*f' % (ndec, val, ndec, d * 10.**e)
+
 #presel_f = ROOT.TFile.Open(os.path.join(presel_path, fn))
 #sel_f = ROOT.TFile.Open(os.path.join(sel_path, fn))
 
@@ -373,7 +384,7 @@ for ntk in ntk_ls:
         err_ratl_poiss, err_rath_poiss =  [n2v_temp / 1 for n2v_temp in n2v_poiss] # FIXME - Do NOT use for MC
     else:
         err_ratl_poiss, err_rath_poiss =  [n2v_temp / pred for n2v_temp in n2v_poiss] # FIXME - Do NOT use for MC
-    print '%5d %11.3f +- %4.3f %9.6f +- %6.6f %7.3f +- %4.3f  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]' % (ntk, n1v, err_n1v, pred, err_pred, n2v, err_n2v, n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)
+    print '%5d %18s %18s %18s  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]' % (ntk, fmt_unc(n1v, err_n1v), fmt_unc(pred, err_pred), fmt_unc(n2v, err_n2v), n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)
 print
 print '%8s %16s %16s %19s %15s %35s' % ('ntracks', 'n1vN', 'n1vM', 'pred n2v', 'n2v', 'ratio')
 
@@ -413,4 +424,4 @@ for ntk in ntk2_ls:
         err_rat = np.sqrt((1/pred)**2 + (n2v/pred**2)**2 * err_pred**2)
     err_ratl_poiss, err_rath_poiss =  [n2v_temp / pred for n2v_temp in n2v_poiss] # FIXME - Do NOT use for MC
 
-    print '%3d %s %d %11.3f +- %4.3f %8.3f +- %4.3f %9.6f +- %6.6f %7.3f +- %4.3f  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]'% (ntkspervtx[0], 'x', ntkspervtx[1], n1vN, err_n1vN, n1vM, err_n1vM, pred, err_pred, n2v, err_n2v, n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)
+    print '%3d %s %d %18s %18s %18s %18s  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]'% (ntkspervtx[0], 'x', ntkspervtx[1], fmt_unc(n1vN, err_n1vN), fmt_unc(n1vM, err_n1vM), fmt_unc(pred, err_pred), fmt_unc(n2v, err_n2v), n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)
