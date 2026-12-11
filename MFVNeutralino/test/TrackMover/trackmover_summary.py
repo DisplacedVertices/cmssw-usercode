@@ -125,7 +125,8 @@ def main():
                 raise
     outputs = {}
     for index, field in enumerate(FIELDS):
-        path = os.path.join(args.out_dir, 'trackmover_%s.csv' % field)
+        name = 'sf_rel_unc' if field == 'total_rel' else field
+        path = os.path.join(args.out_dir, 'trackmover_%s.csv' % name)
         grid = existing_grid(path, blank, mass_rows)
         for key, values in updates.items():
             r, c = cells[key]
