@@ -150,9 +150,9 @@ def reportTrackMover(rows, mass, ctau, year, eta, sf, rel_parts, total_rel, eff)
     sf_abs_unc = sf * total_rel
     eff_post_sf = eff * sf
     point = "mass_GeV=%s ctau_um=%s year=%s eta=%s" % (mass, ctau, year, eta)
-    print("TM_TABLE %s sf=%.4f stat_rel=%.4g emulation_rel=%.4g overlap_rel=%.4g total_rel=%.4g" %
+    print("TM_TABLE %s sf=%.4f stat_rel=%.4f emulation_rel=%.4f overlap_rel=%.4f total_rel=%.4f" %
           (point, sf, stat_rel, emulation_rel, overlap_rel, total_rel))
-    print("TM_1VTX_SF %s SF=%.4f +/- %.4g eff_pre_sf=%.4g eff_post_sf=%.4g" %
+    print("TM_1VTX_SF %s SF=%.4f +/- %.4f eff_pre_sf=%.4f eff_post_sf=%.4f" %
           (point, sf, sf_abs_unc, eff, eff_post_sf))
     rows.append((int(mass), int(ctau), year, eta, sf, stat_rel, emulation_rel, overlap_rel,
                  total_rel, sf_abs_unc, eff, eff_post_sf))
