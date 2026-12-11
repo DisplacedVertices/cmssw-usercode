@@ -672,17 +672,17 @@ for year in years:
       list_new_err_2.append(data_MC_ratio_mass_tau*np.sqrt(new_tot_err_mass_tau))
       list_new_relerr_2.append(np.sqrt(new_tot_err_mass_tau))
 
-ps = plot_saver(plot_dir('TM_Results_June5_2026_neu_m%s' % mass), size=(700,600), pdf=True, log=False)
+ps = plot_saver(plot_dir('TM_Results_Sept9_2026_neu_m%s' % mass), size=(700,600), pdf=True, log=False)
 canvas = ps.c
 canvas.SetBottomMargin(0.15)
 # Create arrays for x, y, x errors, and y errors
 x = array('d', np.asarray(list_ctau))
-y = array('d', np.asarray(list_eff)*np.asarray(list_data_MC_ratio)/100.)
+y = array('d', np.asarray(list_eff)/100.*np.asarray(list_data_MC_ratio)/100.)
 ex = array('d', [ 0.0, 0.0, 0.0, 0.0, 0.0])
-ey = array('d', np.asarray(list_eff)*np.asarray(list_new_relerr)/100.)
+ey = array('d', np.asarray(list_eff)/100.*np.asarray(list_new_relerr)/100.)
 
-y2 = array('d', np.asarray(list_eff_2)*np.asarray(list_data_MC_ratio_2)/100.)
-ey2 = array('d', np.asarray(list_eff_2)*np.asarray(list_new_relerr_2)/100.)
+y2 = array('d', np.asarray(list_eff_2)/100.*np.asarray(list_data_MC_ratio_2)/100.)
+ey2 = array('d', np.asarray(list_eff_2)/100.*np.asarray(list_new_relerr_2)/100.)
 # Create a TGraphErrors object
 gr = ROOT.TGraphErrors(len(x), x, y, ex, ey)
 gr2 = ROOT.TGraphErrors(len(x), x, y2, ex, ey2)
@@ -691,15 +691,15 @@ gr2 = ROOT.TGraphErrors(len(x), x, y2, ex, ey2)
 gr.SetMarkerColor(ROOT.kBlue)
 gr.SetMarkerStyle(20)
 gr.SetLineColor(ROOT.kBlue)
-gr.GetYaxis().SetRangeUser(0.0, 100.0)
-gr.GetYaxis().SetTitle("1-vtx efficiency for an LLP decay, post SF")
+gr.GetYaxis().SetRangeUser(0.0, 1.0)
+gr.GetYaxis().SetTitle("1-vtx efficiency, post SF")
 # Draw the graph
 gr.Draw("AP")
 gr2.SetMarkerColor(ROOT.kRed)
 gr2.SetMarkerStyle(20)
 gr2.SetLineColor(ROOT.kRed)
-gr2.GetYaxis().SetRangeUser(0.0, 100.0)
-gr2.GetYaxis().SetTitle("1-vtx efficiency for an LLP decay, post SF")
+gr2.GetYaxis().SetRangeUser(0.0, 1.0)
+gr2.GetYaxis().SetTitle("1-vtx efficiency, post SF")
 gr2.Draw("P")
 #canvas.SetLogx()
 
@@ -733,8 +733,8 @@ ps.save('neu_'+str(mass)+'GeV_mmCtau_eff')
 canvas2 = ps.c
 canvas2.SetBottomMargin(0.15)
 # Create arrays for x, y, x errors, and y errors
-relerr_y1 = array('d', np.asarray(list_new_relerr))
-relerr_y2 = array('d', np.asarray(list_new_relerr_2))
+relerr_y1 = array('d', np.asarray(list_new_relerr)/100.)
+relerr_y2 = array('d', np.asarray(list_new_relerr_2)/100.)
 # Create a TGraphErrors object
 gr = ROOT.TGraph(len(x), x, relerr_y1)
 gr2 = ROOT.TGraph(len(x), x, relerr_y2)
@@ -743,15 +743,15 @@ gr2 = ROOT.TGraph(len(x), x, relerr_y2)
 gr.SetMarkerColor(ROOT.kBlue)
 gr.SetMarkerStyle(20)
 gr.SetLineColor(ROOT.kBlue)
-gr.GetYaxis().SetRangeUser(0.0, 100.0)
-gr.GetYaxis().SetTitle("1-vtx relative uncertainty for LLP-decay efficiency (based on SF)")
+gr.GetYaxis().SetRangeUser(0.0, 1.0)
+gr.GetYaxis().SetTitle("Rel. unc. on 1-vtx efficiency, post SF")
 # Draw the graph
 gr.Draw("AP")
 gr2.SetMarkerColor(ROOT.kRed)
 gr2.SetMarkerStyle(20)
 gr2.SetLineColor(ROOT.kRed)
-gr2.GetYaxis().SetRangeUser(0.0, 100.0)
-gr2.GetYaxis().SetTitle("1-vtx relative uncertainty for LLP-decay efficiency (based on SF)")
+gr2.GetYaxis().SetRangeUser(0.0, 1.0)
+gr2.GetYaxis().SetTitle("Rel. unc. on 1-vtx efficiency, post SF")
 gr2.Draw("P")
 #canvas.SetLogx()
 
@@ -780,3 +780,61 @@ ROOT.gPad.Modified()
 ROOT.gPad.Update()
 canvas2.Update()
 ps.save('neu_'+str(mass)+'GeV_mmCtau_relerr')
+
+
+
+canvas = ps.c
+canvas.SetBottomMargin(0.15)
+# Create arrays for x, y, x errors, and y errors
+x = array('d', np.asarray(list_ctau))
+y = array('d', np.asarray(list_data_MC_ratio)/100.)
+ex = array('d', [ 0.0, 0.0, 0.0, 0.0, 0.0])
+ey = array('d', np.asarray(list_new_err)/100.)
+
+y2 = array('d', np.asarray(list_data_MC_ratio_2)/100.)
+ey2 = array('d', np.asarray(list_new_err_2)/100.)
+# Create a TGraphErrors object
+gr = ROOT.TGraphErrors(len(x), x, y, ex, ey)
+gr2 = ROOT.TGraphErrors(len(x), x, y2, ex, ey2)
+
+# Set graph attributes
+gr.SetMarkerColor(ROOT.kBlue)
+gr.SetMarkerStyle(20)
+gr.SetLineColor(ROOT.kBlue)
+gr.GetYaxis().SetRangeUser(0.0, 2.0)
+gr.GetYaxis().SetTitle("1-vtx data-to-MC efficiency ratio (SF)")
+# Draw the graph
+gr.Draw("AP")
+gr2.SetMarkerColor(ROOT.kRed)
+gr2.SetMarkerStyle(20)
+gr2.SetLineColor(ROOT.kRed)
+gr2.GetYaxis().SetRangeUser(0.0, 2.0)
+gr2.GetYaxis().SetTitle("1-vtx data-to-MC efficiency ratio (SF)")
+gr2.Draw("P")
+#canvas.SetLogx()
+
+gr.SetTitle("pre(post)-VFP 2016");
+gr2.SetTitle("2017+2018");
+ROOT.gPad.BuildLegend(0.42,0.195,0.70,0.335,"","p");
+gr.SetTitle("Neutralino/Gluino->tbs with LLP of "+str(mass)+" GeV")
+xax = gr.GetXaxis()
+
+for i in range(len(list_ctau)):
+    bin_ind = xax.FindBin(list_ctau[i])
+    xax.SetBinLabel(bin_ind, str(math.pow(10,list_ctau[i]))+" mm ")
+    xax.ChangeLabel(bin_ind, 30.0)
+
+
+p = ROOT.TPaveText(0.013, 0.080, 0.105, 0.120, "brNDC")
+p.SetFillColor(ROOT.kWhite)
+p.SetTextFont(42)
+p.SetTextAlign(12)
+p.AddText("c#tau")
+p.SetTextSize(0.04)
+p.SetBorderSize(0)
+p.Draw()
+# Update the canvas
+ROOT.gPad.Modified()
+ROOT.gPad.Update()
+canvas.Update()
+ps.save('neu_'+str(mass)+'GeV_mmCtau_SF')
