@@ -717,7 +717,9 @@ with tempfile.NamedTemporaryFile(mode='w', dir='.', delete=False) as csv_out:
     writer = csv.writer(csv_out, lineterminator='\n')
     writer.writerow(('mass_GeV', 'ctau_um', 'year', 'eta', 'sf', 'stat_rel', 'emulation_rel',
                      'overlap_rel', 'total_rel', 'sf_abs_unc', 'eff_pre_sf', 'eff_post_sf'))
-    writer.writerows(tm_rows)
+    # truncate at 4 digits
+    for row in tm_rows:
+        writer.writerow(row[:4] + tuple('%.4f' % value for value in row[4:]))
 os.rename(csv_out.name, csv_name)
 print("TM_CSV %s" % csv_name)
 

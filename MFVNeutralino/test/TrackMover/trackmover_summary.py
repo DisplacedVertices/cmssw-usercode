@@ -1,20 +1,33 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
 """Copy eta-weighted TrackMover results into mass-by-lifetime CSV grids."""
 
 import argparse
+import codecs
 import csv
+import io
 import os
 import re
+import sys
 import tempfile
-from pathlib import Path
 
 
 FIELDS = ('sf', 'total_rel', 'sf_abs_unc')
 YEARS = {'2016': '20161p2', '2017+2018': '2017p8'}
 
 
+def open_csv_input(path):
+    if sys.version_info[0] >= 3:
+        return io.open(path, encoding='utf-8-sig', newline='')
+    # Python 2's csv reader consumes bytes.
+    stream = open(path, 'rb')
+    if stream.read(3) != codecs.BOM_UTF8:
+        stream.seek(0)
+    return stream
+
+
 def read_csv(path):
-    with path.open(encoding='utf-8-sig', newline='') as f:
+    with open_csv_input(path) as f:
         return list(csv.reader(f))
 
 
@@ -31,13 +44,13 @@ def read_layout(path):
             lifetimes = {}
             for col, value in enumerate(row[1:], 1):
                 if value.strip():
-                    match = re.fullmatch(r'(\d+)\s*(um|µm|μm|mm)', value.strip())
+                    match = re.match(r'^(\d+)\s*(um|µm|μm|mm)\Z', value.strip())
                     if not match:
                         raise ValueError('Unrecognized lifetime: ' + value)
-                    lifetime = int(match[1]) * (1000 if match[2] == 'mm' else 1)
+                    lifetime = int(match.group(1)) * (1000 if match.group(2) == 'mm' else 1)
                     lifetimes[lifetime] = col
             grid.append(row)
-        elif re.fullmatch(r'M\d+', label):
+        elif re.match(r'^M\d+\Z', label):
             for lifetime, col in lifetimes.items():
                 key = (model, YEARS[year], int(label[1:]), lifetime)
                 cells[key] = (len(grid), col)
@@ -54,13 +67,14 @@ def read_layout(path):
 
 def read_results(groups, cells):
     updates = {}
-    for model, *sources in groups:
+    for group in groups:
+        model, sources = group[0], group[1:]
         if not sources:
             raise ValueError('Supply one or more per-mass CSVs after ' + model)
         if not any(key[0] == model for key in cells):
             raise ValueError('No signal block in the layout for ' + model)
         for source in sources:
-            with Path(source).open(encoding='utf-8-sig', newline='') as f:
+            with open_csv_input(source) as f:
                 for row in csv.DictReader(f):
                     if row['eta'] != 'weighted':
                         continue
@@ -75,7 +89,7 @@ def read_results(groups, cells):
 
 
 def existing_grid(path, blank, mass_rows):
-    if not path.exists():
+    if not os.path.exists(path):
         return [row[:] for row in blank]
     grid = read_csv(path)
     while grid and not any(grid[-1]):
@@ -96,17 +110,22 @@ def existing_grid(path, blank, mass_rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('layout', type=Path, help='original summary CSV or a matching grid')
+    parser.add_argument('layout', help='original summary CSV or a matching grid')
     parser.add_argument('--model', action='append', nargs='+', default=[],
                         help='signal label followed by one or more per-mass CSV files; repeat for each model')
-    parser.add_argument('--out-dir', type=Path, default=Path('.'))
+    parser.add_argument('--out-dir', default='.')
     args = parser.parse_args()
     blank, cells, mass_rows = read_layout(args.layout)
     updates = read_results(args.model, cells)
-    args.out_dir.mkdir(parents=True, exist_ok=True)
+    if not os.path.isdir(args.out_dir):
+        try:
+            os.makedirs(args.out_dir)
+        except OSError:
+            if not os.path.isdir(args.out_dir):
+                raise
     outputs = {}
     for index, field in enumerate(FIELDS):
-        path = args.out_dir / ('trackmover_%s.csv' % field)
+        path = os.path.join(args.out_dir, 'trackmover_%s.csv' % field)
         grid = existing_grid(path, blank, mass_rows)
         for key, values in updates.items():
             r, c = cells[key]
@@ -114,10 +133,10 @@ def main():
         outputs[path] = grid
 
     for path, grid in outputs.items():
-        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='',
-                                         dir=args.out_dir, delete=False) as f:
+        options = dict(mode='w', encoding='utf-8', newline='') if sys.version_info[0] >= 3 else dict(mode='wb')
+        with tempfile.NamedTemporaryFile(dir=args.out_dir, delete=False, **options) as f:
             csv.writer(f, lineterminator='\n').writerows(grid)
-        os.replace(f.name, path)
+        getattr(os, 'replace', os.rename)(f.name, path)
     print('Wrote %d matched signal points to each of the three CSV grids in %s' %
           (len(updates), args.out_dir))
 
