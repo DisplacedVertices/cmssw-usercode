@@ -7,6 +7,8 @@ from JMTucker.Tools.ROOTTools import *
 import ROOT
 import numpy as np
 import math
+import csv
+import tempfile
 
 
 
@@ -143,6 +145,32 @@ def FindshiftTOC(dat, sim):
 
 ################################################################################################
 
+def reportTrackMover(rows, mass, ctau, year, eta, sf, rel_parts, total_rel, eff):
+    # All SFs, efficiencies and uncertainties in these two lines and the CSV are fractions.
+    stat_rel, emulation_rel, overlap_rel = rel_parts
+    sf_abs_unc = sf * total_rel
+    eff_post_sf = eff * sf
+    point = "mass_GeV=%s ctau_um=%s year=%s eta=%s" % (mass, ctau, year, eta)
+    print("TM_TABLE %s sf=%.4f stat_rel=%.4g emulation_rel=%.4g overlap_rel=%.4g total_rel=%.4g" %
+          (point, sf, stat_rel, emulation_rel, overlap_rel, total_rel))
+    print("TM_1VTX_SF %s SF=%.4f +/- %.4g eff_pre_sf=%.4g eff_post_sf=%.4g" %
+          (point, sf, sf_abs_unc, eff, eff_post_sf))
+    rows.append((int(mass), int(ctau), year, eta, sf, stat_rel, emulation_rel, overlap_rel,
+                 total_rel, sf_abs_unc, eff, eff_post_sf))
+
+
+def tmEfficiencyAndStat(den, num):
+    # Integrate regular bins first. TM passes are a same-weight subset of all probes.
+    total = den.Clone()
+    passed = num.Clone()
+    total.Rebin(total.GetNbinsX())
+    passed.Rebin(passed.GetNbinsX())
+    if total.GetBinContent(1) == 0:
+        raise ValueError("Empty TM denominator in %s" % den.GetName())
+    passed.Divide(passed, total, 1, 1, "B")
+    return total.GetBinContent(1), total.GetBinError(1), passed.GetBinContent(1), passed.GetBinError(1)
+
+
 def assessRatioEffPropagateUncerts(den, num): #To report pseudo-data efficiency error 
     d_den = den.Clone() 
     n_num = num.Clone()
@@ -198,11 +226,11 @@ def assessMCToDataUncerts(eff_slide, err_slide, eff_scale, err_scale, eff_toc, e
     toc_uncerts = round(100*(1-(eff_toc/eff_sig)), 2)
     err_toc_uncerts = assessRatioEffUncerts(eff_toc, err_toc, eff_sig, err_sig)
     
-    print("01 TMMC-TMData : slide distr %.2f +/- %.2f and scale distr %.2f +/- %.2f" % (slide_uncerts, err_slide_uncerts, scale_uncerts, err_scale_uncerts))
+    print("01 TMMC-TMData : slide distr %.4f +/- %.4f and scale distr %.4f +/- %.4f" % (slide_uncerts/100., err_slide_uncerts, scale_uncerts/100., err_scale_uncerts))
     total = np.sqrt (slide_uncerts**2 + toc_uncerts**2 + tkscl_uncerts**2 + stat_unc**2) #FIXME tkrescl
     err_total = np.sqrt(err_slide_uncerts**2 + err_toc_uncerts**2)
     
-    print( " 1-vtx Unc. by SF_{nclsedtks,non} : %.2f +/- %.2f (sys_distr) +/- %.2f +/- %.2f (sys_scale_toc) +/- %.2f (sys_stat) +/- %.2f (sys_tkrescl) : %.2f +/- %.2f%% " % (slide_uncerts, err_slide_uncerts, toc_uncerts, err_toc_uncerts, stat_unc, tkscl_uncerts, total, err_total) )
+    print( " 1-vtx Unc. by SF_{nclsedtks,non} : %.4f +/- %.4f (sys_distr) +/- %.4f +/- %.4f (sys_scale_toc) +/- %.4f (sys_stat) +/- %.4f (sys_tkrescl) : %.4f +/- %.4f " % (slide_uncerts/100., err_slide_uncerts, toc_uncerts/100., err_toc_uncerts, stat_unc/100., tkscl_uncerts/100., total/100., err_total) )
 
     return total
 
@@ -217,11 +245,11 @@ def assessSigToTMMCUncerts(eff_slide, err_slide, eff_scale, err_scale, eff_toc, 
     toc_uncerts = round(100*(1-(eff_toc/eff_sig)), 2)
     err_toc_uncerts = assessRatioEffUncerts(eff_toc, err_toc, eff_sig, err_sig)
     
-    print("02 sigMC-TMMC :  slide distr %.2f +/- %.2f and toc %.2f +/- %.2f" % (slide_uncerts, err_slide_uncerts, toc_uncerts, err_toc_uncerts))
+    print("02 sigMC-TMMC :  slide distr %.4f +/- %.4f and toc %.4f +/- %.4f" % (slide_uncerts/100., err_slide_uncerts, toc_uncerts/100., err_toc_uncerts))
     total = np.sqrt (toc_uncerts**2)
     err_total = np.sqrt(err_toc_uncerts**2)
     
-    print( " 1-vtx Unc. by SF_{TMMC-to-signalMC} : %.2f +/- %.2f (sys_scale_toc)%% " % (total, err_total) )
+    print( " 1-vtx Unc. by SF_{TMMC-to-signalMC} : %.4f +/- %.4f (sys_scale_toc) " % (total/100., err_total) )
 
     return total
 
@@ -306,12 +334,14 @@ list_new_relerr_2 = [2000]
 #list_new_relerr = []
 #list_new_relerr_2 = []
 
+tm_rows = []
 for year in years:  
   for ctau in ctaus:
     possible_eta = { "Low" : 0, "Mix" : 0, "High": 0 }
     eff_eta = { "Low" : 0.0, "Mix" : 0.0, "High": 0.0 }
     err_eta = { "Low" : 0.0, "Mix" : 0.0, "High": 0.0 }
     new_err_eta = { "Low" : 0.0, "Mix" : 0.0, "High": 0.0 }
+    tm_rel_parts = {}
     data_MC_ratio_eta = { "Low" : 0.0, "Mix" : 0.0, "High": 0.0 }
     data_MC_ratio_mass_tau = 0.0
     tot_err_mass_tau = 0.0
@@ -463,8 +493,6 @@ for year in years:
 
                 psd_emu_dist.Scale(1.0/psd_emu_dist.Integral())
                 # Make the TM data and TM sim turn-on curves
-                none_tmdat_eff = dat_num.Integral()/dat_den.Integral()
-                none_tmmc_eff = sim_num.Integral()/sim_den.Integral()
                 pre_tmdat_dist = dat_den.Clone()
                 pre_tmmc_dist = sim_den.Clone()
                 
@@ -566,20 +594,12 @@ for year in years:
                     frac_vetoodvv = possible_signon/(possible_all)
                   
                     print("Mass: %s   Ctau: %s  \n" % (mass, ctau))
-                    print("1-vtx incl. Eff of total %.2f : %.2f +/- %.2f \n" % (none_signon_integral+none_sigovp_integral, 100*eff_sig, 100*err_sig))
-                    print("1-vtx novp Eff of total %.2f : %.2f +/- %.2f (frac. %.2f) \n" % (none_signon_integral, 100*eff_signon, 100*err_signon, 100*frac_vetoodvv))
-                    print("1-vtx ovp Eff of total %.2f : %.2f +/- %.2f (frac. %.2f) \n" % (none_sigovp_integral, 100*eff_sigovp, 100*err_sigovp, 100*frac_vetopdvv))
+                    print("1-vtx incl. Eff of total %.2f : %.4f +/- %.4f \n" % (none_signon_integral+none_sigovp_integral, eff_sig, err_sig))
+                    print("1-vtx novp Eff of total %.2f : %.4f +/- %.4f (frac. %.4f) \n" % (none_signon_integral, eff_signon, err_signon, frac_vetoodvv))
+                    print("1-vtx ovp Eff of total %.2f : %.4f +/- %.4f (frac. %.4f) \n" % (none_sigovp_integral, eff_sigovp, err_sigovp, frac_vetopdvv))
                     #overlap_uncerts = round (100*overlap_right_unc,2)
-                    es0 = ROOT.Double(0) 
-                    is0 = dat_den.IntegralAndError(0,200,es0)
-                    none_tmdat_integral = round(is0,2)
-                    err_none_tmdat_integral = round(es0,2)
-                    err_none_tmdat_eff = assessRatioEffPropagateUncerts(pre_tmdat_dist, tmdat_dist)
-                    es1 = ROOT.Double(0) 
-                    is1 = sim_den.IntegralAndError(0,200,es1)
-                    none_tmmc_integral = round(is1,2)
-                    err_none_tmmc_integral = round(es1,2)
-                    err_none_tmmc_eff = assessRatioEffPropagateUncerts(pre_tmmc_dist, tmmc_dist)
+                    none_tmdat_integral, err_none_tmdat_integral, none_tmdat_eff, err_none_tmdat_eff = tmEfficiencyAndStat(pre_tmdat_dist, tmdat_dist)
+                    none_tmmc_integral, err_none_tmmc_integral, none_tmmc_eff, err_none_tmmc_eff = tmEfficiencyAndStat(pre_tmmc_dist, tmmc_dist)
 
                 else:
                     DiffeffArray.append(eff_psd - effArray[0])
@@ -588,42 +608,46 @@ for year in years:
                     DifferrArray_emu.append(assessCorrelatedDiffEffUncerts(eff_psd_emu, effArray_emu[0], none_signon_integral))
 
         print("Probe Data-to-MC Overall effciency difference \n")
-        print("Total TM MC %.2f +/- %.2f (w/ Eff. %.2f +/- %.2f) and Total TM Data %.2f +/- %.2f (w/ Eff. %.2f +/- %.2f)\n" % (none_tmmc_integral, err_none_tmmc_integral, 100*none_tmmc_eff, 100*err_none_tmmc_eff, none_tmdat_integral, err_none_tmdat_integral, 100*none_tmdat_eff, 100*err_none_tmdat_eff))
+        print("Total TM MC %.2f +/- %.2f (w/ Eff. %.4f +/- %.4f) and Total TM Data %.2f +/- %.2f (w/ Eff. %.4f +/- %.4f)\n" % (none_tmmc_integral, err_none_tmmc_integral, none_tmmc_eff, err_none_tmmc_eff, none_tmdat_integral, err_none_tmdat_integral, none_tmdat_eff, err_none_tmdat_eff))
         print(" Mass: %s GeV  Ctau: %s um  Year: %s   Eta: %s" % (mass, ctau, year, eta))
         #print(" Data/MC efficiency ratio is: %.2f +/- %.2f" % (none_tmdat_eff/none_tmmc_eff, none_tmdat_eff/none_tmmc_eff*math.sqrt( (err_none_tmdat_eff/none_tmdat_eff)**2 + (err_none_tmmc_eff/none_tmmc_eff)**2 )))
+        if none_tmdat_eff <= 0 or none_tmmc_eff <= 0:
+            raise ValueError("Undefined relative TM SF uncertainty for %s %s %s %s (data %g, MC %g)" %
+                             (mass, ctau, year, eta, none_tmdat_eff, none_tmmc_eff))
         data_MC_ratio = none_tmdat_eff/none_tmmc_eff
-        data_MC_ratio_stat_unc = none_tmdat_eff/none_tmmc_eff*math.sqrt( (err_none_tmdat_eff/none_tmdat_eff)**2 + (err_none_tmmc_eff/none_tmmc_eff)**2 )
-        print(" 1 - Data/MC efficiency ratio is: %.2f +/- %.2f percent" % ( 100*(1-data_MC_ratio), 100*data_MC_ratio_stat_unc))
+        data_MC_ratio_stat_rel = math.hypot(err_none_tmdat_eff/none_tmdat_eff, err_none_tmmc_eff/none_tmmc_eff)
+        data_MC_ratio_stat_unc = data_MC_ratio * data_MC_ratio_stat_rel
+        print(" 1 - Data/MC efficiency ratio is: %.4f +/- %.4f" % ( (1-data_MC_ratio), data_MC_ratio_stat_unc))
         data_MC_ratio_eta[eta] = data_MC_ratio
 
         for i in range(1,len(psd_methods)):
             if (i == 1 or i==3):
                dataMC_unc +=  (-100*DiffeffArray[i-1]/effArray[0])**2
-               print("%s pseudo eff %.2f +/- %.2f \t pseudo eff - incl. sig eff %.2f +/- %.2f \t 1-ratio %.2f +/- %.2f \n" % (psd_methods[i], 100*effArray[i], 100*errArray[i], 100*DiffeffArray[i-1], 100*DifferrArray[i-1], -100*DiffeffArray[i-1]/effArray[0], -100*DifferrArray[i-1]/effArray[0]))
+               print("%s pseudo eff %.4f +/- %.4f \t pseudo eff - incl. sig eff %.4f +/- %.4f \t 1-ratio %.4f +/- %.4f \n" % (psd_methods[i], effArray[i], errArray[i], DiffeffArray[i-1], DifferrArray[i-1], -DiffeffArray[i-1]/effArray[0], -DifferrArray[i-1]/effArray[0]))
         #print("Probe how well TM MC emulating signal MC \n")
         for i in range(1,len(psd_methods)):
-            if (i == 3):
+            if psd_methods[i] == 'scale_toc':
                emulate_unc += (-100*DiffeffArray_emu[i-1]/effArray_emu[0])**2
                stat_unc = (-100*DifferrArray_emu[i-1]/effArray_emu[0])**2 
-               print("%s pseudo emulating eff %.2f +/- %.2f \t pseudo emulating eff - novp. sig eff %.2f +/- %.2f \t 1-ratio %.2f +/- %.2f \n" % (psd_methods[i],100*effArray_emu[i], 100*errArray_emu[i], 100*DiffeffArray_emu[i-1], 100*DifferrArray_emu[i-1], -100*DiffeffArray_emu[i-1]/effArray_emu[0], -100*DifferrArray_emu[i-1]/effArray_emu[0]))
+               print("%s pseudo emulating eff %.4f +/- %.4f \t pseudo emulating eff - novp. sig eff %.4f +/- %.4f \t 1-ratio %.4f +/- %.4f \n" % (psd_methods[i],effArray_emu[i], errArray_emu[i], DiffeffArray_emu[i-1], DifferrArray_emu[i-1], -DiffeffArray_emu[i-1]/effArray_emu[0], -DifferrArray_emu[i-1]/effArray_emu[0]))
         #print("Probe overlapped LLPs \n")
 
-        print "New data_MC_ratio_stat_unc %.2f %%" % (100*data_MC_ratio_stat_unc)
-        iso_tot_unc_new = np.sqrt( (100*data_MC_ratio_stat_unc)**2 + emulate_unc) # note emulate_unc is actually a squared quantity already
+        print("New relative TM data/MC ratio stat. unc. %.4f" % (data_MC_ratio_stat_rel))
+        iso_tot_unc_new = np.sqrt((100*data_MC_ratio_stat_rel)**2 + emulate_unc) # emulate_unc is already squared
 
         # Old "stat_unc" appears to be related (at least in part) to the signal MC stat uncertainty, and is tiny for the 55 GeV VH samples. let's see if it matters anywhere at all, otherwise we ignore it.
-        print "Old dataMC_unc %.2f %%" % math.sqrt(dataMC_unc)
-        print "Old stat_unc %.2f %%" % math.sqrt(stat_unc)
-        print "Old (and current) emulate_unc %.2f %%" % math.sqrt(emulate_unc)
+        print("Old dataMC_unc %.4f" % (math.sqrt(dataMC_unc)/100.))
+        print("Old stat_unc %.4f" % (math.sqrt(stat_unc)/100.))
+        print("Old (and current) emulate_unc %.4f" % (math.sqrt(emulate_unc)/100.))
         iso_tot_unc = np.sqrt(dataMC_unc + stat_unc + emulate_unc) 
 
         #print("pseudo slide dvv eff %.2f +/- %.2f \t pseudo slide dvv eff - dvv eff %.2f \t 1-ratio %.2f \n" % (100*eff_psd_dvv, 100*err_psd_dvv, 100*(eff_psd_dvv-eff_dvv), 100*(1-(eff_psd_dvv/eff_dvv))))
 
         #print("\n")
-        print( " Isolated-LLP Unc. : %.2f Data-to-MC Unc +/- %2.f Stat. Unc +/- %.2f Emulate Unc. %% or %.2f %%" % (np.sqrt(dataMC_unc), np.sqrt(stat_unc), np.sqrt(emulate_unc), iso_tot_unc))
-        print( " Mid Overlapped-LLP Unc. : %.2f %% " % np.sqrt((dvv_unc*100)**2))
-        print( " Real Overlapped-LLP Unc. : %.2f %% " % np.sqrt((ovp_unc*100)**2))
-        print( " Two Overlapped-LLP Unc. : %.2f %% " % np.sqrt((ovp_unc*100)**2 + (dvv_unc*100)**2))
+        print( " Isolated-LLP Unc. : %.4f Data-to-MC Unc +/- %.4f Stat. Unc +/- %.4f Emulate Unc. or %.4f" % (np.sqrt(dataMC_unc)/100., np.sqrt(stat_unc)/100., np.sqrt(emulate_unc)/100., iso_tot_unc/100.))
+        print( " Mid Overlapped-LLP Unc. : %.4f " % abs(dvv_unc))
+        print( " Real Overlapped-LLP Unc. : %.4f " % abs(ovp_unc))
+        print( " Two Overlapped-LLP Unc. : %.4f " % math.hypot(ovp_unc, dvv_unc))
         
         #print("\n")
     
@@ -635,6 +659,9 @@ for year in years:
         #print( " Weighted Iso. & Ovp. LLP Unc. : %.2f %%" %(old_tot_err))
         err_eta[eta] = old_tot_err 
         new_err_eta[eta] = new_tot_err 
+        tm_rel_parts[eta] = (data_MC_ratio_stat_rel, math.sqrt(emulate_unc)/100., math.hypot(dvv_unc, ovp_unc)/100.)
+        reportTrackMover(tm_rows, mass, ctau, year, eta, data_MC_ratio, tm_rel_parts[eta],
+                         new_tot_err/100., eff_eta[eta])
         #print(eta, " 1-vtx err. ", old_tot_err)
         #print("\n")
 
@@ -642,34 +669,41 @@ for year in years:
     tot_possible = possible_eta['Low'] + possible_eta['Mix'] + possible_eta['High']
     frac_low = possible_eta['Low']/tot_possible
     print('frac low = ', frac_low)
-    print('old err low = ', err_eta['Low'])
-    print('new err low = ', new_err_eta['Low'])
+    print('old err low = ', err_eta['Low']/100.)
+    print('new err low = ', new_err_eta['Low']/100.)
     frac_mix = possible_eta['Mix']/tot_possible
     print('frac mix = ', frac_mix)
-    print('old err mix = ', err_eta['Mix'])
-    print('new err mix = ', new_err_eta['Mix'])
+    print('old err mix = ', err_eta['Mix']/100.)
+    print('new err mix = ', new_err_eta['Mix']/100.)
     frac_high = possible_eta['High']/tot_possible
     print('frac high = ', frac_high)
-    print('old err high = ', err_eta['High'])
-    print('new err high = ', new_err_eta['High'])
+    print('old err high = ', err_eta['High']/100.)
+    print('new err high = ', new_err_eta['High']/100.)
     data_MC_ratio_mass_tau = frac_low*(data_MC_ratio_eta['Low']) + frac_mix*(data_MC_ratio_eta['Mix']) + frac_high*(data_MC_ratio_eta['High'])
     new_tot_err_mass_tau = frac_low*(new_err_eta['Low']**2) + frac_mix*(new_err_eta['Mix']**2) + frac_high*(new_err_eta['High']**2)
 
     tot_err_mass_tau = frac_low*(err_eta['Low']**2) + frac_mix*(err_eta['Mix']**2) + frac_high*(err_eta['High']**2)
     tot_eff_mass_tau = frac_low*(eff_eta['Low']) + frac_mix*(eff_eta['Mix']) + frac_high*(eff_eta['High'])
+    # Use the same eta-weighted RMS for each component as for the inclusive total.
+    weighted_parts_sq = np.zeros(3)
+    for eta, parts in tm_rel_parts.items():
+        weighted_parts_sq += (possible_eta[eta]/tot_possible) * np.square(parts)
+    reportTrackMover(tm_rows, mass, ctau, year, 'weighted', data_MC_ratio_mass_tau,
+                     np.sqrt(weighted_parts_sq), np.sqrt(new_tot_err_mass_tau)/100., tot_eff_mass_tau)
     # JPR FIXME: note that the new relative uncertainty is an uncertainty on the signal eff, not the SF itself.
     # SF_abs_uncertainty = SF * (eff_signal_MC_abs_uncertainty / eff_signal_MC) = SF * eff_signal_MC_relative_uncertainty
     # oh wait, so the SF_relative_uncertainty = SF_abs_uncertainty/SF = eff_signal_MC_relative_uncertainty ?? Double check.
     #
     # okay yes:
     # SF +/- SF_err = SF +/- SF *eff_MC_err/eff_MC ==> rel_SF_err = eff_MC_err/eff_MC
-    print( " Weighted #eta 1-vtx Data/MC ratio : %.2f %%" %(data_MC_ratio_mass_tau*100))
-    print( " Weighted #eta 1-vtx Rel.Unc. (new) : %.2f %%" %(np.sqrt(new_tot_err_mass_tau)))
-    print( " Weighted #eta 1-vtx Abs.Unc. on the Data/MC ratio (new) : %.2f %%" %(data_MC_ratio_mass_tau*np.sqrt(new_tot_err_mass_tau)))
+    print( " Weighted #eta 1-vtx Data/MC ratio : %.4f" %(data_MC_ratio_mass_tau))
+    print( " Weighted #eta 1-vtx Rel.Unc. (new) : %.4f" %(np.sqrt(new_tot_err_mass_tau)/100.))
+    print( " Weighted #eta 1-vtx Abs.Unc. on the Data/MC ratio (new) : %.4f" %(data_MC_ratio_mass_tau*np.sqrt(new_tot_err_mass_tau)/100.))
 
-    print( " Weighted #eta 1-vtx Eff. : %.2f %%" %(tot_eff_mass_tau*100))
-    print( " Weighted #eta 1-vtx Rel.Unc. (old) : %.2f %%" %(np.sqrt(tot_err_mass_tau)))
-    print( " Weighted #eta 1-vtx Abs.Unc. (old) : %.2f %%" %(tot_eff_mass_tau*np.sqrt(tot_err_mass_tau)))
+    print( " Weighted #eta 1-vtx Eff. (post SF) : %.4f" %(tot_eff_mass_tau*data_MC_ratio_mass_tau))
+    print( " Weighted #eta 1-vtx Eff. (pre SF) : %.4f" %(tot_eff_mass_tau))
+    print( " Weighted #eta 1-vtx Rel.Unc. (old) : %.4f" %(np.sqrt(tot_err_mass_tau)/100.))
+    print( " Weighted #eta 1-vtx Abs.Unc. (old) : %.4f" %(tot_eff_mass_tau*np.sqrt(tot_err_mass_tau)/100.))
     if year=='20161p2':
       list_eff.append(tot_eff_mass_tau*100)
       list_err.append(tot_eff_mass_tau*np.sqrt(tot_err_mass_tau))
@@ -687,17 +721,26 @@ for year in years:
       list_new_err_2.append(data_MC_ratio_mass_tau*np.sqrt(new_tot_err_mass_tau))
       list_new_relerr_2.append(np.sqrt(new_tot_err_mass_tau))
 
-ps = plot_saver(plot_dir('TM_Results_Sept9_2026_ggH_m%s' % mass), size=(700,600), pdf=True, log=False)
+csv_name = 'trackmover_ggh_m%s.csv' % mass
+with tempfile.NamedTemporaryFile(mode='w', dir='.', delete=False) as csv_out:
+    writer = csv.writer(csv_out, lineterminator='\n')
+    writer.writerow(('mass_GeV', 'ctau_um', 'year', 'eta', 'sf', 'stat_rel', 'emulation_rel',
+                     'overlap_rel', 'total_rel', 'sf_abs_unc', 'eff_pre_sf', 'eff_post_sf'))
+    writer.writerows(tm_rows)
+os.rename(csv_out.name, csv_name)
+print("TM_CSV %s" % csv_name)
+
+ps = plot_saver(plot_dir('TM_Results_Dec11_2026_ggH_m%s' % mass), size=(700,600), pdf=True, log=False)
 canvas = ps.c
 canvas.SetBottomMargin(0.15)
 # Create arrays for x, y, x errors, and y errors
 x = array('d', np.asarray(list_ctau))
 y = array('d', np.asarray(list_eff)/100.*np.asarray(list_data_MC_ratio)/100.)
 ex = array('d', [0.0, 0.0, 0.0])
-ey = array('d', np.asarray(list_eff)/100.*np.asarray(list_new_relerr)/100.)
+ey = array('d', np.asarray(y)*np.asarray(list_new_relerr)/100.)
 
 y2 = array('d', np.asarray(list_eff_2)/100.*np.asarray(list_data_MC_ratio_2)/100.)
-ey2 = array('d', np.asarray(list_eff_2)/100.*np.asarray(list_new_relerr_2)/100.)
+ey2 = array('d', np.asarray(y2)*np.asarray(list_new_relerr_2)/100.)
 # Create a TGraphErrors object
 gr = ROOT.TGraphErrors(len(x), x, y, ex, ey)
 gr2 = ROOT.TGraphErrors(len(x), x, y2, ex, ey2)
