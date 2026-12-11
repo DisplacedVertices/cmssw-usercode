@@ -120,10 +120,17 @@ sig = {
             "channels": frozenset(["lep"]),
         },
         # Process-specific theory systematics (year- and bin-correlated, no CMS_EXO24035_ prefix)
-        "qcd_scale_ren_ggH": {"procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]), "channels": None},
+        "thu_ggH":           {"procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]), "channels": None},
         "qcd_scale_fac_VH":  {"procs": frozenset(["VHToSSTodddd", "VHToSSTobbbb"]),   "channels": None},
     },
+    "pTH_corr_procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]),
 }
+
+for _ch in ("lep", "bjet"):
+    sig[_ch]["minitree_list"] = _abs(sig[_ch]["minitree_list"])
+
+# Calo-jet JES/JER uncertainties from the MiniTree variation trees (see limits_config.yaml)
+sig["calo_jet_variations"] = bool(_cfg["calo_jet_variations"])
 
 # --------------------------------------------------------------------------
 # Background configuration
@@ -156,7 +163,7 @@ datacard_out_loc = {
 }
 
 
-def set_paths(minitree_dir, bkg_template_dir, out_dir):
+def set_paths(minitree_dir, bkg_template_dir, out_dir, minitree_list=None):
     """
     Fill in the runtime paths from the required CLI arguments. Nothing in the committed
     yaml points at a personal area, so these must be supplied on every run.
@@ -165,9 +172,12 @@ def set_paths(minitree_dir, bkg_template_dir, out_dir):
     minitree_dir: folder holding the signal MiniTrees for the channel being run
     bkg_template_dir: folder holding the background templates for the channel being run
     out_dir: base output folder; the LimitsInput and Datacard subfolders are made underneath
+    minitree_list: optional file listing the MiniTrees to use, in place of the yaml's minitree_list
     """
     for ch in ("lep", "bjet"):
         sig[ch]["folder"] = os.path.join(minitree_dir, "")
+        if minitree_list:
+            sig[ch]["minitree_list"] = os.path.abspath(minitree_list)
         bkg[ch]["folder"] = os.path.join(bkg_template_dir, "")
         output[ch]["out_folder"] = os.path.join(
             out_dir, _cfg["root_output"]["subdir"], ch, "")
@@ -195,6 +205,7 @@ nuisance_table_paths = {
     "vtx_reco_TM":       _abs(_cfg["nuisance_tables"]["vtx_reco_TM"]),
     "disp_trig_uncerts": _abs(_cfg["nuisance_tables"]["disp_trig_uncerts"]),
     "fac_scale_VH_csv": _abs(_cfg["nuisance_tables"]["fac_scale_VH_csv"]),
+    "ggH_pTH_csv":      _abs(_cfg["nuisance_tables"]["ggH_pTH_csv"]),
 }
 
 # --------------------------------------------------------------------------

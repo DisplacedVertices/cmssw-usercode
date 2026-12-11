@@ -8,6 +8,7 @@
 #include "JMTucker/MFVNeutralinoFormats/interface/Event.h"
 #include "JMTucker/MFVNeutralinoFormats/interface/VertexAux.h"
 #include "JMTucker/MFVNeutralino/interface/MiniNtuple.h"
+#include "JMTucker/MFVNeutralino/interface/CaloJetVariations.h"
 #include "JMTucker/Tools/interface/Utilities.h"
 
 class MFVMiniTreer : public edm::EDAnalyzer {
@@ -20,9 +21,13 @@ public:
   const edm::EDGetTokenT<MFVEvent> event_token;
   const edm::EDGetTokenT<MFVVertexAuxCollection> vertex_token;
   const edm::EDGetTokenT<double> weight_token;
+  const edm::EDGetTokenT<double> ggH_pTH_weight_token;
 
   const bool save_tracks;
   const bool no_tree;
+  // Calo-jet JES/JER variation (interface/CaloJetVariations.h): a variation tree stores the varied calo-jet
+  // pT (and energy), matching what its AnalysisCuts used. The nominal tree stores the jets as they are.
+  const mfv::CaloJetVariator calo_jet_variator;
 
   TH1F* h_nsv;
   TH1F* h_nsvsel;
@@ -35,8 +40,12 @@ MFVMiniTreer::MFVMiniTreer(const edm::ParameterSet& cfg)
   : event_token(consumes<MFVEvent>(cfg.getParameter<edm::InputTag>("event_src"))),
     vertex_token(consumes<MFVVertexAuxCollection>(cfg.getParameter<edm::InputTag>("vertex_src"))),
     weight_token(consumes<double>(cfg.getParameter<edm::InputTag>("weight_src"))),
+    ggH_pTH_weight_token(consumes<double>(cfg.getParameter<edm::InputTag>("ggH_pTH_weight_src"))),
     save_tracks(cfg.getParameter<bool>("save_tracks")),
-    no_tree(cfg.getParameter<bool>("no_tree"))
+    no_tree(cfg.getParameter<bool>("no_tree")),
+    calo_jet_variator(cfg.getParameter<std::string>("calo_jet_variation"),
+                      cfg.getParameter<double>("calo_jet_jes_shift"),
+                      cfg.getParameter<double>("calo_jet_jer_rho"))
 {
   edm::Service<TFileService> fs;
 
@@ -93,6 +102,10 @@ void MFVMiniTreer::analyze(const edm::Event& event, const edm::EventSetup&) {
   event.getByToken(weight_token, weight);
   nt.weight = *weight;
 
+  edm::Handle<double> ggH_pTH_weight;
+  event.getByToken(ggH_pTH_weight_token, ggH_pTH_weight);
+  nt.ggH_pTH_weight = *ggH_pTH_weight;
+
   nt.ren_weight_up = mevent->ren_weight_up;
   nt.ren_weight_dn = mevent->ren_weight_dn;
   nt.fac_weight_up = mevent->fac_weight_up;
@@ -145,13 +158,17 @@ void MFVMiniTreer::analyze(const edm::Event& event, const edm::EventSetup&) {
     throw cms::Exception("CheckYourPremises") << "too many calojets in event: " << total_ncalojets;
   }
 
+  // The stored jets (and their indices) are chosen on the nominal pT in every tree; only the pT
+  // and energy values change in a variation tree.
+  const std::vector<float> calo_pt = calo_jet_variator.varied_pt(*mevent, event.id());
   for (int i = 0; i < mevent->ncalojets(); ++i) {
     if (mevent->calo_jet_pt[i] < mfv::min_jet_pt)
       continue;
-    nt.calo_jet_pt[i] = mevent->calo_jet_pt[i];
+    nt.calo_jet_pt[i] = calo_pt[i];
     nt.calo_jet_eta[i] = mevent->calo_jet_eta[i];
     nt.calo_jet_phi[i] = mevent->calo_jet_phi[i];
-    nt.calo_jet_energy[i] = mevent->calo_jet_energy[i];
+    nt.calo_jet_energy[i] = calo_jet_variator.is_nominal() ? mevent->calo_jet_energy[i]
+                                                           : mevent->calo_jet_energy[i] * calo_pt[i] / mevent->calo_jet_pt[i];
 
     if (mevent->calo_offline_displaced_jet_hlt_pt.size() > size_t(i)) {
       nt.calo_offline_displaced_jet_hlt_pt[i] = mevent->calo_offline_displaced_jet_hlt_pt[i];

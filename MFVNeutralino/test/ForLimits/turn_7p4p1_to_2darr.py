@@ -1,5 +1,6 @@
 from __future__ import print_function
 from __future__ import absolute_import
+import math
 import numpy as np
 
 import script_configs as config # everything hard-coded goes into config
@@ -10,7 +11,8 @@ import nuisance_configs as ns_conf
 
 
 """
--Make nuisance tables for 4 processes (based on total_uncerts of trigger_uncerts, which is the 7.4.1 summary.)
+-Make nuisance tables for 4 processes (based on total_uncerts of trigger_uncerts, which is the 7.4.1 summary,
+ without its JER component; see total_uncerts_no_jer below.)
 -Save information as pickles (check pickles can be re-read)
 """
 
@@ -28,6 +30,16 @@ y_unit = "GeV"
 # save_loc = "7p4p1_trigger_unc.txt" # For manual
 pickle_prefix = ns_conf.pickle_prefixes["disp_trig_uncerts"]
 
+# The calo-jet JER now has its own nuisance (calojet_jer: calo jets smeared with 2 sigma_JER and
+# 2 s_JER - 1, from the MiniTree variation trees), which replaces the JER component of the trigger
+# uncertainty. uncerts_trigger.py stores the total and its components but not the rule that combined
+# them (the total is not their plain quadrature sum), so the JER part is removed in quadrature, using
+# the larger of jer_up and jer_dn. It is zero for most points and below 0.7% for 90% of them.
+# The values in uncerts_trigger_patch.py come without components and are left as they are.
+total_uncerts_no_jer = dict(
+    (k, math.sqrt(max(v ** 2 - max(trig_unc.jer_up_uncerts[k], trig_unc.jer_dn_uncerts[k]) ** 2, 0.)))
+    for k, v in trig_unc.total_uncerts.items())
+
 
 
 for p in proc_nm:
@@ -35,11 +47,11 @@ for p in proc_nm:
     x_vals = []
     y_vals = []
 
-    x_vals, y_vals = sth.collect_xyvals_from_namearr(p, trig_unc.total_uncerts.keys(), x_unit, y_unit, debug_mode=True, nbins=3)
+    x_vals, y_vals = sth.collect_xyvals_from_namearr(p, total_uncerts_no_jer.keys(), x_unit, y_unit, debug_mode=True, nbins=3)
     
     
     ntab = sth.NuisanceTable(p, x_vals, x_unit, y_vals, y_unit, as_percent=is_percent, years=set(["2016", "2016APV", "2017", "2018"]))
-    ntab.add_dictionary(trig_unc.total_uncerts, debug_mode=False)
+    ntab.add_dictionary(total_uncerts_no_jer, debug_mode=False)
     ntab.add_dictionary(trig_unc_patch.total_uncerts_patch, debug_mode=False)
 
 

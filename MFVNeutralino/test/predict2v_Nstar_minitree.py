@@ -5,6 +5,8 @@ import numpy as np
 
 from JMTucker.Tools import Samples
 from JMTucker.MFVNeutralino.PerSignal import PerSignal
+from JMTucker.MFVNeutralino.NstarYields import get_exclusive_yields, get_mc_scale
+import glob
 
 #presel_path = '/eos/user/p/pekotamn/MiniTree_LepIPCut_FixHT2016_OnnormdzULV30BvetoLHTm' #FIXME 
 #presel_path = '/eos/user/p/pekotamn/MiniTree_LepIPCut_OnnormdzULV30Lepm'
@@ -18,31 +20,30 @@ from JMTucker.MFVNeutralino.PerSignal import PerSignal
 #sel_path = '/uscms/home/joeyr/crabdirs/MiniTree__tagTestFixTrigThresholdsBvetoLHTm'
 
 #lepton triggers
-presel_path = '/uscms/home/joeyr/crabdirs/MiniTree_tag001Lepm'
-sel_path = '/uscms/home/joeyr/crabdirs/MiniTree_tag001Lepm'
+#presel_path = '/uscms/home/yuqingwu/nobackup/crabdirs/26-10-19-MiniTree_tag004Lepm5_unblind_5trk_1vtx_inverted_mass_and_sumpt'
+#sel_path = '/uscms/home/yuqingwu/nobackup/crabdirs/26-10-19-MiniTree_tag004Lepm5_unblind_5trk_1vtx_inverted_mass_and_sumpt'
 
 #btag triggers
-#presel_path = '/uscms/home/joeyr/crabdirs/MiniTree_tag001BvetoLHTm'
-#sel_path = '/uscms/home/joeyr/crabdirs/MiniTree_tag001BvetoLHTm'
+presel_path = '/uscms/home/yuqingwu/nobackup/crabdirs/26-10-15-MiniTree_tag004BvetoLHTm4_unblind_5trk_1vtx-Joey-Data'
+sel_path = '/uscms/home/yuqingwu/nobackup/crabdirs/26-10-15-MiniTree_tag004BvetoLHTm4_unblind_5trk_1vtx-Joey-Data'
 
 #signal samples
 #presel_path = '/uscms/home/alecduqu/crab_dirs'
 #sel_path = '/uscms/home/alecduqu/crab_dirs'
 
-data = bool_from_argv('data')
+data = True
+bjet = True
 year = 'run2' if len(sys.argv) < 2 else sys.argv[1]
 varname = 'nom' if len(sys.argv) < 3 else sys.argv[2] # use the BTV variations to compute syst shifts on pred2v
 print("variation: %s" % varname)
 
 if data:
-    #fn, presel_scale = 'SingleLepton%s.root' % year, 1.
-    fn, presel_scale = 'BTagDispl%s.root' % year, 1.
+    #fn, presel_scale = 'Lepton_data_%s.root' % year, 1.
+    fn, presel_scale = 'Bjet_data_%s.root' % year, 1.
 else:
-    #fn, presel_scale = 'background_leptonpresel_%s.root' % year, 1.
-    #fn, presel_scale = 'background_btagpresel_%s.root' % year, 1.
-    #fn, presel_scale = 'dyjets_leptonpresel_%s.root' % year, 1.
-    #fn, presel_scale = 'ttbar_btagpresel_%s.root' % year, 1.
-    fn, presel_scale = 'ggHToSSTodddd_tau1mm_M55_%s.root' % year, 1.
+    yr = {'run2': '201*', '2016': '2016?'}.get(year, year)
+    #fn, presel_scale = [p % yr for p in ['wjetstolnu_*_%s.root', 'dyjetstollM*_%s.root', 'ttbar_%s.root', 'ww_%s.root', 'wz_%s.root', 'zz_%s.root', 'qcdempt0[2-9]*_%s.root', 'qcdempt[1-9]*_%s.root', 'qcdbctoept*_%s.root']], 1.
+    fn, presel_scale = [p % yr for p in ['qcdht0[2-9]*_%s.root', 'qcdht[1-9]*_%s.root', 'ttbar_%s.root']], 1.
 def propagate_product(x, y, ex, ey):
     p = x * y
     e = p * ((ex / x)**2 + (ey / y)**2)**0.5
@@ -53,10 +54,22 @@ def fb(ft,efft,frt):
 
 #presel_f = ROOT.TFile(os.path.join(presel_path, fn))
 #sel_f = ROOT.TFile(os.path.join(sel_path, fn))
-presel_f = ROOT.TFile.Open(os.path.join(presel_path, fn))
-sel_f = ROOT.TFile.Open(os.path.join(sel_path, fn))
+fn_patterns = fn if isinstance(fn, list) else [fn]
+presel_fs = [ROOT.TFile.Open(f) for p in fn_patterns for f in sorted(glob.glob(os.path.join(presel_path, p)))]
+sel_fs = [ROOT.TFile.Open(f) for p in fn_patterns for f in sorted(glob.glob(os.path.join(sel_path, p)))]
+if not sel_fs:
+    raise ValueError('no files matched %s in %s' % (fn_patterns, sel_path))
+presel_scales = [1. if data else get_mc_scale(f, bjet) for f in presel_fs]
+sel_scales = [1. if data else get_mc_scale(f, bjet) for f in sel_fs]
 
-npresel, err_npresel = get_integral(presel_f.Get('mfvMiniTreePreSelEvtFilt/h_nsv'))
+npresel, var_npresel = 0., 0.
+for presel_f, scale in zip(presel_fs, presel_scales):
+    v, e = get_integral(presel_f.Get('mfvMiniTreePreSelEvtFilt/h_nsv'))
+    npresel += v * scale
+    var_npresel += (e * scale)**2
+err_npresel = np.sqrt(var_npresel)
+
+yields = get_exclusive_yields(sel_fs, sel_scales)
 
 print 'year:', year
 print 'presel events: %8.0f +- %4.0f' % (npresel, err_npresel)
@@ -72,9 +85,21 @@ tot_n2v = 0 #total input(MC or observed) 2-vtx events
 var_n1v = 0 #the quadratic sum of errors due each 1-vtx input(MC or observed)
 var_n2v = 0 #the quadratic sum of errors due each 2-vtx input(MC or observed)
 
-for ntk in 3,4,5:
-    n1v, err_n1v = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('' if ntk == 5 else 'Ntk%s' % ntk)), 2, 2, x_are_bins=True)
-    n2v, err_n2v = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('' if ntk == 5 else 'Ntk%s' % ntk)), 3, 999, x_are_bins=True)
+if data:
+    ntk_ls = [3,4,5]
+    ntk_ls_2v = [3,4]
+    ntk2_ls = ['Ntk3or4', 'Ntk3or5', 'Ntk4or5']
+else:
+    ntk_ls = [3,4,5]
+    ntk_ls_2v = [3,4,5]
+    ntk2_ls = ['Ntk3or4', 'Ntk3or5', 'Ntk4or5']
+
+for ntk in ntk_ls:
+    n1v, err_n1v = yields.get(('1v', ntk), (0.0, 0.0))
+    if ntk in ntk_ls_2v:
+        n2v, err_n2v = yields.get(('2v', ntk), (0.0, 0.0))
+    else:
+        n2v, err_n2v = 0.0, 0.0
     
     tot_n1v += n1v
     tot_n2v += n2v 
@@ -83,7 +108,7 @@ for ntk in 3,4,5:
 
 print 'n1 = %8.0f'%(tot_n1v)
 print 'err_n1 = %f'%(math.sqrt(var_n1v)) 
-for ntk in 'Ntk3or4','Ntk3or5', 'Ntk4or5':
+for ntk in ntk2_ls:
     tracks = [int(i) for i in ntk if i.isdigit()]
     ntktot = sum(tracks)
     for i, n in enumerate(tracks):
@@ -92,18 +117,22 @@ for ntk in 'Ntk3or4','Ntk3or5', 'Ntk4or5':
         else:
             tracks[i] = 'Ntk%s' % n
     
-    n2v, err_n2v = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('%sexact' % ntk)))
+    n2v, err_n2v = yields.get(('2v', ntk), (0.0, 0.0))
 
     tot_n2v += n2v
     var_n2v += (err_n2v**2) 
 
 print 'n2 = %8.0f'%(tot_n2v)
 print 'err_n2 = %f'%(math.sqrt(var_n2v)) 
+n2v_fmt = '%7.0f' if data else '%7.1f' # data observations are counts, so their central values are integers
 print '%8s %16s %19s %15s %35s' % ('ntracks', 'n1v', 'pred n2v', 'n2v', 'ratio')
 
-for ntk in 3,4,5:
-    n1v, err_n1v = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('' if ntk == 5 else 'Ntk%s' % ntk)), 2, 2, x_are_bins=True)
-    n2v, err_n2v = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('' if ntk == 5 else 'Ntk%s' % ntk)), 3, 999, x_are_bins=True)
+for ntk in ntk_ls:
+    n1v, err_n1v = yields.get(('1v', ntk), (0.0, 0.0))
+    if ntk in ntk_ls_2v:
+        n2v, err_n2v = yields.get(('2v', ntk), (0.0, 0.0))
+    else:
+        n2v, err_n2v = 0.0, 0.0
     n2v_poiss = poisson_interval(n2v) # FIXME - Do NOT use for MC
     effn1v = n1v/tot_n1v
     err_effn1v = np.sqrt(((1.0-2*effn1v)*err_n1v**2+effn1v**2*var_n1v) / tot_n1v**2)
@@ -113,19 +142,31 @@ for ntk in 3,4,5:
         err_pred = pred * (np.sqrt( ( np.sqrt(var_n2v)/1)**2 + (np.sqrt(var_fracvNN)/(effn1v**2))**2)) # set #2-vtx events to 1
     else:
         err_pred = pred * (np.sqrt( ( np.sqrt(var_n2v)/tot_n2v)**2 + (np.sqrt(var_fracvNN)/(effn1v**2))**2))
+    if ntk not in ntk_ls_2v:
+        print "Printing predicted and error for %s-trk 2-vtx events: %9.7f +- %6.7f" % (ntk, pred, err_pred)
+        continue
     effn2v = n2v/tot_n2v
-    err_effn2v = np.sqrt(((1.0-2*effn2v)*err_n2v**2+effn2v**2*var_n2v) / tot_n2v**2)
+    if err_n2v == 0: err_n2v = 1.0
+    if effn2v!=1:
+        err_effn2v = np.sqrt(((1.0-2*effn2v)*err_n2v**2+effn2v**2*var_n2v) / tot_n2v**2)
+    elif effn2v==1:
+        err_effn2v = np.sqrt(((1.0-2*effn2v)*err_n2v**2+effn2v**2*(var_n2v+1)) / tot_n2v**2)
+    else:
+        raise Exception
     rat = n2v/pred
-    err_rat = rat * np.sqrt( (err_effn2v/effn2v)**2 + 4*(err_effn1v/effn1v)**2 )
+    if effn2v!=0:
+        err_rat = rat * np.sqrt( (err_effn2v/effn2v)**2 + 4*(err_effn1v/effn1v)**2 )
+    else:
+        err_rat = np.sqrt((1/pred)**2 + (n2v/pred**2)**2 * err_pred**2)
     if pred == 0:
         err_ratl_poiss, err_rath_poiss =  [n2v_temp / 1 for n2v_temp in n2v_poiss] # FIXME - Do NOT use for MC
     else:
         err_ratl_poiss, err_rath_poiss =  [n2v_temp / pred for n2v_temp in n2v_poiss] # FIXME - Do NOT use for MC
-    print '%5d %11.0f +- %4.0f %9.3f +- %6.3f %7.1f +- %4.1f  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]' % (ntk, n1v, err_n1v, pred, err_pred, n2v, err_n2v, n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)
+    print ('%5d %11.0f +- %4.0f %9.6f +- %6.6f ' + n2v_fmt + ' +- %4.1f  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]') % (ntk, n1v, err_n1v, pred, err_pred, n2v, err_n2v, n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)
 print
 print '%8s %16s %16s %19s %15s %35s' % ('ntracks', 'n1vN', 'n1vM', 'pred n2v', 'n2v', 'ratio')
 
-for ntk in 'Ntk3or4','Ntk3or5', 'Ntk4or5':
+for ntk in ntk2_ls:
     ntkspervtx = [int(i) for i in ntk if i.isdigit()]
     tracks = [int(i) for i in ntk if i.isdigit()]
     ntktot = sum(tracks)
@@ -135,17 +176,18 @@ for ntk in 'Ntk3or4','Ntk3or5', 'Ntk4or5':
         else:
             tracks[i] = 'Ntk%s' % n
 
-    n1vN, err_n1vN = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('' if tracks[0] == 5 else '%s' % tracks[0])), 2, 2, x_are_bins=True)
-    n1vM, err_n1vM = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('' if tracks[1] == 5 else '%s' % tracks[1])), 2, 2, x_are_bins=True)
+    n1vN, err_n1vN = yields.get(('1v', ntkspervtx[0]), (0.0, 0.0))
+    n1vM, err_n1vM = yields.get(('1v', ntkspervtx[1]), (0.0, 0.0))
     n1v_oth = tot_n1v - n1vN - n1vM
     err_n1v_oth = np.sqrt(var_n1v - err_n1vN**2 - err_n1vM**2)
     
-    n2v, err_n2v = get_integral(sel_f.Get('mfvMiniTree%s/h_nsv' % ('%sexact' % ntk)))
+    n2v, err_n2v = yields.get(('2v', ntk), (0.0, 0.0))
 
     n2v_poiss = poisson_interval(n2v) # FIXME - Do NOT use for MC
     effn1vN = n1vN/tot_n1v
     effn1vM = n1vM/tot_n1v
     effn2v = n2v/tot_n2v
+    if err_n2v == 0: err_n2v = 1.0
     err_effn2v = np.sqrt(((1.0-2*effn2v)*err_n2v**2+effn2v**2*var_n2v) / tot_n2v**2)
     pred = (2*(effn1vN)*(effn1vM))*tot_n2v
     var_fracvNM = (1.0-2*effn1vN)**2*(err_n1vN/n1vN)**2 + (1.0-2*effn1vM)**2*(err_n1vM/n1vM)**2 + 4*(err_n1v_oth/tot_n1v)**2
@@ -154,7 +196,10 @@ for ntk in 'Ntk3or4','Ntk3or5', 'Ntk4or5':
     else:
         err_pred = pred * np.sqrt(var_n2v/(tot_n2v)**2 + var_fracvNM)
     rat = n2v/pred
-    err_rat = rat * np.sqrt((err_effn2v/effn2v)**2 + var_fracvNM)
+    if effn2v!=0:
+        err_rat = rat * np.sqrt((err_effn2v/effn2v)**2 + var_fracvNM)
+    else:
+        err_rat = np.sqrt((1/pred)**2 + (n2v/pred**2)**2 * err_pred**2)
     err_ratl_poiss, err_rath_poiss =  [n2v_temp / pred for n2v_temp in n2v_poiss] # FIXME - Do NOT use for MC
 
-    print '%3d %s %d %11.0f +- %4.0f %8.0f +- %4.0f %9.3f +- %6.3f %7.1f +- %4.1f  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]'% (ntkspervtx[0], 'x', ntkspervtx[1], n1vN, err_n1vN, n1vM, err_n1vM, pred, err_pred, n2v, err_n2v, n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)
+    print ('%3d %s %d %11.0f +- %4.0f %8.0f +- %4.0f %9.6f +- %6.6f ' + n2v_fmt + ' +- %4.1f  PI: [%5.1f, %5.1f] %7.4f +- %.4f PI: [%4.2f, %4.2f]') % (ntkspervtx[0], 'x', ntkspervtx[1], n1vN, err_n1vN, n1vM, err_n1vM, pred, err_pred, n2v, err_n2v, n2v_poiss[0], n2v_poiss[1], rat, err_rat, err_ratl_poiss, err_rath_poiss)

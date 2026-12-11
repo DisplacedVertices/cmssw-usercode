@@ -6,9 +6,22 @@ template_norms = {
         "lep": [52.19, 77.35, 442.23, 694.77],
         "bjet": [1004.1395, 434.13558, 187.79967, 276.98182],
     },
-    "n2v": {
-        "lep": [0.001, 0.012, 0.002, 0.034],  # 0.001 (20161) is a placeholder -- update when lepton bkg estimate for 20161 is available
-        "bjet": [0.258, 0.062, 0.078, 0.122],
+    # Run 2 5x5 predicted yield N*_5x5 = N_2v,tot * (N_1v,5 / N_1v,tot)^2 from the Run 2 total
+    # 1-vertex and 2-vertex data yields ("Total" column of the AN data tables, AN Sec. 5.2 and Eq. 2).
+    # This is not the sum of the per-era predictions (0.0552 lep, 1.078 bjet in the 2026-12-10 AN).
+    "n2v_5x5_run2": {
+        "lep": 0.0537,
+        "bjet": 0.996,
+    },
+    # Statistical uncertainty of n2v_5x5_run2: "5x5 pred." in the "Total" column of the AN data tables
+    # (Tables 32 lep and 33 displacement in the 2026-12-10 AN). Enters the cards as bkg_norm_stat.
+    "n2v_5x5_run2_unc": {
+        "lep": 0.0024,
+        "bjet": 0.016,
+    },
+    "n2v_era_split": {
+        "lep": ("3x4", [10.1, 9.4, 45.0, 77.6]),
+        "bjet": ("4x4", [20.79, 20.85, 31.20, 56.54]),
     },
     "lumi": {
         "lep": [
@@ -26,20 +39,30 @@ template_norms = {
 }
 
 
-# n2v_uncs disabled until real uncertainties measured after unblinding.
-# To re-enable: fill values below, uncomment, add "n2v_unc" to nuis_bkg.
-#
-# n2v_uncs = {
-#     "lep":  [0.0001, 0.0001, 0.0001, 0.0001],
-#     "bjet": [0.0001, 0.0001, 0.0001, 0.0001],
-# }
-n2v_uncs = None  # sentinel; code must not use this until real values are filled
-
-
 lumi_lit_corrs = {
-    "lumi_13TeV_1": {"2016": 1.01200, "2017": 1.00198, "2018": 1.00238},
-    "lumi_13TeV_2": {"2016": None,    "2017": 1.00796, "2018": 1.00574},
-    "lumi_13TeV_3": {"2016": None,    "2017": None,    "2018": 1.00565},
+    "lumi_13TeV_1516_l":     {"2016": 1.0118, "2017": None,   "2018": None  },
+    "lumi_13TeV_151617_l":   {"2016": 1.0004, "2017": 1.0055, "2018": None  },
+    "lumi_13TeV_15161718_l": {"2016": 1.0035, "2017": 1.0061, "2018": 1.0084},
+}
+
+
+bkg_norm_uncs = {
+    "lep":  1.18,
+    "bjet": 1.34,
+}
+
+# Signal contamination of the background shape: largest shift per sum-dBV bin seen with the exotic Higgs
+# signals, plus 1% because the template construction can underestimate bins (Alec, 2026-12-10).
+# Every bin gets the channel's largest value, as a lnN uncorrelated across bins and correlated across eras.
+# Applied to every card, the RPV SUSY ones included.
+sig_cont_shape_uncs = {
+    "lep":  [0.14, 0.10, 0.02, 0.05],
+    "bjet": [0.02, 0.07, 0.02, 0.03],
+}
+
+bkg_shape_uncs = {
+    "lep":  [1.072, 1.134, 1.269, 2.0],
+    "bjet": [1.0075, 1.040, 1.317, 1.768],
 }
 
 

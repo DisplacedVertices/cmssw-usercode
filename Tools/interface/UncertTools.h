@@ -10,6 +10,7 @@ namespace jmt {
         bool refactor_calo_btag_hlt(float bscore, bool current_pass_status, float rand_x, int year);
         bool refactor_calo_lo_btag_hlt(float bscore, bool current_pass_status, float rand_x, int year);
         bool refactor_prompt_tk_eff(int nprompt, bool current_pass_status, float rand_x, int year);
+        void jer_sf(const float aeta, double& sf, double& unc); // UL AK4 PF JER data/MC scale factor and uncertainty
         const float jer_pt(const float jet_gen_energy, const float jet_energy, const float jet_pt, const float aeta, const bool var_up);
         const float jer_pt_alt(const float jet_gen_energy, const TLorentzVector& jet_p4, const bool var_up);
     }

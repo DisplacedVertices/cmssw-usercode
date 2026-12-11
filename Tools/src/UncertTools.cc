@@ -355,10 +355,10 @@ namespace jmt {
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-        const float jer_pt(const float jet_gen_energy, const float jet_energy, const float jet_pt, const float aeta, const bool var_up) {     
+        void jer_sf(const float aeta, double& sf_out, double& unc_out) {
+            // UL data/MC JER scale factor and its uncertainty for AK4 PF jets, in |eta| bins.
+            // Outside |eta| < 5.191 there is no measurement: sf = 1, unc = 0.
             int ind = -1;
-            double scale_up    = 1.0;
-            double scale_down  = 1.0;
             if      (aeta < 0.522) ind = 0;
             else if (aeta < 0.783) ind = 1;
             else if (aeta < 1.131) ind = 2;
@@ -391,9 +391,20 @@ namespace jmt {
 #error bad year
 #endif
 
+            if (ind < 0) { sf_out = 1.0; unc_out = 0.0; return; }
+            sf_out  = sf[ind];
+            unc_out = un[ind];
+        }
+
+        const float jer_pt(const float jet_gen_energy, const float jet_energy, const float jet_pt, const float aeta, const bool var_up) {     
+            double scale_up    = 1.0;
+            double scale_down  = 1.0;
+            double sf = 1.0, unc = 0.0;
+            jer_sf(aeta, sf, unc);
+
             if (jet_gen_energy > 0) {
-                const double up = sf[ind] + un[ind];
-                const double dn = sf[ind] - un[ind];
+                const double up = sf + unc;
+                const double dn = sf - unc;
                 scale_up   = (jet_gen_energy + up * (jet_energy - jet_gen_energy)) / jet_energy;
                 scale_down = (jet_gen_energy + dn * (jet_energy - jet_gen_energy)) / jet_energy;
             }

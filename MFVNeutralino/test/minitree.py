@@ -37,6 +37,11 @@ if not is_mc :
     process.mfvAnalysisCutsGE1VtxNtk3or5.max_nvertex = 1 # 5-track 2-vertex blind
     process.mfvAnalysisCutsGE1VtxNtk4or5.max_nvertex = 1 # 5-track 2-vertex blind
 
+    # the calo-jet JES/JER variation trees are for MC only
+    from JMTucker.MFVNeutralino.MiniTree_cff import calo_jet_variation_paths
+    for p in calo_jet_variation_paths:
+        delattr(process, p)
+
 if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     from JMTucker.Tools.MetaSubmitter import *
 
@@ -49,7 +54,7 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     if  use_BTagDispJet_vetoLepHT_triggers:
         if is_mc :
             samples = pick_samples(dataset, all_bjet_signal=True, qcd=True, ttbar=True)
-            pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier)
+            pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
         else :
             samples = pick_samples(dataset, BTagCSV_data=True, DisplacedJet_data=True)
             pset_modifier = None
@@ -57,7 +62,7 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     elif use_Lepton_triggers :
         if is_mc :
             samples = pick_samples(dataset, all_lep_signal=True, qcd_lep=True, leptonic=True, ttbar=True, diboson=True)
-            pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier)
+            pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
         else :
             samples = pick_samples(dataset, Muon_data=True, Electron_data=True)
             pset_modifier = None
@@ -65,7 +70,7 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     else :
         print 'trigger scenario not set properly in minitree.py, please double check! Submitting some jobs nonetheless...'
         samples = pick_samples(dataset, qcd=True, ttbar=True, all_signal=False, data=False, splitSUSY=True)
-        pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier)
+        pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
 
 
     json_filename = 'ana_run2_displacement_trigger.json' if use_BTagDispJet_vetoLepHT_triggers else 'ana_run2.json'
