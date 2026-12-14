@@ -5,12 +5,29 @@
 
 #include "TH1F.h"
 #include "TH2F.h"
+#include "JMTucker/MFVNeutralinoFormats/interface/VertexAux.h" // Recognize vertex quantities (mass, sumpt)
 
 using std::vector;
 
 /*
 Helper file written by Yuqing
 */
+
+
+inline std::string combine_labels_w_brackets(const std::vector<std::string>& labels) { // put any amount of text into brackets
+  std::string result = "";
+  for (const std::string& label : labels) {
+    if (label.empty()) {continue;}
+    if (!result.empty()) {result += ", ";}
+    result += label;
+  }
+  if (!result.empty()) {
+    result = " [" + result + "]";
+  }
+  return result;
+}
+
+
 
 namespace pt_helpers {
   // Throw out low-pT events
@@ -376,6 +393,135 @@ namespace corr_2d_helpers {
     {80, -0.2, 0.2}, // dz
     {60, 0, 0.15} // dz_err
   };
+
+}
+
+
+
+namespace make_multi_dim_plot {
+  // Make a plot of up to 3 dimensions: which HLT it passes, whether quality cuts are turned on, and other quantities to be investigated (Event or Vertex histograms)
+  
+  static const bool make_multi_dim_plot = false;
+
+
+  // EVENT QUALITY CUTS
+
+  static const bool apply_evt_qual = false; // Flag for whether to apply event quality cuts (selections that make data match MC better)
+
+  static const int evt_qual_num = apply_evt_qual ? 2 : 1; // Number of event quality cut regions
+
+  struct event_cut_info {
+    std::string name;
+    bool enabled;
+    bool (*pass)(const MFVEvent&);
+    std::string hist_tag="";
+    std::string axis_label="";
+  };
+
+  inline bool evt_qual_ht(const MFVEvent& event) { // Event selection for HT
+    return event.jet_ht(40) > 500;
+  };
+
+  static const std::vector<event_cut_info> event_quality_cuts = {
+    {"ht", true, evt_qual_ht}
+  };
+
+  inline bool pass_event_quality(const MFVEvent& event) {
+    if (!apply_evt_qual) { return false; }
+    for (const event_cut_info& sel : event_quality_cuts) {
+      if (sel.enabled && !sel.pass(event)) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  inline std::string get_evt_qual_tag(const int n) {
+    if (n == 0) {return "";}
+    return "_evtqual";
+  }
+
+  inline std::string get_evt_qual_label(const int n) {
+    if (n == 0) {return "";}
+    return "w quality cuts";
+  }
+
+
+  // EVENT SPECIAL CUTS
+
+  static const std::vector<event_cut_info> event_special_cuts = { // No special cuts I want to investigate, so far...
+  };
+
+  static const int evt_cut_num = event_special_cuts.size() + 1;
+
+  inline std::string get_nth_evt_cut_tag(const int n) {
+    if (n == 0) {return "";}
+    return event_special_cuts[n-1].hist_tag;
+  }
+
+  inline std::string get_nth_evt_cut_label(const int n) {
+    if (n == 0) {return "";}
+    return event_special_cuts[n-1].axis_label;
+  }
+
+
+  // VERTEX SPECIAL CUTS
+
+  static const bool apply_additional_vtx_cuts = false; // Flag for whether to apply additional vertex cuts
+
+  inline bool vtx_m5_sumpt(const MFVVertexAux& vtx) {
+    return vtx.mass[mfv::PTracksOnly] >= 5.5 && vtx.sumpt() >= 10.0;
+  };
+
+  struct vertex_cut_info {
+    std::string name;
+    bool enabled;
+    bool (*pass)(const MFVVertexAux&);
+    std::string hist_tag="";
+    std::string axis_label="";
+  };
+
+  static const std::vector<vertex_cut_info> vertex_special_cuts = {
+    {"m5 and sumpt", true, vtx_m5_sumpt, "_m5sumpt", "m_{trk} and #Sigma p_{T} cuts"},
+  };
+
+  inline std::string get_nth_vtx_cut_tag(const int n) {
+    if (n == 0) {return "";}
+    return vertex_special_cuts[n-1].hist_tag;
+  }
+
+  inline std::string get_nth_vtx_cut_label(const int n) {
+    if (n == 0) {return "";}
+    return vertex_special_cuts[n-1].axis_label;
+  }
+
+  static const int vtx_cuts_num = apply_additional_vtx_cuts ? vertex_special_cuts.size() + 1 : 1;
+
+
+  // APPLYING ALL EVENT CUTS
+
+  inline std::string get_evt_plot_tag(const int hlt_i, const int qual_i, const int cut_i) {
+    return hlt_trig_helpers::get_nth_hlt_tag(hlt_i) + get_evt_qual_tag(qual_i) + get_nth_evt_cut_tag(cut_i);
+  }
+
+  inline std::string get_evt_plot_axislabel(const int hlt_i, const int qual_i, const int cut_i) {
+    return combine_labels_w_brackets({
+      hlt_trig_helpers::get_nth_hlt_axislabel(hlt_i), get_evt_qual_label(qual_i), get_nth_evt_cut_label(cut_i)
+    });
+  }
+
+
+  // APPLYING ALL VERTEX CUTS
+
+  inline std::string get_vtx_plot_tag(const int hlt_i, const int qual_i, const int cut_i) {
+    return hlt_trig_helpers::get_nth_hlt_tag(hlt_i) + get_evt_qual_tag(qual_i) + get_nth_vtx_cut_tag(cut_i);
+  }
+
+  inline std::string get_vtx_plot_axislabel(const int hlt_i, const int qual_i, const int cut_i) {
+    return combine_labels_w_brackets({
+      hlt_trig_helpers::get_nth_hlt_axislabel(hlt_i), get_evt_qual_label(qual_i), get_nth_vtx_cut_label(cut_i)
+    });
+  }
 
 }
 

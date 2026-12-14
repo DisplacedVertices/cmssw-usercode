@@ -20,6 +20,7 @@ using namespace pt_helpers; // Newly defined file
 using namespace eta_helpers;
 using namespace pu_helpers;
 using namespace corr_2d_helpers;
+using namespace make_multi_dim_plot;
 
 class MFVVertexHistos : public edm::EDAnalyzer {
  public:

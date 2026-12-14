@@ -25,6 +25,7 @@ using namespace eta_helpers;
 using namespace pu_helpers;
 using namespace hlt_trig_helpers;
 using namespace corr_2d_helpers;
+using namespace make_multi_dim_plot;
 using namespace std;
 
 // NOTE we had many histograms related to the b-jet triggers that were dropped at some point. If we need them again for future diagnostics, look through the changes in
