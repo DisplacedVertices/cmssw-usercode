@@ -283,6 +283,30 @@ def get_thu_ggH(nuis_name, siginfo, debug_mode=False):
             for src in ns_conf.thu_ggH_sources]
 
 
+def get_ps_alphas(nuis_name, siginfo, debug_mode=False):
+    """Parton shower alpha_s: flat lnN, correlated across bins, eras, production modes and channels."""
+    mode = [m for m in ns_conf.ps_alphas_unc_higgs if siginfo.proc.startswith(m)]
+    if len(mode) != 1:
+        raise Exception("No parton shower uncertainty defined for process " + siginfo.proc)
+    return [sth.NuisanceInfo(nuis_name, 1 + ns_conf.ps_alphas_unc_higgs[mode[0]], make_updn=False, sep_yrs=False,
+                             corr=True, nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
+
+
+def get_xsec_higgs(siginfo, debug_mode=False):
+    """SM Higgs cross section uncertainty: asymmetric lnN, flat, correlated across bins, eras and channels.
+    The limit is on B(H->SS), so it assumes these cross sections."""
+    mode = [m for m in ns_conf.xsec_uncs_higgs if siginfo.proc.startswith(m)]
+    if len(mode) != 1:
+        raise Exception("No cross section uncertainty defined for process " + siginfo.proc)
+    new_nuis = []
+    for name, (dn, up) in sorted(ns_conf.xsec_uncs_higgs[mode[0]].items()):
+        for val, tag in ((up, "up"), (dn, "dn")):
+            new_nuis.append(sth.NuisanceInfo(name, round(val, 4), make_updn=False, sep_yrs=False, corr=True,
+                                             nuis_type="special", nbins=siginfo.nbins, ana_spec=False,
+                                             add_era_tags=False, extra_info=["updn_pair", tag], extrapolate_last=False))
+    return new_nuis
+
+
 def get_qcd_scale_fac_VH(nuis_name, siginfo, debug_mode=False):
     """Factorization scale shape uncertainty for VH (ZH/WH+/WH-), year-correlated.
 
@@ -346,9 +370,22 @@ def get_bkg_pileup(nuis_name, debug_mode=False):
 
 
 def get_bkg_sig_cont_shape(nuis_name, debug_mode=False):
-    return [sth.NuisanceInfo(nuis_name + "_" + sig_type, 1 + max(sb_conf.sig_cont_shape_uncs[sig_type]),
-                             make_updn=False, sep_yrs=False, corr=False, nbins=nbins, ana_spec=True,
-                             extrapolate_last=False)]
+    """Signal contamination of the background template: one down-only lnN per bin, (1 - shift)/1.0."""
+    up_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type, 1.0, make_updn=False, sep_yrs=False, corr=False,
+                               nuis_type="special", nbins=nbins, ana_spec=True,
+                               extra_info=["updn_pair", "up"], extrapolate_last=False)
+    dn_nuis = sth.NuisanceInfo(nuis_name + "_" + sig_type,
+                               [round(1 - shift, 4) for shift in sb_conf.sig_cont_shape_uncs[sig_type]],
+                               make_updn=False, sep_yrs=False, corr=False,
+                               nuis_type="special", nbins=nbins, ana_spec=True,
+                               extra_info=["updn_pair", "dn"], extrapolate_last=False)
+    return [up_nuis, dn_nuis]
+
+
+def get_bkg_btag_ratio(nuis_name, debug_mode=False):
+    """b-tagged event ratio of the background template: one lnN, correlated across bins and eras."""
+    return [sth.NuisanceInfo(nuis_name + "_" + sig_type, sb_conf.bkg_btag_ratio_uncs[sig_type], make_updn=False,
+                             sep_yrs=False, corr=True, nbins=nbins, ana_spec=True, extrapolate_last=False)]
 
 
 def get_bkg_bkg_norm(nuis_name, debug_mode=False):

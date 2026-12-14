@@ -54,7 +54,7 @@ nuis_replacements = {
     "lep": {},
 }
 
-nuis_bkg = set(["bkg_norm", "bkg_norm_stat", "bkg_shape", "bkg_stat", "sig_cont_shape"])
+nuis_bkg = set(["bkg_norm", "bkg_norm_stat", "bkg_shape", "bkg_stat", "bkg_btag_ratio", "sig_cont_shape"])
 nuis_bkg_replacements = {}
 
 
@@ -87,6 +87,8 @@ def get_nuis_fromname(nuis_name, siginfo, nuis_ls, debug_mode=False):
     elif nuis_name == "sharedjet":           new_nuis = nsfc.get_sharedjet("sharedjet", siginfo, debug_mode=debug_mode)
     elif nuis_name == "thu_ggH":             new_nuis = nsfc.get_thu_ggH("THU_ggH", siginfo, debug_mode=debug_mode)
     elif nuis_name == "qcd_scale_fac_VH":    new_nuis = nsfc.get_qcd_scale_fac_VH("QCDscale_fac_VH",  siginfo, debug_mode=debug_mode)
+    elif nuis_name == "xsec_higgs":          new_nuis = nsfc.get_xsec_higgs(siginfo, debug_mode=debug_mode)
+    elif nuis_name == "ps_alphas":           new_nuis = nsfc.get_ps_alphas("ps_alphaS", siginfo, debug_mode=debug_mode)
     else:
         raise Exception("Error: nuisance name not implemented for " + nuis_name)
 
@@ -106,6 +108,7 @@ def get_bkg_nuis_fromname(nuis_name, nuis_bkg_ls, bkg_stat, debug_mode=False):
     elif nuis_name == "bkg_norm_stat": new_nuis = nsfc.get_bkg_norm_stat("bkg_norm_stat", debug_mode=debug_mode)
     elif nuis_name == "bkg_shape":     new_nuis = nsfc.get_bkg_shape_closure("bkg_shape", debug_mode=debug_mode)
     elif nuis_name == "bkg_stat":      new_nuis = nsfc.get_bkg_stat("bkg_stat", bkg_stat, debug_mode=debug_mode)
+    elif nuis_name == "bkg_btag_ratio": new_nuis = nsfc.get_bkg_btag_ratio("bkg_btag_ratio", debug_mode=debug_mode)
     else:
         raise Exception("Error: background nuisance name not implemented for " + nuis_name)
 

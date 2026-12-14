@@ -122,6 +122,23 @@ sig = {
         # Process-specific theory systematics (year- and bin-correlated, no CMS_EXO24035_ prefix)
         "thu_ggH":           {"procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]), "channels": None},
         "qcd_scale_fac_VH":  {"procs": frozenset(["VHToSSTodddd", "VHToSSTobbbb"]),   "channels": None},
+        "ps_alphas": {
+            "procs": frozenset([
+                "VHToSSTodddd", "VHToSSTobbbb", "ggHToSSTodddd", "ggHToSSTobbbb",
+                "ttHToSSTo4b", "ttHToSSTo4d", "ttHToSSTo2b2d", "ttHToSSTo4s",
+                "VBFHToSSTo4b", "VBFHToSSTo4d", "VBFHToSSTo2b2d", "VBFHToSSTo4s",
+            ]),
+            "channels": None,
+        },
+        # SM cross section uncertainty; for ggH only the PDF+alpha_s part, the rest is in thu_ggH
+        "xsec_higgs": {
+            "procs": frozenset([
+                "VHToSSTodddd", "VHToSSTobbbb", "ggHToSSTodddd", "ggHToSSTobbbb",
+                "ttHToSSTo4b", "ttHToSSTo4d", "ttHToSSTo2b2d", "ttHToSSTo4s",
+                "VBFHToSSTo4b", "VBFHToSSTo4d", "VBFHToSSTo2b2d", "VBFHToSSTo4s",
+            ]),
+            "channels": None,
+        },
     },
     "pTH_corr_procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]),
 }

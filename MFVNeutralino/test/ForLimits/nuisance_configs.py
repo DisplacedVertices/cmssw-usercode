@@ -45,5 +45,21 @@ year_remaps = {
     "disp_trig_uncerts": {"20161": "2016APV", "20162": "2016",     "2017": "2017",   "2018": "2018"},
 }
 
+# Uncertainty on the SM Higgs cross sections the cards are normalized to, 13 TeV, mH = 125 GeV, as (down, up):
+# LHC Higgs WG Report 5, https://gitlab.cern.ch/LHCHIGGSXS/LHCHXSWG1/crosssections, the source of Samples.py.
+# QCDscale_* is its "theory" column (mostly the QCD scale), pdf_Higgs_* its "PDF+alpha_s" column.
+# VH is the yield-weighted average of W+H, W-H, qqZH and ggZH. For ggH the theory part is already in THU_ggH.
+xsec_uncs_higgs = {
+    "VH":  {"QCDscale_VH":  (0.985, 1.015), "pdf_Higgs_qqbar": (1 / 1.018, 1.018)},
+    "VBF": {"QCDscale_qqH": (0.989, 1.011), "pdf_Higgs_qqbar": (1 / 1.022, 1.022)},
+    "ttH": {"QCDscale_ttH": (0.976, 1.019), "pdf_Higgs_ttH":   (1 / 1.029, 1.029)},
+    "ggH": {"pdf_Higgs_gg": (1 / 1.025, 1.025)},
+}
+
+# Parton shower alpha_s on the Higgs signal yield, with the EXO-19-013 recipe (alphaS_parton_shower_uncerts.py): half the
+# spread of the central 68% of the 32 decorrelated ISR/FSR variations, rounded up. In the UL samples these are
+# misc_weights 8-23 (FSR) and 30-45 (ISR), not 14-45 as in the older samples of that script.
+ps_alphas_unc_higgs = {"VH": 0.01, "ttH": 0.01, "VBF": 0.01, "ggH": 0.015}
+
 fac_scale_VH_csv_path = _ntpaths["fac_scale_VH_csv"]
 fac_scale_VH_flat = 1.04
