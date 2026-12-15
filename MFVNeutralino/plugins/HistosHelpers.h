@@ -6,6 +6,7 @@
 #include "TH1F.h"
 #include "TH2F.h"
 #include "JMTucker/MFVNeutralinoFormats/interface/VertexAux.h" // Recognize vertex quantities (mass, sumpt)
+#include "CommonTools/UtilAlgos/interface/TFileService.h" // Access TFileService
 
 using std::vector;
 
@@ -25,6 +26,19 @@ inline std::string combine_labels_w_brackets(const std::vector<std::string>& lab
     result = " [" + result + "]";
   }
   return result;
+}
+
+// Generic *TH1F series maker, using defined tags and labels. Only loops over 1 dimension.
+template <size_t N, typename TagFunc, typename LabelFunc>
+inline void make_TH1F_split(edm::Service<TFileService>& fs, TH1F* (&hs)[N], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax, TagFunc get_tag, LabelFunc get_label, const bool label_first = false) {
+  for (int i = 0; i < int(N); ++i) {
+    const std::string label = get_label(i);
+    hs[i] = fs->make<TH1F>(
+      TString::Format("%s%s", name, get_tag(i).c_str()),
+      TString::Format(";%s;%s", (label_first ? label + xlabel : std::string(xlabel) + label).c_str(), ylabel),
+      nbins, xmin, xmax
+    );
+  }
 }
 
 
@@ -73,9 +87,7 @@ namespace pt_helpers {
 
   template <typename VertexAuxT>
   inline bool remove_vertex(const VertexAuxT& aux) {
-    if (!remove_vertex_w_low_pt_track) {
-      return false;
-    }
+    if (!remove_vertex_w_low_pt_track) { return false; }
 
     for (int i = 0; i < aux.ntracks(); ++i) {
       if (get_general_pt_region(aux.track_pt(i)) == pt_none) {
@@ -125,12 +137,17 @@ namespace eta_helpers {
   }
 
 
+  template <size_t N>
+  inline void make_TH1F_eta(edm::Service<TFileService>& fs, TH1F* (&hs)[N], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+    make_TH1F_split(fs, hs, name, xlabel, ylabel, nbins, xmin, xmax,
+      [](const int i) {return std::string(eta_helpers::eta_region_tags[i]);},
+      [](const int i) {return std::string(eta_helpers::eta_region_names[i]) + " ";}, true);
+  }
+
   // Eta region fillers
   inline void fill_general_eta(TH1F** hs, const double eta, const double val, const double w) {
     hs[int(eta_all)]->Fill(val, w);
-    if (!split_by_eta) {
-      return;
-    }
+    if (!split_by_eta) { return; }
     const int region = int(get_general_eta_region(eta));
     if (region >= 0) {
       hs[int(region)]->Fill(val, w);
@@ -145,7 +162,7 @@ namespace eta_helpers {
 
 namespace pu_helpers {
 
-  static const bool split_by_pu = true; // Switch to turn PU-splitting on and off
+  static const bool split_by_pu = false; // Switch to turn PU-splitting on and off
 
   static const int pu_n_entries = 4;
 
@@ -202,13 +219,18 @@ namespace pu_helpers {
     return pu_n_entries;
   }
 
+  template <size_t N>
+  inline void make_TH1F_PU(edm::Service<TFileService>& fs, TH1F* (&hs)[N], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+    make_TH1F_split(fs, hs, name, xlabel, ylabel, nbins, xmin, xmax,
+      [](const int i) {return std::string(pu_helpers::pu_region_tags[i]);},
+      pu_helpers::get_nth_pu_axislabel);
+  }
+
   template <typename EventT>
   inline void fill_by_pu(TH1F** hs, const EventT& event, const double val, const double w) {
     hs[0]->Fill(val, w);
 
-    if (!split_by_pu) {
-      return;
-    }
+    if (!split_by_pu) { return; }
 
     hs[get_pu_region(event->npv)]->Fill(val, w);
   }
@@ -221,10 +243,13 @@ namespace hlt_trig_helpers {
 
   static const bool split_by_hlt = true; // Flag for whether to split histograms
 
+   static const bool hlt_use_offline_sel = true; // Apply the corresponding offline selection for each trigger
+
   struct hlt_trig_info { // struct storing HLT trigger information
     int year;
     std::string path;
     std::string display_name;
+    bool (*offline_sel)(const MFVEvent&) = nullptr;
   };
 
   static const int hlt_trig_year = MFVNEUTRALINO_YEAR == 20161 || MFVNEUTRALINO_YEAR == 20162 ? 2016 : MFVNEUTRALINO_YEAR; // Which year is stored in Year.h?
@@ -235,20 +260,46 @@ namespace hlt_trig_helpers {
   static const int hlt_trig_nentries = split_by_hlt ? hlt_trig_num + 1 : 1; // +1 for the "all" entry
 
 
+  inline bool offline_di_bjet(const MFVEvent& event, const double pt_cut) { // Event has 2 jets above threshold with delta-eta<1.6, and has >=2 PF b-tagged jets
+    int nbtags80 = 0;
+    for (size_t i = 0; i < event.jet_pt.size(); ++i) {
+      if (event.jet_pt[i] <= 80) {break;}
+      if (event.is_btagged(i, 0)) {++nbtags80;}
+    }
+    if (nbtags80 < 2) {return false;}
+    for (size_t i = 0; i < event.jet_pt.size(); ++i) {
+      for (size_t j = 0; j < i; ++j) {
+        if (event.jet_pt[j] <= pt_cut) {break;}
+        if (abs(event.jet_eta[i] - event.jet_eta[j]) < 1.6) {return true;}
+      }
+    }
+    return false;
+  }
+  inline bool offline_di_bjet_2018(const MFVEvent& event) { return offline_di_bjet(event, 140); }
+  inline bool offline_di_bjet_2017(const MFVEvent& event) { return offline_di_bjet(event, 125); }
+  inline bool offline_di_bjet_2016(const MFVEvent& event) { return offline_di_bjet(event, 110); }
+
+  inline bool offline_tri_bjet(const MFVEvent& event, const double pt0, const double pt1, const double pt2, const double pt3, const double ht) {
+    return event.nth_jet_pt(0) > pt0 && event.nth_jet_pt(1) > pt1 && event.nth_jet_pt(2) > pt2 && event.nth_jet_pt(3) > pt3 && event.jet_ht(30) > ht && event.nbtags(0) >= 3;
+  }
+  inline bool offline_tri_bjet_2018(const MFVEvent& event) { return offline_tri_bjet(event, 95, 65, 60, 55, 425); }
+  inline bool offline_tri_bjet_2017(const MFVEvent& event) { return offline_tri_bjet(event, 90, 75, 55, 55, 350); }
+
   static const vector<hlt_trig_info> hlt_trig_AN_list = { // Store the HLT trigger information: year applicable, path, and display name
-    { 2016, "HLT_DoubleJetsC100_DoubleBTagCSV_p014_DoublePFJetsC100MaxDeta1p6_v", "di-bjet" },
+    { 2016, "HLT_DoubleJetsC100_DoubleBTagCSV_p014_DoublePFJetsC100MaxDeta1p6_v", "di-bjet", offline_di_bjet_2016 },
+    { 2016, "HLT_QuadPFJet_BTagCSV_p016_p11_v", "tri-bjet" },
     { 2016, "HLT_QuadJet45_TripleBTagCSV_p087_v", "symmetric tri-bjet" },
     { 2016, "HLT_DoubleJet90_Double30_TripleBTagCSV_p087_v", "skewed tri-bjet" },
     { 2016, "HLT_HT350_DisplacedDijet40_DisplacedTrack_v", "default displaced" },
     { 2016, "HLT_HT650_DisplacedDijet80_Inclusive_v", "inclusive displaced" },
 
-    { 2017, "HLT_DoublePFJets100MaxDeta1p6_DoubleCaloBTagCSV_p33_v", "di-bjet" },
-    { 2017, "HLT_PFHT300PT30_QuadPFJet_75_60_45_40_TriplePFBTagCSV_3p0_v", "tri-bjet" },
+    { 2017, "HLT_DoublePFJets100MaxDeta1p6_DoubleCaloBTagCSV_p33_v", "di-bjet", offline_di_bjet_2017 },
+    { 2017, "HLT_PFHT300PT30_QuadPFJet_75_60_45_40_TriplePFBTagCSV_3p0_v", "tri-bjet", offline_tri_bjet_2017 },
     { 2017, "HLT_HT430_DisplacedDijet40_DisplacedTrack_v", "default displaced" },
     { 2017, "HLT_HT650_DisplacedDijet60_Inclusive_v", "inclusive displaced" },
 
-    { 2018, "HLT_DoublePFJets116MaxDeta1p6_DoubleCaloBTagDeepCSV_p71_v", "di-bjet" },
-    { 2018, "HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepCSV_4p5_v", "tri-bjet" },
+    { 2018, "HLT_DoublePFJets116MaxDeta1p6_DoubleCaloBTagDeepCSV_p71_v", "di-bjet", offline_di_bjet_2018 },
+    { 2018, "HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepCSV_4p5_v", "tri-bjet", offline_tri_bjet_2018 },
     { 2018, "HLT_HT430_DisplacedDijet40_DisplacedTrack_v", "default displaced" },
     { 2018, "HLT_HT650_DisplacedDijet60_Inclusive_v", "inclusive displaced" },
   };
@@ -273,9 +324,13 @@ namespace hlt_trig_helpers {
     return tag;
   }
 
-  inline std::string get_nth_hlt_axislabel(const int n) {
+  inline std::string get_nth_hlt_displayname(const int n) {
     if (n==0) {return "";}
-    return " (" + hlt_trig_list[n-1].display_name + " trig)"; // return the " (___ trig)" label, if applicable
+    return hlt_trig_list[n-1].display_name;
+  }
+
+  inline std::string get_nth_hlt_axislabel(const int n) {
+    return combine_labels_w_brackets({get_nth_hlt_displayname(n)}); // return the " (___ trig)" label, if applicable
   }
 
   /*
@@ -309,18 +364,22 @@ namespace hlt_trig_helpers {
   static const vector<int> hlt_path_indices = get_hlt_path_indices();
 
 
+  template <size_t N>
+  inline void make_TH1F_HLT(edm::Service<TFileService>& fs, TH1F* (&hs)[N], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+    make_TH1F_split(fs, hs, name, xlabel, ylabel, nbins, xmin, xmax, hlt_trig_helpers::get_nth_hlt_tag, hlt_trig_helpers::get_nth_hlt_axislabel);
+  }
+
   template <typename EventT>
   inline void fill_by_hlt(TH1F** hs, const EventT& event, const double val, const double w) {
     hs[0]->Fill(val, w);
 
-    if (!split_by_hlt) {
-      return;
-    }
+    if (!split_by_hlt) { return; }
 
     bool found_trig = false;
     for (int i = 0; i < hlt_trig_num; ++i) {
       const int path_i = hlt_path_indices[i];
-      if (event->found_hlt(path_i) && event->pass_hlt(path_i)) {
+      if (event->found_hlt(path_i) && event->pass_hlt(path_i) &&
+          (!hlt_use_offline_sel || !hlt_trig_list[i].offline_sel || hlt_trig_list[i].offline_sel(*event))) {
         hs[i+1]->Fill(val, w);
         found_trig = true;
       }
@@ -334,7 +393,7 @@ namespace hlt_trig_helpers {
 
 
 
-namespace corr_2d_helpers {
+namespace corr_2d_helpers { /*
 
   enum corr_2d_axes {
     dxy_ax,
@@ -392,7 +451,7 @@ namespace corr_2d_helpers {
     {20, 0, 20}, // nstlayers
     {80, -0.2, 0.2}, // dz
     {60, 0, 0.15} // dz_err
-  };
+  };*/
 
 }
 
@@ -406,7 +465,7 @@ namespace make_multi_dim_plot {
 
   // EVENT QUALITY CUTS
 
-  static const bool apply_evt_qual = false; // Flag for whether to apply event quality cuts (selections that make data match MC better)
+  static const bool apply_evt_qual = true; // Flag for whether to apply event quality cuts (selections that make data match MC better)
 
   static const int evt_qual_num = apply_evt_qual ? 2 : 1; // Number of event quality cut regions
 
@@ -418,12 +477,27 @@ namespace make_multi_dim_plot {
     std::string axis_label="";
   };
 
+  inline bool evt_qual_npv(const MFVEvent& event) {
+    return event.npv >= 20 && event.npv < 30;
+  }
+
   inline bool evt_qual_ht(const MFVEvent& event) { // Event selection for HT
-    return event.jet_ht(40) > 500;
+    return event.jet_ht(40) > 700;
   };
 
+  inline bool evt_qual_njets(const MFVEvent& event) {
+    return event.njets() < 8;
+  }
+
+  inline bool evt_qual_nbtags(const MFVEvent& event) {
+    return event.nbtags(0) < 5;
+  }
+
   static const std::vector<event_cut_info> event_quality_cuts = {
-    {"ht", true, evt_qual_ht}
+    {"npv", true, evt_qual_npv},
+    {"ht", true, evt_qual_ht},
+    {"njets", true, evt_qual_njets},
+    {"nbtags", true, evt_qual_nbtags}
   };
 
   inline bool pass_event_quality(const MFVEvent& event) {
@@ -449,10 +523,12 @@ namespace make_multi_dim_plot {
 
   // EVENT SPECIAL CUTS
 
+  static const bool apply_additional_evt_cuts = false;
+
   static const std::vector<event_cut_info> event_special_cuts = { // No special cuts I want to investigate, so far...
   };
 
-  static const int evt_cut_num = event_special_cuts.size() + 1;
+  static const int evt_cut_num = apply_additional_evt_cuts ? event_special_cuts.size() + 1 : 1;
 
   inline std::string get_nth_evt_cut_tag(const int n) {
     if (n == 0) {return "";}
@@ -475,14 +551,14 @@ namespace make_multi_dim_plot {
 
   struct vertex_cut_info {
     std::string name;
-    bool enabled;
     bool (*pass)(const MFVVertexAux&);
     std::string hist_tag="";
     std::string axis_label="";
   };
 
   static const std::vector<vertex_cut_info> vertex_special_cuts = {
-    {"m5 and sumpt", true, vtx_m5_sumpt, "_m5sumpt", "m_{trk} and #Sigma p_{T} cuts"},
+    // Comment out anything that should not occupy a separate histogram.
+    {"m5 and sumpt", vtx_m5_sumpt, "_m5sumpt", "m_{trk} and #Sigma p_{T} cuts"},
   };
 
   inline std::string get_nth_vtx_cut_tag(const int n) {
@@ -495,7 +571,7 @@ namespace make_multi_dim_plot {
     return vertex_special_cuts[n-1].axis_label;
   }
 
-  static const int vtx_cuts_num = apply_additional_vtx_cuts ? vertex_special_cuts.size() + 1 : 1;
+  static const int vtx_cut_num = apply_additional_vtx_cuts ? vertex_special_cuts.size() + 1 : 1;
 
 
   // APPLYING ALL EVENT CUTS
@@ -506,8 +582,45 @@ namespace make_multi_dim_plot {
 
   inline std::string get_evt_plot_axislabel(const int hlt_i, const int qual_i, const int cut_i) {
     return combine_labels_w_brackets({
-      hlt_trig_helpers::get_nth_hlt_axislabel(hlt_i), get_evt_qual_label(qual_i), get_nth_evt_cut_label(cut_i)
+      hlt_trig_helpers::get_nth_hlt_displayname(hlt_i), get_evt_qual_label(qual_i), get_nth_evt_cut_label(cut_i)
     });
+  }
+
+  template <size_t N1, size_t N2, size_t N3>
+  inline void make_TH1F_evt_HLT_qual(edm::Service<TFileService>& fs, TH1F* (&hs)[N1][N2][N3], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+    for (int i = 0; i < hlt_trig_helpers::hlt_trig_nentries; ++i) {
+      for (int j = 0; j < evt_qual_num; ++j) {
+        for (int k = 0; k < evt_cut_num; ++k) {
+          hs[i][j][k] = fs->make<TH1F>(
+            TString::Format("%s%s", name, get_evt_plot_tag(i, j, k).c_str()),
+            TString::Format(";%s%s;%s", xlabel, get_evt_plot_axislabel(i, j, k).c_str(), ylabel),
+            nbins, xmin, xmax
+          );
+        }
+      }
+    }
+  }
+
+  template <typename EventT, size_t N1, size_t N2, size_t N3>
+  inline void fill_TH1F_evt_HLT_qual(TH1F* (&hs)[N1][N2][N3], const EventT& event, const double val, const double w) {
+    for (int i = 0; i < hlt_trig_helpers::hlt_trig_nentries; ++i) {
+      bool pass_hlt = (i == 0);
+      if (i > 0) {
+        const int path_i = hlt_trig_helpers::hlt_path_indices[i-1];
+        pass_hlt = event->found_hlt(path_i) && event->pass_hlt(path_i);
+      }
+      if (!pass_hlt) {continue;}
+
+      for (int j = 0; j < evt_qual_num; ++j) {
+        if (j > 0 && !pass_event_quality(*event)) {continue;}
+
+        for (int k = 0; k < evt_cut_num; ++k) {
+          if (k > 0 && !event_special_cuts[k-1].pass(*event)) {continue;}
+
+          hs[i][j][k]->Fill(val, w);
+        }
+      }
+    }
   }
 
 
@@ -519,8 +632,23 @@ namespace make_multi_dim_plot {
 
   inline std::string get_vtx_plot_axislabel(const int hlt_i, const int qual_i, const int cut_i) {
     return combine_labels_w_brackets({
-      hlt_trig_helpers::get_nth_hlt_axislabel(hlt_i), get_evt_qual_label(qual_i), get_nth_vtx_cut_label(cut_i)
+      hlt_trig_helpers::get_nth_hlt_displayname(hlt_i), get_evt_qual_label(qual_i), get_nth_vtx_cut_label(cut_i)
     });
+  }
+
+  template <size_t N1, size_t N2, size_t N3>
+  inline void make_TH1F_vtx_HLT_qual(edm::Service<TFileService>& fs, TH1F* (&hs)[N1][N2][N3], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+    for (int i = 0; i < hlt_trig_helpers::hlt_trig_nentries; ++i) {
+      for (int j = 0; j < evt_qual_num; ++j) {
+        for (int k = 0; k < vtx_cut_num; ++k) {
+          hs[i][j][k] = fs->make<TH1F>(
+            TString::Format("%s%s", name, get_vtx_plot_tag(i, j, k).c_str()),
+            TString::Format(";%s%s;%s", xlabel, get_vtx_plot_axislabel(i, j, k).c_str(), ylabel),
+            nbins, xmin, xmax
+          );
+        }
+      }
+    }
   }
 
 }
