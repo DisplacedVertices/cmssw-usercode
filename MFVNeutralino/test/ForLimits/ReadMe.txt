@@ -108,6 +108,8 @@ They live in the repo, so they need no path argument. Same for the VH factorizat
 scale table, TheoryTables/fac_scale_shape_bins.csv -- everyone should be on the same
 copy of that one.
 
+NuisTabStore_MtrkSumpt/mtrk_sumpt_shift.csv holds CMS_EXO24035_vtx_mtrk_sumpt_13TeV per point and era group (the 5x5 signal lost when m_trk and sum pT are scaled by 0.9), with the raw 5x5 event counts; makeLimitsInputROOT.py stops if a card's count differs, because then the table was made from other MiniTrees.
+
 To regenerate the pickles (usually not needed):
 
     python turn_7p4p1_to_2darr.py    # displaced trigger uncertainties (stored without their JER part, which calojet_jer replaces)

@@ -1,4 +1,5 @@
 from __future__ import print_function
+import csv
 import numpy as np
 
 import helper_PyStorage_objects as sth
@@ -120,6 +121,34 @@ def get_vtx_reco_TM(nuis_name, siginfo, debug_mode=False):
 
     return [sth.NuisanceInfo(nuis_name, 1 + frac_unc, make_updn=False, sep_yrs=False, corr=True,
                              nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
+
+
+_vtx_mtrk_sumpt_table = None
+
+
+def vtx_mtrk_sumpt_row(siginfo, yr):
+    global _vtx_mtrk_sumpt_table
+    if _vtx_mtrk_sumpt_table is None:
+        _vtx_mtrk_sumpt_table = {}
+        with open(ns_conf.vtx_mtrk_sumpt_csv_path) as f:
+            for r in csv.DictReader(f):
+                for y, grp in ns_conf.year_remaps["vtx_mtrk_sumpt"].items():
+                    if grp == r["era_group"]:
+                        _vtx_mtrk_sumpt_table[(r["channel"], r["point"], y)] = {"delta": float(r["delta"]),
+                                                                                 "n": int(r["n_" + y])}
+    point = "%s_tau%s_M%s" % (siginfo.proc, siginfo.lifetime, siginfo.mass)
+    return _vtx_mtrk_sumpt_table.get((siginfo.trig_type, point, yr))
+
+
+def get_vtx_mtrk_sumpt(nuis_name, siginfo, debug_mode=False):
+    row = vtx_mtrk_sumpt_row(siginfo, year)
+    if row is None:
+        print("No %s for %s: no 5x5 signal in any era" % (nuis_name, siginfo.return_nuis_key()))
+        return []
+    return [sth.NuisanceInfo(nuis_name, round(1 + sign * row["delta"], 4), make_updn=False, sep_yrs=False, corr=True,
+                             nuis_type="special", nbins=siginfo.nbins, ana_spec=True,
+                             extra_info=["updn_pair", tag], extrapolate_last=False)
+            for sign, tag in ((1, "up"), (-1, "dn"))]
 
 
 def get_pileup(nuis_name, siginfo, debug_mode=False):

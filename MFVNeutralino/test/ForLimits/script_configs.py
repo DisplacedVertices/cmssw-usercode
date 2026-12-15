@@ -223,6 +223,7 @@ nuisance_table_paths = {
     "disp_trig_uncerts": _abs(_cfg["nuisance_tables"]["disp_trig_uncerts"]),
     "fac_scale_VH_csv": _abs(_cfg["nuisance_tables"]["fac_scale_VH_csv"]),
     "ggH_pTH_csv":      _abs(_cfg["nuisance_tables"]["ggH_pTH_csv"]),
+    "vtx_mtrk_sumpt_csv": _abs(_cfg["nuisance_tables"]["vtx_mtrk_sumpt_csv"]),
 }
 
 # --------------------------------------------------------------------------

@@ -23,6 +23,8 @@ pickle_prefixes = {
 ggH_pTH_csv_path = _ntpaths["ggH_pTH_csv"]
 thu_ggH_sources = ["Mu", "Res", "Mig01", "Mig12", "PT60", "PT120", "qmtop"]
 
+vtx_mtrk_sumpt_csv_path = _ntpaths["vtx_mtrk_sumpt_csv"]
+
 # Shared-jet mitigation (AN Sec. 6.2.2): 100% of its signal inefficiency, set by signal family and lifetime only.
 # RPV values for ctau <= 0.1 mm, 0.3 mm, 1 mm and >= 10 mm; Higgs modes for ctau <= 0.1 mm and above.
 sharedjet_frac_unc_rpv = {
@@ -43,6 +45,7 @@ pickle_triple_prefixes = {
 year_remaps = {
     "vtx_reco_TM":       {"20161": "20161-2", "20162": "20161-2", "2017": "2017-8", "2018": "2017-8"},
     "disp_trig_uncerts": {"20161": "2016APV", "20162": "2016",     "2017": "2017",   "2018": "2018"},
+    "vtx_mtrk_sumpt":    {"20161": "20161-2", "20162": "20161-2", "2017": "2017-8", "2018": "2017-8"},
 }
 
 # Uncertainty on the SM Higgs cross sections the cards are normalized to, 13 TeV, mH = 125 GeV, as (down, up):

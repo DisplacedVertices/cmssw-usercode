@@ -16,6 +16,7 @@ nuis_allsigs = set([
     "pileup",       # Pileup
     "int_lumi",
     "sharedjet",    # Shared-jet mitigation
+    "vtx_mtrk_sumpt",
 ])
 
 # lep_effi is NOT included here -- it is added conditionally per signal below.
@@ -85,6 +86,7 @@ def get_nuis_fromname(nuis_name, siginfo, nuis_ls, debug_mode=False):
     elif nuis_name == "calojet_jes":          new_nuis = nsfc.get_calojet_jes("calojet_jes", siginfo, debug_mode=debug_mode)
     elif nuis_name == "calojet_jer":          new_nuis = nsfc.get_calojet_jer("calojet_jer", siginfo, debug_mode=debug_mode)
     elif nuis_name == "sharedjet":           new_nuis = nsfc.get_sharedjet("sharedjet", siginfo, debug_mode=debug_mode)
+    elif nuis_name == "vtx_mtrk_sumpt":      new_nuis = nsfc.get_vtx_mtrk_sumpt("vtx_mtrk_sumpt", siginfo, debug_mode=debug_mode)
     elif nuis_name == "thu_ggH":             new_nuis = nsfc.get_thu_ggH("THU_ggH", siginfo, debug_mode=debug_mode)
     elif nuis_name == "qcd_scale_fac_VH":    new_nuis = nsfc.get_qcd_scale_fac_VH("QCDscale_fac_VH",  siginfo, debug_mode=debug_mode)
     elif nuis_name == "xsec_higgs":          new_nuis = nsfc.get_xsec_higgs(siginfo, debug_mode=debug_mode)
