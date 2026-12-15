@@ -120,8 +120,8 @@ mfvSelectedVerticesTight = mfvSelectedVertices.clone(
     min_ntracks = 5,
     min_bsbs2ddist = 0.01,
     max_rescale_bs2derr = 0.005,
-    min_tkonlymass = 5.5,
-    min_sumpt = 10.0,
+    min_tkonlymass = 0.0,
+    min_sumpt = 0.0,
     #invert_min_tkonlymass_AND_min_sumpt = True, # only when we want to invert the two cuts
     )
 
