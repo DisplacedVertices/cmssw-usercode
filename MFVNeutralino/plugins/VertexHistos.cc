@@ -51,6 +51,20 @@ class MFVVertexHistos : public edm::EDAnalyzer {
   }
 
   template <typename EventT>
+  void vtx_hist_fill_HLT(TH1F* hs[hlt_trig_nentries], const EventT& mevent, const double val, const double weight) const {
+    fill(&hs[0], 0, val, weight);
+    if (!split_by_hlt) {return;}
+
+    for (int i = 0; i < hlt_trig_num; ++i) {
+      const int path_i = hlt_path_indices[i];
+      if (mevent->found_hlt(path_i) && mevent->pass_hlt(path_i) &&
+          (!hlt_use_offline_sel || !hlt_trig_list[i].offline_sel || hlt_trig_list[i].offline_sel(*mevent))) {
+        fill(&hs[i+1], 0, val, weight);
+      }
+    }
+  }
+
+  template <typename EventT>
   void vtx_hist_fill_pu(TH1F* hs[pu_num_regions], const EventT& mevent, const double val, const double weight) const {
     fill(&hs[0], 0, val, weight); // Change this behavior if fill() changes
     if (!split_by_pu) {
@@ -129,7 +143,7 @@ class MFVVertexHistos : public edm::EDAnalyzer {
 
   TH1F* h_sv_track_weight[sv_num_indices];
   TH1F* h_sv_track_q[sv_num_indices];
-  TH1F* h_sv_track_pt[sv_num_indices];
+  TH1F* h_sv_track_pt[sv_num_indices][hlt_trig_nentries];
   TH1F* h_sv_track_eta[sv_num_indices];
   TH1F* h_sv_track_phi[sv_num_indices];
   TH1F* h_sv_track_dxy[sv_num_indices];
@@ -414,7 +428,7 @@ MFVVertexHistos::MFVVertexHistos(const edm::ParameterSet& cfg)
     */
     h_sv_track_weight[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_weight", exc), TString::Format(";%s SV tracks weight;arb. units", exc), 21, 0, 1.05);
     h_sv_track_q[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_q", exc), TString::Format(";%s SV tracks charge;arb. units.", exc), 4, -2, 2);
-    h_sv_track_pt[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_pt", exc), TString::Format(";%s SV tracks p_{T} (GeV);arb. units", exc), 200, 0, 200);
+    make_TH1F_HLT(fs, h_sv_track_pt[j], TString::Format("h_sv_%s_track_pt", exc).Data(), TString::Format("%s SV tracks p_{T} (GeV)", exc).Data(), "arb. units", 200, 0, 200);
     h_sv_track_eta[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_eta", exc), TString::Format(";%s SV tracks #eta;arb. units", exc), 50, -4, 4);
     h_sv_track_phi[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_phi", exc), TString::Format(";%s SV tracks #phi;arb. units", exc), 50, -3.15, 3.15);
     h_sv_track_dxy[j] = fs->make<TH1F>(TString::Format("h_sv_%s_track_dxy", exc), TString::Format(";%s SV tracks dxy (cm);arb. units", exc), 100, 0, 1);
@@ -869,7 +883,7 @@ void MFVVertexHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
       */
       fill(h_sv_track_weight, isv, aux.track_weight(i), w);
       fill(h_sv_track_q, isv, aux.track_q(i), w);
-      fill(h_sv_track_pt, isv, aux.track_pt(i), w);
+      vtx_hist_fill_HLT(h_sv_track_pt[sv_all], mevent, aux.track_pt(i), w);
       fill(h_sv_track_eta, isv, aux.track_eta[i], w);
       fill(h_sv_track_phi, isv, aux.track_phi[i], w);
       fill(h_sv_track_dxy, isv, aux.track_dxy[i], w);

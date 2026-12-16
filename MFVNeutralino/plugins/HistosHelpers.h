@@ -41,6 +41,14 @@ inline void make_TH1F_split(edm::Service<TFileService>& fs, TH1F* (&hs)[N], cons
   }
 }
 
+inline void make_TH1F_regular(edm::Service<TFileService>& fs, TH1F*& h, const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+  h = fs->make<TH1F>( // Make a normal plot
+    name,
+    TString::Format(";%s;%s", xlabel, ylabel),
+    nbins, xmin, xmax
+  );
+}
+
 
 
 namespace pt_helpers {
@@ -268,8 +276,9 @@ namespace hlt_trig_helpers {
     }
     if (nbtags80 < 2) {return false;}
     for (size_t i = 0; i < event.jet_pt.size(); ++i) {
+      if (event.jet_pt[i] <= pt_cut) {break;}
       for (size_t j = 0; j < i; ++j) {
-        if (event.jet_pt[j] <= pt_cut) {break;}
+        // if (event.jet_pt[j] <= pt_cut) {break;}
         if (abs(event.jet_eta[i] - event.jet_eta[j]) < 1.6) {return true;}
       }
     }
@@ -287,7 +296,6 @@ namespace hlt_trig_helpers {
 
   static const vector<hlt_trig_info> hlt_trig_AN_list = { // Store the HLT trigger information: year applicable, path, and display name
     { 2016, "HLT_DoubleJetsC100_DoubleBTagCSV_p014_DoublePFJetsC100MaxDeta1p6_v", "di-bjet", offline_di_bjet_2016 },
-    { 2016, "HLT_QuadPFJet_BTagCSV_p016_p11_v", "tri-bjet" },
     { 2016, "HLT_QuadJet45_TripleBTagCSV_p087_v", "symmetric tri-bjet" },
     { 2016, "HLT_DoubleJet90_Double30_TripleBTagCSV_p087_v", "skewed tri-bjet" },
     { 2016, "HLT_HT350_DisplacedDijet40_DisplacedTrack_v", "default displaced" },
@@ -378,10 +386,11 @@ namespace hlt_trig_helpers {
     bool found_trig = false;
     for (int i = 0; i < hlt_trig_num; ++i) {
       const int path_i = hlt_path_indices[i];
-      if (event->found_hlt(path_i) && event->pass_hlt(path_i) &&
-          (!hlt_use_offline_sel || !hlt_trig_list[i].offline_sel || hlt_trig_list[i].offline_sel(*event))) {
-        hs[i+1]->Fill(val, w);
+      if (event->found_hlt(path_i) && event->pass_hlt(path_i)) {
         found_trig = true;
+        if (!hlt_use_offline_sel || !hlt_trig_list[i].offline_sel || hlt_trig_list[i].offline_sel(*event)) {
+          hs[i+1]->Fill(val, w);
+        }
       }
     }
     if (found_trig == false) {
@@ -460,7 +469,7 @@ namespace corr_2d_helpers { /*
 namespace make_multi_dim_plot {
   // Make a plot of up to 3 dimensions: which HLT it passes, whether quality cuts are turned on, and other quantities to be investigated (Event or Vertex histograms)
   
-  static const bool make_multi_dim_plot = false;
+  static const bool make_multi_dim_plot = true;
 
 
   // EVENT QUALITY CUTS
@@ -543,7 +552,7 @@ namespace make_multi_dim_plot {
 
   // VERTEX SPECIAL CUTS
 
-  static const bool apply_additional_vtx_cuts = false; // Flag for whether to apply additional vertex cuts
+  static const bool apply_additional_vtx_cuts = true; // Flag for whether to apply additional vertex cuts
 
   inline bool vtx_m5_sumpt(const MFVVertexAux& vtx) {
     return vtx.mass[mfv::PTracksOnly] >= 5.5 && vtx.sumpt() >= 10.0;
@@ -571,7 +580,7 @@ namespace make_multi_dim_plot {
     return vertex_special_cuts[n-1].axis_label;
   }
 
-  static const int vtx_cut_num = apply_additional_vtx_cuts ? vertex_special_cuts.size() + 1 : 1;
+  static const int vtx_cut_num = apply_additional_vtx_cuts ? 2 : 1;
 
 
   // APPLYING ALL EVENT CUTS
@@ -607,7 +616,10 @@ namespace make_multi_dim_plot {
       bool pass_hlt = (i == 0);
       if (i > 0) {
         const int path_i = hlt_trig_helpers::hlt_path_indices[i-1];
-        pass_hlt = event->found_hlt(path_i) && event->pass_hlt(path_i);
+        pass_hlt = event->found_hlt(path_i) && event->pass_hlt(path_i) &&
+          (!hlt_trig_helpers::hlt_use_offline_sel ||
+           !hlt_trig_helpers::hlt_trig_list[i-1].offline_sel ||
+           hlt_trig_helpers::hlt_trig_list[i-1].offline_sel(*event));
       }
       if (!pass_hlt) {continue;}
 

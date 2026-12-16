@@ -96,7 +96,7 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH2F* h_sum_matched_jetpt_llp;
 
   */
-  TH1F* h_hlt_bits;
+  TH1F* h_hlt_bits[hlt_trig_nentries];
   TH1F* h_l1_bits;
   /*
 
@@ -140,20 +140,20 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_pvsmindz_minscore;
   TH1F* h_pvsmaxdz_minscore;
 
-  TH1F* h_njets[pu_num_regions];
-  TH1F* h_njets20[pu_num_regions];
+  TH1F* h_njets[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_njets20[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   static const int MAX_NJETS = 10;
-  TH1F* h_jet_pt[MAX_NJETS+1][hlt_trig_nentries];
+  TH1F* h_jet_pt[MAX_NJETS+1][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_jet_eta[MAX_NJETS+1][hlt_trig_nentries];
   TH1F* h_jet_phi[MAX_NJETS+1][hlt_trig_nentries];
   TH1F* h_jet_nseedtrack[MAX_NJETS+1][hlt_trig_nentries];
-  TH1F* h_jet_energy[hlt_trig_nentries];
+  TH1F* h_jet_energy[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_jet_ht[hlt_trig_nentries];
   TH1F* h_jet_ht_30[hlt_trig_nentries];
   TH1F* h_jet_ht_40[hlt_trig_nentries];
 
-  TH1F* h_jet_pairdphi[hlt_trig_nentries];
-  TH1F* h_jet_pairdr[hlt_trig_nentries];
+  TH1F* h_jet_pairdphi;
+  TH1F* h_jet_pairdr;
   TH1F* h_jetel_pairdphi;
   TH1F* h_jetel_pairdr;
   TH1F* h_jetmu_pairdphi;
@@ -166,18 +166,18 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_metnomuphi;
   */
 
-  TH1F* h_nbtags[3][hlt_trig_nentries];
+  TH1F* h_nbtags[3][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH2F* h_nbtags_v_bquark_code[3];
-  TH1F* h_jet_bdisc_csv[hlt_trig_nentries];
-  TH1F* h_jet_bdisc_deepcsv[hlt_trig_nentries];
+  TH1F* h_jet_bdisc_csv[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_jet_bdisc_deepcsv[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   static const int MAX_NJETS_FOR_BDISC = 4;
-  TH1F* h_jet_bdisc_deepflav[MAX_NJETS_FOR_BDISC+1][hlt_trig_nentries];
+  TH1F* h_jet_bdisc_deepflav[MAX_NJETS_FOR_BDISC+1][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH2F* h_jet_bdisc_deepflav_v_bquark_code;
-  TH1F* h_bjet_pt[hlt_trig_nentries];
+  TH1F* h_bjet_pt[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_bjet_eta[hlt_trig_nentries];
   TH1F* h_bjet_phi[hlt_trig_nentries];
-  TH1F* h_bjet_energy[hlt_trig_nentries];
-  TH1F* h_bjet_pairdphi[hlt_trig_nentries];
+  TH1F* h_bjet_energy[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_bjet_pairdphi;
   /*
 
 
@@ -260,26 +260,26 @@ class MFVEventHistos : public edm::EDAnalyzer {
 
   // TH2F* h_vertex_seed_track_corr_2d[corr_2d_num_axes][corr_2d_num_axes];
   
-  TH1F* h_n_vertex_seed_tracks[pu_num_regions];
-  TH1F* h_vertex_seed_track_chi2dof[pu_num_regions];
-  TH1F* h_vertex_seed_track_q[pu_num_regions];
-  TH1F* h_vertex_seed_track_pt[pu_num_regions];
+  TH1F* h_n_vertex_seed_tracks[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_vertex_seed_track_chi2dof;
+  TH1F* h_vertex_seed_track_q;
+  TH1F* h_vertex_seed_track_pt[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   // TH1F* h_vertex_seed_track_pt_barrel;
   // TH1F* h_vertex_seed_track_pt_endcap;
-  TH1F* h_vertex_seed_track_p[pu_num_regions];
-  TH1F* h_vertex_seed_track_eta;
-  TH1F* h_vertex_seed_track_phi[pu_num_regions];
+  TH1F* h_vertex_seed_track_p[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_vertex_seed_track_eta[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_vertex_seed_track_phi;
   TH2F* h_vertex_seed_track_phi_v_eta;
-  TH1F* h_vertex_seed_track_dxy[pu_num_regions];
-  TH1F* h_vertex_seed_track_dz[pu_num_regions];
-  TH1F* h_vertex_seed_track_err_pt[pu_num_regions];
-  TH1F* h_vertex_seed_track_err_eta[pu_num_regions];
-  TH1F* h_vertex_seed_track_err_phi[pu_num_regions];
-  TH1F* h_vertex_seed_track_err_dxy[pu_num_regions];
-  TH1F* h_vertex_seed_track_rescale_err_dxy[pu_num_regions];
-  TH1F* h_vertex_seed_track_err_dz[pu_num_regions];
-  TH1F* h_vertex_seed_track_nsigmadxy[pu_num_regions];
-  TH1F* h_vertex_seed_track_rescale_nsigmadxy[pu_num_regions];
+  TH1F* h_vertex_seed_track_dxy[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_vertex_seed_track_dz;
+  TH1F* h_vertex_seed_track_err_pt[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_vertex_seed_track_err_eta;
+  TH1F* h_vertex_seed_track_err_phi;
+  TH1F* h_vertex_seed_track_err_dxy[hlt_trig_nentries];
+  TH1F* h_vertex_seed_track_rescale_err_dxy[hlt_trig_nentries][evt_qual_num][evt_cut_num];
+  TH1F* h_vertex_seed_track_err_dz;
+  TH1F* h_vertex_seed_track_nsigmadxy[hlt_trig_nentries];
+  TH1F* h_vertex_seed_track_rescale_nsigmadxy[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_vertex_seed_track_npxhits[eta_num_regions];
   TH1F* h_vertex_seed_track_nsthits[eta_num_regions];
   TH1F* h_vertex_seed_track_nhits[eta_num_regions];
@@ -351,14 +351,22 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
 
 
   */
-  h_hlt_bits = fs->make<TH1F>("h_hlt_bits", ";;events", 2*mfv::n_hlt_paths+1, 0, 2*mfv::n_hlt_paths+1);
+  // h_hlt_bits = fs->make<TH1F>("h_hlt_bits", ";;events", 2*mfv::n_hlt_paths+1, 0, 2*mfv::n_hlt_paths+1);
+  for (int j = 0; j < hlt_trig_nentries; ++j) {
+    h_hlt_bits[j] = fs->make<TH1F>(TString::Format("h_hlt_bits%s", get_nth_hlt_tag(j).c_str()), TString::Format(";;events%s", get_nth_hlt_axislabel(j).c_str()), 2*mfv::n_hlt_paths+1, 0, 2*mfv::n_hlt_paths+1);
+    h_hlt_bits[j]->GetXaxis()->SetBinLabel(1, "nevents");
+    for (int i = 0; i < mfv::n_hlt_paths; ++i) {
+      h_hlt_bits[j]->GetXaxis()->SetBinLabel(1+2*i+1, TString::Format("found %s", mfv::hlt_paths[i]));
+      h_hlt_bits[j]->GetXaxis()->SetBinLabel(1+2*i+2, TString::Format(" pass %s", mfv::hlt_paths[i]));
+    }
+  }
   h_l1_bits  = fs->make<TH1F>("h_l1_bits",  ";;events", 2*mfv::n_l1_paths +1, 0, 2*mfv::n_l1_paths +1);
 
-  h_hlt_bits->GetXaxis()->SetBinLabel(1, "nevents");
-  for (int i = 0; i < mfv::n_hlt_paths; ++i) {
-    h_hlt_bits->GetXaxis()->SetBinLabel(1+2*i+1, TString::Format("found %s", mfv::hlt_paths[i]));
-    h_hlt_bits->GetXaxis()->SetBinLabel(1+2*i+2, TString::Format(" pass %s", mfv::hlt_paths[i]));
-  }
+  //h_hlt_bits->GetXaxis()->SetBinLabel(1, "nevents");
+  //for (int i = 0; i < mfv::n_hlt_paths; ++i) {
+  //  h_hlt_bits->GetXaxis()->SetBinLabel(1+2*i+1, TString::Format("found %s", mfv::hlt_paths[i]));
+  //  h_hlt_bits->GetXaxis()->SetBinLabel(1+2*i+2, TString::Format(" pass %s", mfv::hlt_paths[i]));
+  //}
   h_l1_bits->GetXaxis()->SetBinLabel(1, "nevents");
   for (int i = 0; i < mfv::n_l1_paths; ++i) {
     h_l1_bits->GetXaxis()->SetBinLabel(1+2*i+1, TString::Format("found %s", mfv::l1_paths[i]));
@@ -406,21 +414,21 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
   h_pvsmindz_minscore = fs->make<TH1F>("h_pvmindz_minscore", ";min primary vertices pairs (with score req) #delta z (cm);events/1 mm", 100, 0, 10);
   h_pvsmaxdz_minscore = fs->make<TH1F>("h_pvmaxdz_minscore", ";max primary vertices pairs (with score req) #delta z (cm);events/1 mm", 100, 0, 10);
 
-  make_TH1F_PU(fs, h_njets, "h_njets", "# of jets", "events", 30, 0, 30);
-  make_TH1F_PU(fs, h_njets20, "h_njets20", "# of jets w. p_{T} > 20 GeV", "events", 20, 0, 20);
+  make_TH1F_evt_HLT_qual(fs, h_njets, "h_njets", "# of jets", "events", 30, 0, 30);
+  make_TH1F_evt_HLT_qual(fs, h_njets20, "h_njets20", "# of jets w. p_{T} > 20 GeV", "events", 20, 0, 20);
   for (int i = 0; i < MAX_NJETS+1; ++i) {
     TString ijet = i == MAX_NJETS ? TString("all") : TString::Format("%i", i);
-    make_TH1F_HLT(fs, h_jet_pt[i], TString::Format("h_jet_pt_%s", ijet.Data()).Data(), TString::Format("p_{T} of jet #%s (GeV)", ijet.Data()).Data(), "events/10 GeV", 200, 0, 2000);
+    make_TH1F_evt_HLT_qual(fs, h_jet_pt[i], TString::Format("h_jet_pt_%s", ijet.Data()).Data(), TString::Format("p_{T} of jet #%s (GeV)", ijet.Data()).Data(), "events/10 GeV", 200, 0, 2000);
     make_TH1F_HLT(fs, h_jet_eta[i], TString::Format("h_jet_eta_%s", ijet.Data()).Data(), TString::Format("#eta of jet #%s", ijet.Data()).Data(), "events/0.05", 120, -3, 3);
     make_TH1F_HLT(fs, h_jet_phi[i], TString::Format("h_jet_phi_%s", ijet.Data()).Data(), TString::Format("#phi of jet #%s", ijet.Data()).Data(), "events/0.063", 100, -3.1416, 3.1416);
     make_TH1F_HLT(fs, h_jet_nseedtrack[i], TString::Format("h_jet_nseedtrack_%s", ijet.Data()).Data(), TString::Format("jet #%s number of seed tracks", ijet.Data()).Data(), "arb. units", 50, 0, 50);
   }
-  make_TH1F_HLT(fs, h_jet_energy, "h_jet_energy", "jets energy (GeV)", "jets/10 GeV", 200, 0, 2000);
+  make_TH1F_evt_HLT_qual(fs, h_jet_energy, "h_jet_energy", "jets energy (GeV)", "jets/10 GeV", 200, 0, 2000);
   make_TH1F_HLT(fs, h_jet_ht, "h_jet_ht", "H_{T} of jets (GeV)", "events/25 GeV", 200, 0, 5000);
   make_TH1F_HLT(fs, h_jet_ht_30, "h_jet_ht_30", "H_{T} of jets with p_{T} > 30 GeV", "events/25 GeV", 200, 0, 5000);
   make_TH1F_HLT(fs, h_jet_ht_40, "h_jet_ht_40", "H_{T} of jets with p_{T} > 40 GeV", "events/25 GeV", 200, 0, 5000);
-  make_TH1F_HLT(fs, h_jet_pairdphi, "h_jet_pairdphi", "jet pair #Delta#phi (rad)", "jet pairs/.063", 100, -3.1416, 3.1416);
-  make_TH1F_HLT(fs, h_jet_pairdr, "h_jet_pairdr", "jet pair #DeltaR (rad)", "jet pairs/.063", 100, 0, 6.3);
+  make_TH1F_regular(fs, h_jet_pairdphi, "h_jet_pairdphi", "jet pair #Delta#phi (rad)", "jet pairs/.063", 100, -3.1416, 3.1416);
+  make_TH1F_regular(fs, h_jet_pairdr, "h_jet_pairdr", "jet pair #DeltaR (rad)", "jet pairs/.063", 100, 0, 6.3);
   h_jetel_pairdphi = fs->make<TH1F>("h_jetel_pairdphi", ";jet electron pair #Delta#phi (rad);jetel pairs/.063", 100, -3.1416, 3.1416);
   h_jetel_pairdr = fs->make<TH1F>("h_jetel_pairdr", ";jet electron pair #DeltaR (rad);jetel pairs/.063", 100, 0, 6.3);
   h_jetmu_pairdphi = fs->make<TH1F>("h_jetmu_pairdphi", ";jet muon pair #Delta#phi (rad);jetmu pairs/.063", 100, -3.1416, 3.1416);
@@ -435,30 +443,31 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
     }
   }
   */
-  h_vertex_seed_track_eta = fs->make<TH1F>(TString::Format("h_vertex_seed_track_eta%s", seed_track_pt_tag.c_str()), ";all seed track #eta;tracks/0.052", 100, -2.6, 2.6);
-  make_TH1F_PU(fs, h_n_vertex_seed_tracks, "h_n_vertex_seed_tracks", "# all seed tracks", "events", 100, 0, 100);
-  make_TH1F_PU(fs, h_vertex_seed_track_chi2dof, "h_vertex_seed_track_chi2dof", "all seed track #chi^{2}/dof", "tracks/1", 10, 0, 10);
-  make_TH1F_PU(fs, h_vertex_seed_track_q, "h_vertex_seed_track_q", "all seed track charge", "tracks", 3, -1, 2);
-  make_TH1F_PU(fs, h_vertex_seed_track_pt, "h_vertex_seed_track_pt", "all seed track p_{T} (GeV)", "tracks/GeV", 600, 0, 300);
-  make_TH1F_PU(fs, h_vertex_seed_track_p, "h_vertex_seed_track_p", "all seed track p (GeV)", "tracks/GeV", 300, 0, 300);
-  make_TH1F_PU(fs, h_vertex_seed_track_phi, "h_vertex_seed_track_phi", "all seed track #phi", "tracks/0.063", 100, -3.15, 3.15);
-  make_TH1F_PU(fs, h_vertex_seed_track_dxy, "h_vertex_seed_track_dxy", "all seed track dxy (cm)", "tracks/10 #mum", 500, -0.5, 0.5);
-  make_TH1F_PU(fs, h_vertex_seed_track_dz, "h_vertex_seed_track_dz", "all seed track dz (cm)", "tracks/10 #mum", 400, -0.2, 0.2);
-  make_TH1F_PU(fs, h_vertex_seed_track_err_pt, "h_vertex_seed_track_err_pt", "all seed track #sigma(p_{T})/p_{T} (GeV)", "tracks/0.005", 100, 0, 0.5);
-  make_TH1F_PU(fs, h_vertex_seed_track_err_eta, "h_vertex_seed_track_err_eta", "all seed track #sigma(#eta)", "tracks/5e-5", 100, 0, 0.005);
-  make_TH1F_PU(fs, h_vertex_seed_track_err_phi, "h_vertex_seed_track_err_phi", "all seed track #sigma(#phi)", "tracks/5e-5", 100, 0, 0.005);
-  make_TH1F_PU(fs, h_vertex_seed_track_err_dxy, "h_vertex_seed_track_err_dxy", "all seed track #sigma(dxy) (cm)", "tracks/3 #mum", 100, 0, 0.03);
-  make_TH1F_PU(fs, h_vertex_seed_track_rescale_err_dxy, "h_vertex_seed_track_rescale_err_dxy", "all seed track rescaled #sigma(dxy) (cm)", "tracks/3 #mum", 100, 0, 0.03);
-  make_TH1F_PU(fs, h_vertex_seed_track_err_dz, "h_vertex_seed_track_err_dz", "all seed track #sigma(dz) (cm)", "tracks/15 #mum", 100, 0, 0.15);
-  make_TH1F_PU(fs, h_vertex_seed_track_nsigmadxy, "h_vertex_seed_track_nsigmadxy", "all seed track n#sigma(dxy)", "tracks/arb. units", 400, -100, 100);
-  make_TH1F_PU(fs, h_vertex_seed_track_rescale_nsigmadxy, "h_vertex_seed_track_rescale_nsigmadxy", "all seed track rescaled n#sigma(dxy)", "tracks/arb. units", 400, -100, 100);
+  make_TH1F_evt_HLT_qual(fs, h_n_vertex_seed_tracks, "h_n_vertex_seed_tracks", "# all seed tracks", "events", 100, 0, 100);
+  make_TH1F_regular(fs, h_vertex_seed_track_chi2dof, "h_vertex_seed_track_chi2dof", "all seed track #chi^{2}/dof", "tracks/1", 10, 0, 10);
+  make_TH1F_regular(fs, h_vertex_seed_track_q, "h_vertex_seed_track_q", "all seed track charge", "tracks", 3, -1, 2);
+  make_TH1F_evt_HLT_qual(fs, h_vertex_seed_track_pt, "h_vertex_seed_track_pt", "all seed track p_{T} (GeV)", "tracks/GeV", 600, 0, 300);
+  make_TH1F_evt_HLT_qual(fs, h_vertex_seed_track_p, "h_vertex_seed_track_p", "all seed track p (GeV)", "tracks/GeV", 300, 0, 300);
+  make_TH1F_evt_HLT_qual(fs, h_vertex_seed_track_eta, "h_vertex_seed_track_eta", "all seed track #eta", "tracks/0.052", 100, -2.6, 2.6);
+  make_TH1F_regular(fs, h_vertex_seed_track_phi, "h_vertex_seed_track_phi", "all seed track #phi", "tracks/0.063", 100, -3.15, 3.15);
+  h_vertex_seed_track_phi_v_eta = fs->make<TH2F>("h_vertex_seed_track_phi_v_eta", ";all seed track #eta;all seed track #phi", 26, -2.6, 2.6, 24, -M_PI, M_PI);
+  make_TH1F_evt_HLT_qual(fs, h_vertex_seed_track_dxy, "h_vertex_seed_track_dxy", "all seed track dxy (cm)", "tracks/10 #mum", 500, -0.5, 0.5);
+  make_TH1F_regular(fs, h_vertex_seed_track_dz, "h_vertex_seed_track_dz", "all seed track dz (cm)", "tracks/10 #mum", 400, -0.2, 0.2);
+  make_TH1F_evt_HLT_qual(fs, h_vertex_seed_track_err_pt, "h_vertex_seed_track_err_pt", "all seed track #sigma(p_{T})/p_{T} (GeV)", "tracks/0.005", 100, 0, 0.5);
+  make_TH1F_regular(fs, h_vertex_seed_track_err_eta, "h_vertex_seed_track_err_eta", "all seed track #sigma(#eta)", "tracks/5e-5", 100, 0, 0.005);
+  make_TH1F_regular(fs, h_vertex_seed_track_err_phi, "h_vertex_seed_track_err_phi", "all seed track #sigma(#phi)", "tracks/5e-5", 100, 0, 0.005);
+  make_TH1F_HLT(fs, h_vertex_seed_track_err_dxy, "h_vertex_seed_track_err_dxy", "all seed track #sigma(dxy) (cm)", "tracks/3 #mum", 100, 0, 0.03);
+  make_TH1F_evt_HLT_qual(fs, h_vertex_seed_track_rescale_err_dxy, "h_vertex_seed_track_rescale_err_dxy", "all seed track rescaled #sigma(dxy) (cm)", "tracks/3 #mum", 100, 0, 0.03);
+  make_TH1F_regular(fs, h_vertex_seed_track_err_dz, "h_vertex_seed_track_err_dz", "all seed track #sigma(dz) (cm)", "tracks/15 #mum", 100, 0, 0.15);
+  make_TH1F_HLT(fs, h_vertex_seed_track_nsigmadxy, "h_vertex_seed_track_nsigmadxy", "all seed track n#sigma(dxy)", "tracks/arb. units", 400, -100, 100);
+  make_TH1F_evt_HLT_qual(fs, h_vertex_seed_track_rescale_nsigmadxy, "h_vertex_seed_track_rescale_nsigmadxy", "all seed track rescaled n#sigma(dxy)", "tracks/arb. units", 400, -100, 100);
   make_TH1F_eta(fs, h_vertex_seed_track_npxhits, TString::Format("h_vertex_seed_track_npxhits%s", seed_track_pt_tag.c_str()).Data(), "all seed track # pixel hits", "tracks", 10, 0, 10);
   make_TH1F_eta(fs, h_vertex_seed_track_nsthits, TString::Format("h_vertex_seed_track_nsthits%s", seed_track_pt_tag.c_str()).Data(), "all seed track # strip hits", "tracks", 50, 0, 50);
   make_TH1F_eta(fs, h_vertex_seed_track_nhits, TString::Format("h_vertex_seed_track_nhits%s", seed_track_pt_tag.c_str()).Data(), "all seed track # hits", "tracks", 60, 0, 60);
   make_TH1F_eta(fs, h_vertex_seed_track_npxlayers, TString::Format("h_vertex_seed_track_npxlayers%s", seed_track_pt_tag.c_str()).Data(), "all seed track # pixel layers", "tracks", 10, 0, 10);
   make_TH1F_eta(fs, h_vertex_seed_track_nstlayers, TString::Format("h_vertex_seed_track_nstlayers%s", seed_track_pt_tag.c_str()).Data(), "all seed track # strip layers", "tracks", 20, 0, 20);
   make_TH1F_eta(fs, h_vertex_seed_track_nlayers, TString::Format("h_vertex_seed_track_nlayers%s", seed_track_pt_tag.c_str()).Data(), "all seed track # layers", "tracks", 30, 0, 30);
-  h_vertex_seed_track_phi_v_eta = fs->make<TH2F>(TString::Format("h_vertex_seed_track_phi_v_eta%s", seed_track_pt_tag.c_str()), ";all seed track #eta;all seed track #phi", 26, -2.6, 2.6, 24, -M_PI, M_PI);
+  // h_vertex_seed_track_phi_v_eta = fs->make<TH2F>(TString::Format("h_vertex_seed_track_phi_v_eta%s", seed_track_pt_tag.c_str()), ";all seed track #eta;all seed track #phi", 26, -2.6, 2.6, 24, -M_PI, M_PI);
 
   /*
   h_met = fs->make<TH1F>("h_met", ";MET (GeV);events/5 GeV", 500, 0, 2500);
@@ -469,21 +478,21 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
 
   const char* lmt_ex[3] = {"loose", "medium", "tight"};
   for (int i = 0; i < 3; ++i) {
-    make_TH1F_HLT(fs, h_nbtags[i], TString::Format("h_nbtags_%i", i).Data(), TString::Format("# of %s b tags", lmt_ex[i]).Data(), "events", 10, 0, 10);
+    make_TH1F_evt_HLT_qual(fs, h_nbtags[i], TString::Format("h_nbtags_%i", i).Data(), TString::Format("# of %s b tags", lmt_ex[i]).Data(), "events", 10, 0, 10);
     h_nbtags_v_bquark_code[i] = fs->make<TH2F>(TString::Format("h_nbtags_v_bquark_code_%i", i), TString::Format(";bquark code;# of %s b tags", lmt_ex[i]), 3, 0, 3, 3, 0, 3);
   }
-  make_TH1F_HLT(fs, h_jet_bdisc_csv, "h_jet_bdisc_csv", "jets' csv score", "jets/0.02", 51, 0, 1.02);
-  make_TH1F_HLT(fs, h_jet_bdisc_deepcsv, "h_jet_bdisc_deepcsv", "jets' deepcsv score", "jets/0.02", 51, 0, 1.02);
+  make_TH1F_evt_HLT_qual(fs, h_jet_bdisc_csv, "h_jet_bdisc_csv", "jets' csv score", "jets/0.02", 51, 0, 1.02);
+  make_TH1F_evt_HLT_qual(fs, h_jet_bdisc_deepcsv, "h_jet_bdisc_deepcsv", "jets' deepcsv score", "jets/0.02", 51, 0, 1.02);
   for (int i = 0; i < MAX_NJETS_FOR_BDISC+1; ++i) {
     TString ijet = i == MAX_NJETS_FOR_BDISC ? TString("all") : TString::Format("%i", i);
-    make_TH1F_HLT(fs, h_jet_bdisc_deepflav[i], TString::Format("h_jet_bdisc_deepflav_%s", ijet.Data()).Data(), TString::Format("deepflavour score of jet #%s", ijet.Data()).Data(), "jets/0.02", 51, 0, 1.02);
+    make_TH1F_evt_HLT_qual(fs, h_jet_bdisc_deepflav[i], TString::Format("h_jet_bdisc_deepflav_%s", ijet.Data()).Data(), TString::Format("deepflavour score of jet #%s", ijet.Data()).Data(), "jets/0.02", 51, 0, 1.02);
   }
   //h_jet_bdisc_deepflav = fs->make<TH1F>("h_jet_bdisc_deepflav", ";jets' deepflavour score;jets/0.02", 51, 0, 1.02);
-  make_TH1F_HLT(fs, h_bjet_pt, "h_bjet_pt", "bjets p_{T} (GeV)", "bjets/10 GeV", 150, 0, 1500);
+  make_TH1F_evt_HLT_qual(fs, h_bjet_pt, "h_bjet_pt", "bjets p_{T} (GeV)", "bjets/10 GeV", 150, 0, 1500);
   make_TH1F_HLT(fs, h_bjet_eta, "h_bjet_eta", "bjets #eta (rad)", "bjets/.05", 120, -3, 3);
   make_TH1F_HLT(fs, h_bjet_phi, "h_bjet_phi", "bjets #phi (rad)", "bjets/.063", 100, -3.1416, 3.1416);
-  make_TH1F_HLT(fs, h_bjet_energy, "h_bjet_energy", "bjets E (GeV)", "bjets/10 GeV", 150, 0, 1500);
-  make_TH1F_HLT(fs, h_bjet_pairdphi, "h_bjet_pairdphi", "bjet pair #Delta#phi (rad)", "bjet pairs/.063", 100, -3.1416, 3.1416);
+  make_TH1F_evt_HLT_qual(fs, h_bjet_energy, "h_bjet_energy", "bjets E (GeV)", "bjets/10 GeV", 150, 0, 1500);
+  make_TH1F_regular(fs, h_bjet_pairdphi, "h_bjet_pairdphi", "bjet pair #Delta#phi (rad)", "bjet pairs/.063", 100, -3.1416, 3.1416);
   h_jet_bdisc_deepflav_v_bquark_code = fs->make<TH2F>("h_jet_bdisc_deepflav_v_bquark_code", ";b quark code;jets' b discriminator", 3, 0, 3, 51, 0, 1.02);
   /*
 
@@ -870,11 +879,16 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
   //////////////////////////////////////////////////////////////////////////////
 
   */
-  h_hlt_bits->Fill(0., w);
+  //h_hlt_bits->Fill(0., w);
+  fill_by_hlt(h_hlt_bits, mevent, 0., w);
   h_l1_bits->Fill(0., w);
+  //for (int i = 0; i < mfv::n_hlt_paths; ++i) {
+  //  if (mevent->found_hlt(i)) h_hlt_bits->Fill(1+2*i,   w);
+  //  if (mevent->pass_hlt (i)) h_hlt_bits->Fill(1+2*i+1, w);
+  //}
   for (int i = 0; i < mfv::n_hlt_paths; ++i) {
-    if (mevent->found_hlt(i)) h_hlt_bits->Fill(1+2*i,   w);
-    if (mevent->pass_hlt (i)) h_hlt_bits->Fill(1+2*i+1, w);
+    if (mevent->found_hlt(i)) fill_by_hlt(h_hlt_bits, mevent, 1+2*i, w);
+    if (mevent->pass_hlt(i)) fill_by_hlt(h_hlt_bits, mevent, 1+2*i+1, w);
   }
   for (int i = 0; i < mfv::n_l1_paths; ++i) {
     if (mevent->found_l1(i)) h_l1_bits->Fill(1+2*i,   w);
@@ -936,11 +950,11 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     h_pvsmaxdz_minscore->Fill(maxdz_minscore, w);
   }
 
-  fill_by_pu(h_njets, mevent, mevent->njets(), w); // h_njets->Fill(mevent->njets(), w);
-  fill_by_pu(h_njets20, mevent, mevent->njets(20), w); // h_njets20->Fill(mevent->njets(20), w);
+  fill_TH1F_evt_HLT_qual(h_njets, mevent, mevent->njets(), w); // h_njets->Fill(mevent->njets(), w);
+  fill_TH1F_evt_HLT_qual(h_njets20, mevent, mevent->njets(20), w); // h_njets20->Fill(mevent->njets(20), w);
 
   for (int i = 0; i < MAX_NJETS; ++i) {
-    fill_by_hlt(h_jet_pt[i], mevent, mevent->nth_jet_pt(i), w);
+    fill_TH1F_evt_HLT_qual(h_jet_pt[i], mevent, mevent->nth_jet_pt(i), w);
     fill_by_hlt(h_jet_eta[i], mevent, mevent->nth_jet_eta(i), w);
     fill_by_hlt(h_jet_phi[i], mevent, mevent->nth_jet_phi(i), w);
   }
@@ -951,15 +965,15 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
   for (size_t ijet = 0; ijet < mevent->jet_id.size(); ++ijet) {
     if (mevent->jet_pt[ijet] < mfv::min_jet_pt)
       continue;
-    fill_by_hlt(h_jet_pt[MAX_NJETS], mevent, mevent->jet_pt[ijet], w);
+    fill_TH1F_evt_HLT_qual(h_jet_pt[MAX_NJETS], mevent, mevent->jet_pt[ijet], w);
     fill_by_hlt(h_jet_eta[MAX_NJETS], mevent, mevent->jet_eta[ijet], w);
     fill_by_hlt(h_jet_phi[MAX_NJETS], mevent, mevent->jet_phi[ijet], w);
-    fill_by_hlt(h_jet_energy, mevent, mevent->jet_energy[ijet], w);
+    fill_TH1F_evt_HLT_qual(h_jet_energy, mevent, mevent->jet_energy[ijet], w);
     for (size_t jjet = ijet+1; jjet < mevent->jet_id.size(); ++jjet) {
       if (mevent->jet_pt[jjet] < mfv::min_jet_pt)
         continue;
-      fill_by_hlt(h_jet_pairdphi, mevent, reco::deltaPhi(mevent->jet_phi[ijet], mevent->jet_phi[jjet]), w);
-      fill_by_hlt(h_jet_pairdr, mevent, reco::deltaR(mevent->jet_eta[ijet], mevent->jet_phi[ijet], mevent->jet_eta[jjet], mevent->jet_phi[jjet]), w);
+      h_jet_pairdphi->Fill(reco::deltaPhi(mevent->jet_phi[ijet], mevent->jet_phi[jjet]), w);
+      h_jet_pairdr->Fill(reco::deltaR(mevent->jet_eta[ijet], mevent->jet_phi[ijet], mevent->jet_eta[jjet], mevent->jet_phi[jjet]), w);
     }
   }
   /*
@@ -1209,30 +1223,30 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
   */
 
   for (int i = 0; i < 3; ++i) {
-    fill_by_hlt(h_nbtags[i], mevent, mevent->nbtags(i), w);
+    fill_TH1F_evt_HLT_qual(h_nbtags[i], mevent, mevent->nbtags(i), w);
     h_nbtags_v_bquark_code[i]->Fill(mevent->gen_flavor_code, mevent->nbtags(i), w);
   }
   const int ibtag = 2; // tight only
   for (size_t ijet = 0; ijet < mevent->jet_id.size(); ++ijet) {
     if (mevent->jet_pt[ijet] < mfv::min_jet_pt)
       continue;
-    fill_by_hlt(h_jet_bdisc_csv, mevent, mevent->jet_bdisc_csv[ijet], w);
-    fill_by_hlt(h_jet_bdisc_deepcsv, mevent, mevent->jet_bdisc_deepcsv[ijet], w);
-    fill_by_hlt(h_jet_bdisc_deepflav[MAX_NJETS_FOR_BDISC], mevent, mevent->jet_bdisc_deepflav[ijet], w);
+    fill_TH1F_evt_HLT_qual(h_jet_bdisc_csv, mevent, mevent->jet_bdisc_csv[ijet], w);
+    fill_TH1F_evt_HLT_qual(h_jet_bdisc_deepcsv, mevent, mevent->jet_bdisc_deepcsv[ijet], w);
+    fill_TH1F_evt_HLT_qual(h_jet_bdisc_deepflav[MAX_NJETS_FOR_BDISC], mevent, mevent->jet_bdisc_deepflav[ijet], w);
     if (ijet < MAX_NJETS_FOR_BDISC) {
-      fill_by_hlt(h_jet_bdisc_deepflav[ijet], mevent, mevent->jet_bdisc_deepflav[ijet], w);
+      fill_TH1F_evt_HLT_qual(h_jet_bdisc_deepflav[ijet], mevent, mevent->jet_bdisc_deepflav[ijet], w);
     };
     h_jet_bdisc_deepflav_v_bquark_code->Fill(mevent->gen_flavor_code, mevent->jet_bdisc_deepflav[ijet], w);
     if (mevent->is_btagged(ijet, ibtag)) {
-      fill_by_hlt(h_bjet_pt, mevent, mevent->jet_pt[ijet], w);
+      fill_TH1F_evt_HLT_qual(h_bjet_pt, mevent, mevent->jet_pt[ijet], w);
       fill_by_hlt(h_bjet_eta, mevent, mevent->jet_eta[ijet], w);
       fill_by_hlt(h_bjet_phi, mevent, mevent->jet_phi[ijet], w);
-      fill_by_hlt(h_bjet_energy, mevent, mevent->jet_energy[ijet], w);
+      fill_TH1F_evt_HLT_qual(h_bjet_energy, mevent, mevent->jet_energy[ijet], w);
       for (size_t jjet = ijet+1; jjet < mevent->jet_id.size(); ++jjet) {
         if (mevent->jet_pt[jjet] < mfv::min_jet_pt)
           continue;
         if (mevent->is_btagged(jjet, ibtag)) {
-          fill_by_hlt(h_bjet_pairdphi, mevent, reco::deltaPhi(mevent->jet_phi[ijet], mevent->jet_phi[jjet]), w);
+          h_bjet_pairdphi->Fill(reco::deltaPhi(mevent->jet_phi[ijet], mevent->jet_phi[jjet]), w);
         }
       }
     }
@@ -1243,7 +1257,8 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
   const size_t n_vertex_seed_tracks = mevent->n_vertex_seed_tracks();
   std::vector<int> track_which_jet;
   
-  int n_vertex_seed_tracks_eta[eta_num_regions] = {}; // Counting #vertex seed tracks falling into each region
+  /*
+  // int n_vertex_seed_tracks_eta[eta_num_regions] = {}; // Counting #vertex seed tracks falling into each region
   // n_vertex_seed_tracks_eta[int(eta_all)] = n_vertex_seed_tracks;
   for (size_t i = 0; i < n_vertex_seed_tracks; ++i) {
     if (filter_seed_tracks_w_low_pt && get_general_pt_region(mevent->vertex_seed_track_pt(i)) == pt_none) {
@@ -1258,8 +1273,10 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
   //for (int i = 0; i < eta_num_regions; ++i) {
   //  h_n_vertex_seed_tracks[i]->Fill(n_vertex_seed_tracks_eta[i], w);
   //}
-  fill_by_pu(h_n_vertex_seed_tracks, mevent, n_vertex_seed_tracks_eta[int(eta_all)], w);
-  // h_n_vertex_seed_tracks->Fill(n_vertex_seed_tracks, w);
+  */
+  //fill_by_pu(h_n_vertex_seed_tracks, mevent, n_vertex_seed_tracks_eta[int(eta_all)], w);
+  //h_n_vertex_seed_tracks->Fill(n_vertex_seed_tracks, w);
+  fill_TH1F_evt_HLT_qual(h_n_vertex_seed_tracks, mevent, n_vertex_seed_tracks, w);
   for (size_t i = 0; i < n_vertex_seed_tracks; ++i) {
     if (filter_seed_tracks_w_low_pt && get_general_pt_region(mevent->vertex_seed_track_pt(i)) == pt_none) {
       continue;
@@ -1285,9 +1302,9 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
       }
     }
     */
-    fill_by_pu(h_vertex_seed_track_chi2dof, mevent, mevent->vertex_seed_track_chi2dof[i], w);
-    fill_by_pu(h_vertex_seed_track_q, mevent, mevent->vertex_seed_track_q(i), w);
-    fill_by_pu(h_vertex_seed_track_pt, mevent, mevent->vertex_seed_track_pt(i), w);
+    h_vertex_seed_track_chi2dof->Fill(mevent->vertex_seed_track_chi2dof[i], w);
+    h_vertex_seed_track_q->Fill(mevent->vertex_seed_track_q(i), w);
+    fill_TH1F_evt_HLT_qual(h_vertex_seed_track_pt, mevent, mevent->vertex_seed_track_pt(i), w);
     // h_vertex_seed_track_pt->Fill(mevent->vertex_seed_track_pt(i), w);
     // if (abs(mevent->vertex_seed_track_eta[i])<1.4){
       // h_vertex_seed_track_pt_barrel->Fill(mevent->vertex_seed_track_pt(i), w);
@@ -1297,21 +1314,21 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     // }
     TVector3 v;
     v.SetPtEtaPhi(mevent->vertex_seed_track_pt(i),mevent->vertex_seed_track_eta[i],mevent->vertex_seed_track_phi[i]);
-    fill_by_pu(h_vertex_seed_track_p, mevent, v.Mag(), w);
+    fill_TH1F_evt_HLT_qual(h_vertex_seed_track_p, mevent, v.Mag(), w);
 
-    h_vertex_seed_track_eta->Fill(mevent->vertex_seed_track_eta[i], w);
-    fill_by_pu(h_vertex_seed_track_phi, mevent, mevent->vertex_seed_track_phi[i], w);
+    fill_TH1F_evt_HLT_qual(h_vertex_seed_track_eta, mevent, mevent->vertex_seed_track_eta[i], w);
+    h_vertex_seed_track_phi->Fill(mevent->vertex_seed_track_phi[i], w);
     h_vertex_seed_track_phi_v_eta->Fill(mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_phi[i], w);
-    fill_by_pu(h_vertex_seed_track_dxy, mevent, mevent->vertex_seed_track_dxy[i], w);
-    fill_by_pu(h_vertex_seed_track_dz, mevent, mevent->vertex_seed_track_dz[i], w);
-    fill_by_pu(h_vertex_seed_track_err_pt, mevent, mevent->vertex_seed_track_err_pt[i] / mevent->vertex_seed_track_pt(i), w);
-    fill_by_pu(h_vertex_seed_track_err_eta, mevent, mevent->vertex_seed_track_err_eta[i], w);
-    fill_by_pu(h_vertex_seed_track_err_phi, mevent, mevent->vertex_seed_track_err_phi[i], w);
-    fill_by_pu(h_vertex_seed_track_err_dxy, mevent, mevent->vertex_seed_track_err_dxy[i], w);
-    fill_by_pu(h_vertex_seed_track_rescale_err_dxy, mevent, mevent->vertex_seed_track_rescale_err_dxy[i], w);
-    fill_by_pu(h_vertex_seed_track_err_dz, mevent, mevent->vertex_seed_track_err_dz[i], w);
-    fill_by_pu(h_vertex_seed_track_nsigmadxy, mevent, mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_err_dxy[i], w);
-    fill_by_pu(h_vertex_seed_track_rescale_nsigmadxy, mevent, mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_rescale_err_dxy[i], w);
+    fill_TH1F_evt_HLT_qual(h_vertex_seed_track_dxy, mevent, mevent->vertex_seed_track_dxy[i], w);
+    h_vertex_seed_track_dz->Fill(mevent->vertex_seed_track_dz[i], w);
+    fill_TH1F_evt_HLT_qual(h_vertex_seed_track_err_pt, mevent, mevent->vertex_seed_track_err_pt[i] / mevent->vertex_seed_track_pt(i), w);
+    h_vertex_seed_track_err_eta->Fill(mevent->vertex_seed_track_err_eta[i], w);
+    h_vertex_seed_track_err_phi->Fill(mevent->vertex_seed_track_err_phi[i], w);
+    fill_by_hlt(h_vertex_seed_track_err_dxy, mevent, mevent->vertex_seed_track_err_dxy[i], w);
+    fill_TH1F_evt_HLT_qual(h_vertex_seed_track_rescale_err_dxy, mevent, mevent->vertex_seed_track_rescale_err_dxy[i], w);
+    h_vertex_seed_track_err_dz->Fill(mevent->vertex_seed_track_err_dz[i], w);
+    fill_by_hlt(h_vertex_seed_track_nsigmadxy, mevent, mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_err_dxy[i], w);
+    fill_TH1F_evt_HLT_qual(h_vertex_seed_track_rescale_nsigmadxy, mevent, mevent->vertex_seed_track_dxy[i]/mevent->vertex_seed_track_rescale_err_dxy[i], w);
     fill_general_eta(h_vertex_seed_track_npxhits, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_npxhits(i), w);
     fill_general_eta(h_vertex_seed_track_nsthits, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_nsthits(i), w);
     fill_general_eta(h_vertex_seed_track_nhits, mevent->vertex_seed_track_eta[i], mevent->vertex_seed_track_nhits(i), w);
