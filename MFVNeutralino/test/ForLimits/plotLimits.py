@@ -1285,7 +1285,8 @@ _PUB_TAG = {"expected": "exp.", "observed": "obs."}[_PUB_LIMIT]
 _PUB_LABEL = {
     "EXO-19-021": "CMS Displaced Jets, ggH, 13 TeV (%s)" % _PUB_TAG,
     "EXO-23-013": "CMS Displaced Jets, ggH, 13.6 TeV (%s)" % _PUB_TAG,
-    "ATLAS":      "ATLAS Inner Detector DVs, VH+VBF, $m_{s}$ = 16 GeV (%s)" % _PUB_TAG,
+    # ATLAS published only observed limits, so it is always shown as observed and labeled so.
+    "ATLAS":      "ATLAS Inner Detector DVs, VH+VBF, $m_{s}$ = 16 GeV (obs.)",
     "EXO-19-013": "CMS High-HT Tracker DVs, 13 TeV (%s)" % _PUB_TAG,
 }
 # The Low-HT vs High-HT comparison plots read the observed EXO-19-013 grid (hepdata_ins1861146.json)
@@ -1349,9 +1350,9 @@ def load_published(pub_dir):
         pts = sorted((float(r["ctau_mm"]), float(r["B"])) for r in rows
                      if int(r["m_S_GeV"]) == m and r["limit"] == _PUB_LIMIT)
         out["4d"]["EXO-19-021"][m] = tuple(np.array(pts).T)
-    if _PUB_LIMIT == "observed":
-        rows = csv.DictReader(open(os.path.join(pub_dir, "digitized", "ATLAS_2403.15332_4u_ms16_AuxTable1.csv")))
-        out["4d"]["ATLAS"] = {16: tuple(np.array(sorted((float(r["ctau_mm"]), float(r["B"])) for r in rows)).T)}
+    # ATLAS: observed limits only, the only ones it published
+    rows = csv.DictReader(open(os.path.join(pub_dir, "digitized", "ATLAS_2403.15332_4u_ms16_AuxTable1.csv")))
+    out["4d"]["ATLAS"] = {16: tuple(np.array(sorted((float(r["ctau_mm"]), float(r["B"])) for r in rows)).T)}
     tar = os.path.join(pub_dir, "hepdata", "HEPData-ins1861146-v3-csv.tar.gz")
     out["susy"] = {}
     for key, name in (("neutralino", "Figure7a(left),neutralinoexclusioncurve.csv"),
@@ -1492,7 +1493,10 @@ def _overlay_legends(fig, ax, ours, points, pubs, refs, loc, stack=False, compac
     l1 = ax.legend(handles, [h.get_label() for h in handles], ncol=ncol, title="Expected limits (blinded)",
                    loc="upper left", **kw)
     ax.add_artist(l1)
-    l2 = ax.legend(pubs, [p.get_label() for p in pubs], title="Published (%s)" % _PUB_LIMIT, loc="upper left", **kw)
+    # "Published (expected)" unless an observed-only curve (ATLAS) is on the plot; then each entry carries its tag
+    mixed = any("(obs.)" in p.get_label() for p in pubs) and _PUB_LIMIT != "observed"
+    l2 = ax.legend(pubs, [p.get_label() for p in pubs], title="Published" if mixed else "Published (%s)" % _PUB_LIMIT,
+                   loc="upper left", **kw)
     r = fig.canvas.get_renderer()
     b1, b2 = [l.get_window_extent(r).transformed(ax.transAxes.inverted()) for l in (l1, l2)]
     w = max(b1.width, b2.width) if stack else b1.width + b2.width

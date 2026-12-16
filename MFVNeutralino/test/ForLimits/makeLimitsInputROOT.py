@@ -463,6 +463,12 @@ def make_sigs(f, sig_nums, sig_scales, sig_fake_corrs):
                 print("*" * 30)
                 h_sig.SetBinContent(i, 0.0)
 
+        mtrk_sumpt = nsfc.vtx_mtrk_sumpt_row(siggrp, year)
+        n_5x5 = int(h_sig_nw.Integral(1, nbins))
+        if (mtrk_sumpt is None and h_sig.Integral() > 0) or (mtrk_sumpt is not None and mtrk_sumpt["n"] != n_5x5):
+            raise Exception("m_trk/sum pT table does not match the MiniTrees: %s has %d 5x5 events, table row %s"
+                            % (siggrp.return_nuis_key(), n_5x5, mtrk_sumpt))
+
         h_sumw_hist     = ROOT.TH1D(n(sig_id, "sumw"),         "", 1, 0, 1)
         h_ngen_hist     = ROOT.TH1D(n(sig_id, "ngen_total"),   "", 1, 0, 1)
         h_sigyield_hist = ROOT.TH1D(n(sig_id, "sigyield_total"), "", 1, 0, 1)

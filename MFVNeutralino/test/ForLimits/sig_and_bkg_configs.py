@@ -51,10 +51,9 @@ bkg_norm_uncs = {
     "bjet": 1.34,
 }
 
-# Signal contamination of the background shape: largest shift per sum-dBV bin seen with the exotic Higgs
-# signals, plus 1% because the template construction can underestimate bins (Alec, 2026-12-10).
-# Every bin gets the channel's largest value, as a lnN uncorrelated across bins and correlated across eras.
-# Applied to every card, the RPV SUSY ones included.
+# Signal contamination of the background template, per sum-dBV bin (AN v7 Table 47). Signal in the one-vertex
+# data can only make the predicted background too high, so each value enters as a down-only lnN, (1 - value)/1.0,
+# uncorrelated across bins and correlated across eras. Applied to every card, the RPV SUSY ones included.
 sig_cont_shape_uncs = {
     "lep":  [0.14, 0.10, 0.02, 0.05],
     "bjet": [0.02, 0.07, 0.02, 0.03],
@@ -63,6 +62,12 @@ sig_cont_shape_uncs = {
 bkg_shape_uncs = {
     "lep":  [1.072, 1.134, 1.269, 2.0],
     "bjet": [1.0075, 1.040, 1.317, 1.768],
+}
+
+# b-tagged event ratio used to weight the one-vertex events of the background template (AN v7 Sec. 6.3.6)
+bkg_btag_ratio_uncs = {
+    "lep":  [1.201, 1.053, 1.018, 1.044],
+    "bjet": [1.01, 1.01, 1.01, 1.01],
 }
 
 
