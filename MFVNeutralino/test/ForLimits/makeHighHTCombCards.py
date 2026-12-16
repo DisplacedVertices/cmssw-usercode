@@ -5,7 +5,7 @@ For every point with a card in --theirs (their published cards, one <point>.txt 
   <point>_ours.txt    our four displacement era cards
   <point>_theirs.txt  their card, unchanged
   <point>_comb.txt    both, with their observations set to 0, the overlap correction on our signal, and their
-                      lumped signal uncertainty on our TrackMover nuisance
+                      lumped signal uncertainty on our TrackMover nuisance; their signal MC statistics are named per point
 
   python3 makeHighHTCombCards.py --ours <out-dir of makeLimitsInputROOT.py>/Datacards_4bin/bjet --theirs <dir> --out <dir>
 """
@@ -20,6 +20,7 @@ ERAS = ("20161", "20162", "2017", "2018")
 OVERLAP_NUIS = "CMS_EXO24035_highHT_overlap"
 THEIR_SIGNAL = ("sig6", "sig7", "sig8")
 TRACKMOVER_NUIS = "CMS_EXO24035_vtx_reco_TM_13TeV"
+THEIR_MC_STAT = {"sig6MC": "1516", "sig7MC": "2017", "sig8MC": "2018"}
 
 
 def combine_cards(args):
@@ -49,6 +50,18 @@ def signal_on_trackmover(text):
             continue
         if t[:1] == ["kmax"] and t[1].isdigit():
             l = l.replace("kmax %s" % t[1], "kmax %d" % (int(t[1]) - len(i_sig)), 1)
+        out.append(l)
+    return "\n".join(out)
+
+
+def name_their_mc_stat(text, point):
+    """Name their signal MC statistics (gmN sig6MC, sig7MC, sig8MC) per point. The same gmN name with a different
+    number of generated events cannot be combined, so cards of different points could not be merged otherwise."""
+    out = []
+    for l in text.split("\n"):
+        t = l.split(None, 1)
+        if t and t[0] in THEIR_MC_STAT:
+            l = "CMS_EXO19013_mc_stat_%s_%s %s" % (point, THEIR_MC_STAT[t[0]], t[1])
         out.append(l)
     return "\n".join(out)
 
@@ -123,7 +136,7 @@ def main():
         with open(os.path.join(args.out, point + "_theirs.txt"), "w") as fh:
             fh.write(open(theirs).read())
         with open(os.path.join(args.out, point + "_comb.txt"), "w") as fh:
-            fh.write(blind_and_correct(signal_on_trackmover(combine_cards(ours + ["highHT=" + theirs])), overlap[point]))
+            fh.write(name_their_mc_stat(blind_and_correct(signal_on_trackmover(combine_cards(ours + ["highHT=" + theirs])), overlap[point]), point))
         print(point)
 
 
