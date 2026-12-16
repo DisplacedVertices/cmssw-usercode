@@ -339,12 +339,11 @@ def ps_alphas_rpv_value(proc, mass, ctau_um):
 
 
 def get_ps_alphas_rpv(nuis_name, siginfo, debug_mode=False):
-    """Parton shower for RPV SUSY, borrowed from EXO-19-013: flat lnN, correlated across bins and eras. No entry below
-    300 GeV, where EXO-19-013 has no measurement."""
-    mass = siginfo.return_mass_as_int()
-    if mass < ns_conf.ps_alphas_rpv_min_mass:
-        return []
-    unc = ps_alphas_rpv_value(siginfo.proc, mass, siginfo.return_lifetime_in_unit(unit="um"))
+    """Parton shower for RPV SUSY, borrowed from EXO-19-013: flat lnN, correlated across bins and eras. Below 300 GeV,
+    where EXO-19-013 has no measurement, the 300 GeV value; models it lacks use ps_alphas_rpv_borrow."""
+    mass = max(siginfo.return_mass_as_int(), ns_conf.ps_alphas_rpv_min_mass)
+    proc = ns_conf.ps_alphas_rpv_borrow.get(siginfo.proc, siginfo.proc)
+    unc = ps_alphas_rpv_value(proc, mass, siginfo.return_lifetime_in_unit(unit="um"))
     return [sth.NuisanceInfo(nuis_name, round(1 + unc, 4), make_updn=False, sep_yrs=False, corr=True,
                              nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
 

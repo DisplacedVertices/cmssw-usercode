@@ -67,7 +67,8 @@ ps_alphas_unc_higgs = {"VH": 0.01, "ttH": 0.01, "VBF": 0.01, "ggH": 0.015}
 # Parton shower alpha_s for the RPV SUSY signals, borrowed from EXO-19-013 because the UL RPV samples carry no shower
 # weights. sig_uncert_alphas in MFVNeutralino/test/One2Two/limitsinput.py (commit 0cad73442, the version behind the published
 # cards): per year (2017, 2018) and lifetime (0.3, 1, 10 mm), a + b*M below 500 GeV, c + d*M below 1000 GeV, e above.
-# Only g~ -> tbs and t~ -> dbar dbar from 300 GeV, where EXO-19-013 measured it; the larger of 2017 and 2018 is used in every era.
+# EXO-19-013 measured g~ -> tbs and t~ -> dbar dbar from 300 GeV. Lower masses take the 300 GeV value and t~ -> bbar bbar
+# takes t~ -> dbar dbar (ps_alphas_rpv_borrow). The larger of 2017 and 2018 is used in every era.
 ps_alphas_rpv_fits = {
     ("mfv_neu", 300, "2017"):            (8.412357E-02, -1.492608E-04, 1.366428E-02, -8.342191E-06, 5.163025E-03),
     ("mfv_stopdbardbar", 300, "2017"):   (4.162419E-02, -6.643979E-05, 1.544804E-02, -1.408750E-05, 2.704658E-03),
@@ -83,6 +84,7 @@ ps_alphas_rpv_fits = {
     ("mfv_stopdbardbar", 10000, "2018"): (6.065365E-02, -1.067197E-04, 1.328695E-02, -1.332486E-05, 1.429334E-03),
 }
 ps_alphas_rpv_min_mass = 300
+ps_alphas_rpv_borrow = {"mfv_stopbbarbbar": "mfv_stopdbardbar"}
 
 fac_scale_VH_csv_path = _ntpaths["fac_scale_VH_csv"]
 fac_scale_VH_flat = 1.04

@@ -101,9 +101,9 @@ You get HToSSTo4d_lep (VH + ttH), HToSSTo4d_bjet (ggH + VBF + ttH), HToSSTo4d (e
 
 Only points where every mode has a card are merged. Ask for another one with --points, for example --points 4d_tau10mm_M55, which has no VBF sample; the script says which modes it leaves out.
 
-For the limits with their bands, run the toys on an r grid after the asymptotic step, then collect them:
+For the limits with their bands, run the toys on an r grid after the asymptotic step, then collect them. The combined fit is slow (about 50 minutes per 1000 toys), so the 5000 toys at each r value are split into 5 jobs:
 
-    python3 submitCombine.py --tag 4bin --method hybridgrid --both-channels --subset HToSSTo4d,HToSSTo4b --grid-points 24 --toys 5000 --jobs-per-point 1 --out-dir /path/to/output
+    python3 submitCombine.py --tag 4bin --method hybridgrid --both-channels --subset HToSSTo4d,HToSSTo4b --grid-points 24 --toys 1000 --jobs-per-point 5 --out-dir /path/to/output
     python3 submitCombine.py --tag 4bin --method hybridgrid --stage collect --both-channels --subset HToSSTo4d,HToSSTo4b --out-dir /path/to/output
 
 plotHiggsCombination.py makes the figure that goes next to the per-mode overlay: the best lepton-triggered and the best displacement-triggered single mode (from --single-out, the per-mode run) against the combination (--comb-out), with the published limits.
@@ -123,7 +123,7 @@ Their cards are not in the repo. They are the published EXO-19-013 cards, the DA
 makeHighHTCombCards.py writes three cards per point: <point>_ours (our four era cards), <point>_theirs (their card as published) and <point>_comb. In the combined card:
 - their observations are set to 0, like ours, so everything stays blind; their card alone keeps its published counts, but only the background-only Asimov is ever fitted.
 - our signal is scaled by (1 - f) in each era, and one lnN, CMS_EXO24035_highHT_overlap, of size f sits on it. f is the share of our selected signal that their HT selection would also accept, because they used legacy jets and our HT veto uses UL jets. It comes from matching HT-triggered data events between the two reconstructions, and is stored per point and era in HighHTCombination/overlap_fractions.csv.
-- their signal uncertainty is one lnN per era (sig6, sig7, sig8) that sums all their sources. No name is shared with ours, so it is uncorrelated with our uncertainties.
+- their signal uncertainty is one lnN per era (sig6, sig7, sig8) that sums all their sources. Its largest piece is their TrackMover vertex uncertainty, so all three lines are moved onto our CMS_EXO24035_vtx_reco_TM_13TeV line and become one parameter with it. This is the conservative choice: it also ties their smaller pieces and their three eras to our TrackMover term, which weakens the combined limit by up to about 9% at 0.1 mm and 1-2% from 1 mm up.
 
 --cards-dir makes submitCombine.py use each card as it is (one hypothesis per <sig_id>.txt) instead of combining the era cards under Datacards. --grid-hi 3.0 widens the top of the r grid: for our cards alone at 0.1 mm the toy +2 sigma quantile comes close to the default 1.5 x the asymptotic one.
 

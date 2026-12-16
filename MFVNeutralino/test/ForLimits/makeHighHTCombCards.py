@@ -4,7 +4,8 @@
 For every point with a card in --theirs (their published cards, one <point>.txt per point), writes into --out:
   <point>_ours.txt    our four displacement era cards
   <point>_theirs.txt  their card, unchanged
-  <point>_comb.txt    both, with their observations set to 0 and the overlap correction on our signal
+  <point>_comb.txt    both, with their observations set to 0, the overlap correction on our signal, and their
+                      lumped signal uncertainty on our TrackMover nuisance
 
   python3 makeHighHTCombCards.py --ours <out-dir of makeLimitsInputROOT.py>/Datacards_4bin/bjet --theirs <dir> --out <dir>
 """
@@ -17,10 +18,39 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OVERLAP_CSV = os.path.join(HERE, "HighHTCombination", "overlap_fractions.csv")
 ERAS = ("20161", "20162", "2017", "2018")
 OVERLAP_NUIS = "CMS_EXO24035_highHT_overlap"
+THEIR_SIGNAL = ("sig6", "sig7", "sig8")
+TRACKMOVER_NUIS = "CMS_EXO24035_vtx_reco_TM_13TeV"
 
 
 def combine_cards(args):
     return subprocess.run(["combineCards.py"] + args, capture_output=True, text=True, check=True).stdout
+
+
+def signal_on_trackmover(text):
+    """Move their lumped signal lnN (sig6, sig7, sig8, one per era) onto our TrackMover line, so it is one parameter
+    with our vertex reconstruction uncertainty."""
+    lines = text.split("\n")
+    i_tm = [i for i, l in enumerate(lines) if l.split()[:2] == [TRACKMOVER_NUIS, "lnN"]]
+    i_sig = [i for i, l in enumerate(lines) if l.split()[:1] and l.split()[0] in THEIR_SIGNAL]
+    assert len(i_tm) == 1 and i_sig, "need one %s line and their signal lines" % TRACKMOVER_NUIS
+    v = lines[i_tm[0]].split()[2:]
+    for i in i_sig:
+        t = lines[i].split()
+        assert t[1] == "lnN" and len(t) == len(v) + 2, t[0]
+        for j, x in enumerate(t[2:]):
+            if x != "-":
+                assert v[j] == "-", t[0]
+                v[j] = x
+    lines[i_tm[0]] = "%s lnN %s" % (TRACKMOVER_NUIS, " ".join(v))
+    out = []
+    for i, l in enumerate(lines):
+        t = l.split()
+        if i in i_sig:
+            continue
+        if t[:1] == ["kmax"] and t[1].isdigit():
+            l = l.replace("kmax %s" % t[1], "kmax %d" % (int(t[1]) - len(i_sig)), 1)
+        out.append(l)
+    return "\n".join(out)
 
 
 def blind_and_correct(text, f):
@@ -93,7 +123,7 @@ def main():
         with open(os.path.join(args.out, point + "_theirs.txt"), "w") as fh:
             fh.write(open(theirs).read())
         with open(os.path.join(args.out, point + "_comb.txt"), "w") as fh:
-            fh.write(blind_and_correct(combine_cards(ours + ["highHT=" + theirs]), overlap[point]))
+            fh.write(blind_and_correct(signal_on_trackmover(combine_cards(ours + ["highHT=" + theirs])), overlap[point]))
         print(point)
 
 
