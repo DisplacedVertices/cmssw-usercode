@@ -130,6 +130,8 @@ sig = {
             ]),
             "channels": None,
         },
+        # Parton shower for RPV SUSY, borrowed from EXO-19-013 where it exists (displacement channel only)
+        "ps_alphas_rpv": {"procs": frozenset(["mfv_neu", "mfv_stopdbardbar"]), "channels": frozenset(["bjet"])},
         # SM cross section uncertainty; for ggH only the PDF+alpha_s part, the rest is in thu_ggH
         "xsec_higgs": {
             "procs": frozenset([

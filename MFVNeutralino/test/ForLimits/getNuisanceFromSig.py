@@ -91,6 +91,7 @@ def get_nuis_fromname(nuis_name, siginfo, nuis_ls, debug_mode=False):
     elif nuis_name == "qcd_scale_fac_VH":    new_nuis = nsfc.get_qcd_scale_fac_VH("QCDscale_fac_VH",  siginfo, debug_mode=debug_mode)
     elif nuis_name == "xsec_higgs":          new_nuis = nsfc.get_xsec_higgs(siginfo, debug_mode=debug_mode)
     elif nuis_name == "ps_alphas":           new_nuis = nsfc.get_ps_alphas("ps_alphaS", siginfo, debug_mode=debug_mode)
+    elif nuis_name == "ps_alphas_rpv":       new_nuis = nsfc.get_ps_alphas_rpv("ps_alphaS", siginfo, debug_mode=debug_mode)
     else:
         raise Exception("Error: nuisance name not implemented for " + nuis_name)
 

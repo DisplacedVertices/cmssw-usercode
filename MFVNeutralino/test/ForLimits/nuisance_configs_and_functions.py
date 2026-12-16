@@ -321,6 +321,34 @@ def get_ps_alphas(nuis_name, siginfo, debug_mode=False):
                              corr=True, nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
 
 
+def ps_alphas_rpv_value(proc, mass, ctau_um):
+    """EXO-19-013 parton shower uncertainty (sig_uncert_alphas): fit in mass per lifetime node, linear in ctau between
+    nodes, constant outside 0.3-10 mm; the larger of its 2017 and 2018 values."""
+    def at_node(node, yr):
+        a, b, c, d, e = ns_conf.ps_alphas_rpv_fits[(proc, node, yr)]
+        return a + b * mass if mass < 500 else c + d * mass if mass < 1000 else e
+    def one_year(yr):
+        if ctau_um <= 300:
+            return at_node(300, yr)
+        if ctau_um >= 10000:
+            return at_node(10000, yr)
+        lo, hi = (300, 1000) if ctau_um <= 1000 else (1000, 10000)
+        x = (ctau_um - lo) / float(hi - lo)
+        return at_node(lo, yr) * (1 - x) + at_node(hi, yr) * x
+    return max(one_year("2017"), one_year("2018"))
+
+
+def get_ps_alphas_rpv(nuis_name, siginfo, debug_mode=False):
+    """Parton shower for RPV SUSY, borrowed from EXO-19-013: flat lnN, correlated across bins and eras. No entry below
+    300 GeV, where EXO-19-013 has no measurement."""
+    mass = siginfo.return_mass_as_int()
+    if mass < ns_conf.ps_alphas_rpv_min_mass:
+        return []
+    unc = ps_alphas_rpv_value(siginfo.proc, mass, siginfo.return_lifetime_in_unit(unit="um"))
+    return [sth.NuisanceInfo(nuis_name, round(1 + unc, 4), make_updn=False, sep_yrs=False, corr=True,
+                             nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
+
+
 def get_xsec_higgs(siginfo, debug_mode=False):
     """SM Higgs cross section uncertainty: asymmetric lnN, flat, correlated across bins, eras and channels.
     The limit is on B(H->SS), so it assumes these cross sections."""
