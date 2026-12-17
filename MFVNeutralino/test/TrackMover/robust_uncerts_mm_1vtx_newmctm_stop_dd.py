@@ -717,7 +717,6 @@ with tempfile.NamedTemporaryFile(mode='w', dir='.', delete=False) as csv_out:
     for row in tm_rows:
         writer.writerow(row[:4] + tuple('%.4f' % value for value in row[4:]))
 os.rename(csv_out.name, csv_name)
-os.rename(csv_out.name, csv_name)
 print("TM_CSV %s" % csv_name)
 
 ps = plot_saver(plot_dir('TM_Results_Dec11_2026_stop_dd_m%s' % mass), size=(700,600), pdf=True, log=False)
