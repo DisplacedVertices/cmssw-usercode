@@ -251,7 +251,7 @@ namespace hlt_trig_helpers {
 
   static const bool split_by_hlt = true; // Flag for whether to split histograms
 
-   static const bool hlt_use_offline_sel = true; // Apply the corresponding offline selection for each trigger
+  static const bool hlt_use_offline_sel = true; // Apply the corresponding offline selection for each trigger
 
   struct hlt_trig_info { // struct storing HLT trigger information
     int year;
@@ -371,10 +371,22 @@ namespace hlt_trig_helpers {
 
   static const vector<int> hlt_path_indices = get_hlt_path_indices();
 
+  template <typename EventT>
+  inline bool pass_hlt_and_offline(const int n, const EventT& event) {
+    // For the nth trigger of hlt_trig_list (or of hlt_path_indices), check if the event passes the HLT trigger and the corresponding offline selection (if applicable)
+    const int path_i = hlt_path_indices[n];
+    if (event->found_hlt(path_i) && event->pass_hlt(path_i) &&
+        (!hlt_use_offline_sel || !hlt_trig_list[n].offline_sel || hlt_trig_list[n].offline_sel(*event))
+        ) {
+      return true;
+    }
+    return false;
+  }
+
 
   template <size_t N>
   inline void make_TH1F_HLT(edm::Service<TFileService>& fs, TH1F* (&hs)[N], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
-    make_TH1F_split(fs, hs, name, xlabel, ylabel, nbins, xmin, xmax, hlt_trig_helpers::get_nth_hlt_tag, hlt_trig_helpers::get_nth_hlt_axislabel);
+    make_TH1F_split(fs, hs, name, xlabel, ylabel, nbins, xmin, xmax, get_nth_hlt_tag, get_nth_hlt_axislabel);
   }
 
   template <typename EventT>
@@ -388,7 +400,7 @@ namespace hlt_trig_helpers {
       const int path_i = hlt_path_indices[i];
       if (event->found_hlt(path_i) && event->pass_hlt(path_i)) {
         found_trig = true;
-        if (!hlt_use_offline_sel || !hlt_trig_list[i].offline_sel || hlt_trig_list[i].offline_sel(*event)) {
+        if (pass_hlt_and_offline(i, event)) {
           hs[i+1]->Fill(val, w);
         }
       }
@@ -615,11 +627,7 @@ namespace make_multi_dim_plot {
     for (int i = 0; i < hlt_trig_helpers::hlt_trig_nentries; ++i) {
       bool pass_hlt = (i == 0);
       if (i > 0) {
-        const int path_i = hlt_trig_helpers::hlt_path_indices[i-1];
-        pass_hlt = event->found_hlt(path_i) && event->pass_hlt(path_i) &&
-          (!hlt_trig_helpers::hlt_use_offline_sel ||
-           !hlt_trig_helpers::hlt_trig_list[i-1].offline_sel ||
-           hlt_trig_helpers::hlt_trig_list[i-1].offline_sel(*event));
+        pass_hlt = hlt_trig_helpers::pass_hlt_and_offline(i-1, event);
       }
       if (!pass_hlt) {continue;}
 

@@ -56,9 +56,7 @@ class MFVVertexHistos : public edm::EDAnalyzer {
     if (!split_by_hlt) {return;}
 
     for (int i = 0; i < hlt_trig_num; ++i) {
-      const int path_i = hlt_path_indices[i];
-      if (mevent->found_hlt(path_i) && mevent->pass_hlt(path_i) &&
-          (!hlt_use_offline_sel || !hlt_trig_list[i].offline_sel || hlt_trig_list[i].offline_sel(*mevent))) {
+      if (hlt_trig_helpers::pass_hlt_and_offline(i-1, mevent)) {
         fill(&hs[i+1], 0, val, weight);
       }
     }
@@ -79,10 +77,7 @@ class MFVVertexHistos : public edm::EDAnalyzer {
     for (int i = 0; i < int(N1); ++i) {
       bool pass_hlt = (i == 0);
       if (i > 0) {
-        const int path_i = hlt_trig_helpers::hlt_path_indices[i-1];
-        pass_hlt = mevent->found_hlt(path_i) && mevent->pass_hlt(path_i) &&
-          (!hlt_trig_helpers::hlt_use_offline_sel || !hlt_trig_helpers::hlt_trig_list[i-1].offline_sel ||
-           hlt_trig_helpers::hlt_trig_list[i-1].offline_sel(*mevent));
+        pass_hlt = hlt_trig_helpers::pass_hlt_and_offline(i-1, mevent);
       }
       if (!pass_hlt) {continue;}
 
