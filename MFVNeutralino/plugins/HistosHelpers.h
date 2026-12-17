@@ -293,23 +293,43 @@ namespace hlt_trig_helpers {
   }
   inline bool offline_tri_bjet_2018(const MFVEvent& event) { return offline_tri_bjet(event, 95, 65, 60, 55, 425); }
   inline bool offline_tri_bjet_2017(const MFVEvent& event) { return offline_tri_bjet(event, 90, 75, 55, 55, 350); }
+  inline bool offline_skew_tri_bjet_2016(const MFVEvent& event) { return offline_tri_bjet(event, 100, 100, 35, 35, -1); }
+  inline bool offline_symm_tri_bjet_2016(const MFVEvent& event) { return offline_tri_bjet(event, 50, 50, 50, 50, -1); }
+
+  inline bool offline_general_displaced(const MFVEvent& event, const double caloht_cut, const double pt_cut) {
+    double caloht = 0.0;
+    int ncalojets = event.calo_jet_pt.size();
+    int ncalojetsptpass = 0;
+    if (ncalojets < 2) {return false;}
+    for (int i = 0; i < ncalojets; ++i) {
+      if (event.calo_jet_pt[i] > 30.0 and fabs(event.calo_jet_eta[i]) < 2.5) caloht += event.calo_jet_pt[i];
+      if (event.calo_jet_pt[i] > pt_cut && fabs(event.calo_jet_eta[i]) < 2.0) {++ncalojetsptpass;}
+    }
+    return caloht > caloht_cut && ncalojetsptpass >= 2;
+  }
+  inline bool offline_default_disp_2018(const MFVEvent& event) { return offline_general_displaced(event, 430, 40); }
+  inline bool offline_default_disp_2017(const MFVEvent& event) { return offline_general_displaced(event, 430, 40); }
+  inline bool offline_default_disp_2016(const MFVEvent& event) { return offline_general_displaced(event, 470, 50); }
+  inline bool offline_inclusive_disp_2018(const MFVEvent& event) { return offline_general_displaced(event, 650, 60); }
+  inline bool offline_inclusive_disp_2017(const MFVEvent& event) { return offline_general_displaced(event, 650, 60); }
+  inline bool offline_inclusive_disp_2016(const MFVEvent& event) { return offline_general_displaced(event, 800, 100); }
 
   static const vector<hlt_trig_info> hlt_trig_AN_list = { // Store the HLT trigger information: year applicable, path, and display name
     { 2016, "HLT_DoubleJetsC100_DoubleBTagCSV_p014_DoublePFJetsC100MaxDeta1p6_v", "di-bjet", offline_di_bjet_2016 },
-    { 2016, "HLT_QuadJet45_TripleBTagCSV_p087_v", "symmetric tri-bjet" },
-    { 2016, "HLT_DoubleJet90_Double30_TripleBTagCSV_p087_v", "skewed tri-bjet" },
-    { 2016, "HLT_HT350_DisplacedDijet40_DisplacedTrack_v", "default displaced" },
-    { 2016, "HLT_HT650_DisplacedDijet80_Inclusive_v", "inclusive displaced" },
+    { 2016, "HLT_QuadJet45_TripleBTagCSV_p087_v", "symmetric tri-bjet", offline_symm_tri_bjet_2016 },
+    { 2016, "HLT_DoubleJet90_Double30_TripleBTagCSV_p087_v", "skewed tri-bjet", offline_skew_tri_bjet_2016 },
+    { 2016, "HLT_HT350_DisplacedDijet40_DisplacedTrack_v", "default displaced", offline_default_disp_2016 },
+    { 2016, "HLT_HT650_DisplacedDijet80_Inclusive_v", "inclusive displaced", offline_inclusive_disp_2016 },
 
     { 2017, "HLT_DoublePFJets100MaxDeta1p6_DoubleCaloBTagCSV_p33_v", "di-bjet", offline_di_bjet_2017 },
     { 2017, "HLT_PFHT300PT30_QuadPFJet_75_60_45_40_TriplePFBTagCSV_3p0_v", "tri-bjet", offline_tri_bjet_2017 },
-    { 2017, "HLT_HT430_DisplacedDijet40_DisplacedTrack_v", "default displaced" },
-    { 2017, "HLT_HT650_DisplacedDijet60_Inclusive_v", "inclusive displaced" },
+    { 2017, "HLT_HT430_DisplacedDijet40_DisplacedTrack_v", "default displaced", offline_default_disp_2017 },
+    { 2017, "HLT_HT650_DisplacedDijet60_Inclusive_v", "inclusive displaced", offline_inclusive_disp_2017 },
 
     { 2018, "HLT_DoublePFJets116MaxDeta1p6_DoubleCaloBTagDeepCSV_p71_v", "di-bjet", offline_di_bjet_2018 },
     { 2018, "HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepCSV_4p5_v", "tri-bjet", offline_tri_bjet_2018 },
-    { 2018, "HLT_HT430_DisplacedDijet40_DisplacedTrack_v", "default displaced" },
-    { 2018, "HLT_HT650_DisplacedDijet60_Inclusive_v", "inclusive displaced" },
+    { 2018, "HLT_HT430_DisplacedDijet40_DisplacedTrack_v", "default displaced", offline_default_disp_2018 },
+    { 2018, "HLT_HT650_DisplacedDijet60_Inclusive_v", "inclusive displaced", offline_inclusive_disp_2018 },
   };
 
 
