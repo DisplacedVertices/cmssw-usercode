@@ -41,6 +41,8 @@ void open_mc_dat_tfiles(TFile*& f_dat, vector<TFile*>& tfiles, const string& yr,
 void open_sig_tfiles(vector<vector<vector<TFile*>>>& fs_sig, const string& yr, const string& sig_prefix, const string& sig_suffix, const vector<vector<string>>& signames, const bool debug) {
 
   const map<string, vector<string>> year_divs = {
+    {"20161", {"20161"}},
+    {"20162", {"20162"}},
     {"2016", {"20161", "20162"}},
     {"2017", {"2017"}},
     {"2018", {"2018"}},

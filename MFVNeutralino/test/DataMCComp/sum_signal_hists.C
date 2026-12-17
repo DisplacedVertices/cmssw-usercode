@@ -8,6 +8,8 @@ void sum_signal_hists(TH1F*& h_sig, vector<vector<TFile*>>& fs_sig, const vector
   };
   
   const map<string, vector<string>> year_divs = {
+    {"20161", {"20161"}},
+    {"20162", {"20162"}},
     {"2016", {"20161", "20162"}},
     {"2017", {"2017"}},
     {"2018", {"2018"}},
