@@ -285,14 +285,17 @@ namespace hlt_trig_helpers {
     return false;
   }
   inline bool offline_di_bjet_2018(const MFVEvent& event) { return offline_di_bjet(event, 140); }
-  inline bool offline_di_bjet_2017(const MFVEvent& event) { return offline_di_bjet(event, 125); }
+  // inline bool offline_di_bjet_2017(const MFVEvent& event) { return offline_di_bjet(event, 125); }
+  inline bool offline_di_bjet_2017(const MFVEvent& event) { return offline_di_bjet(event, 140); } // temporarily tightening offline cuts
   inline bool offline_di_bjet_2016(const MFVEvent& event) { return offline_di_bjet(event, 110); }
 
   inline bool offline_tri_bjet(const MFVEvent& event, const double pt0, const double pt1, const double pt2, const double pt3, const double ht) {
     return event.nth_jet_pt(0) > pt0 && event.nth_jet_pt(1) > pt1 && event.nth_jet_pt(2) > pt2 && event.nth_jet_pt(3) > pt3 && event.jet_ht(30) > ht && event.nbtags(0) >= 3;
   }
-  inline bool offline_tri_bjet_2018(const MFVEvent& event) { return offline_tri_bjet(event, 95, 65, 60, 55, 425); }
-  inline bool offline_tri_bjet_2017(const MFVEvent& event) { return offline_tri_bjet(event, 90, 75, 55, 55, 350); }
+  // inline bool offline_tri_bjet_2018(const MFVEvent& event) { return offline_tri_bjet(event, 95, 65, 60, 55, 425); }
+  // inline bool offline_tri_bjet_2017(const MFVEvent& event) { return offline_tri_bjet(event, 90, 75, 55, 55, 350); }
+  inline bool offline_tri_bjet_2018(const MFVEvent& event) { return offline_tri_bjet(event, 95, 75, 60, 55, 425); }
+  inline bool offline_tri_bjet_2017(const MFVEvent& event) { return offline_tri_bjet(event, 95, 75, 60, 55, 425); }
   inline bool offline_skew_tri_bjet_2016(const MFVEvent& event) { return offline_tri_bjet(event, 100, 100, 35, 35, -1); }
   inline bool offline_symm_tri_bjet_2016(const MFVEvent& event) { return offline_tri_bjet(event, 50, 50, 50, 50, -1); }
 
