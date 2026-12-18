@@ -122,6 +122,25 @@ sig = {
         # Process-specific theory systematics (year- and bin-correlated, no CMS_EXO24035_ prefix)
         "thu_ggH":           {"procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]), "channels": None},
         "qcd_scale_fac_VH":  {"procs": frozenset(["VHToSSTodddd", "VHToSSTobbbb"]),   "channels": None},
+        "ps_alphas": {
+            "procs": frozenset([
+                "VHToSSTodddd", "VHToSSTobbbb", "ggHToSSTodddd", "ggHToSSTobbbb",
+                "ttHToSSTo4b", "ttHToSSTo4d", "ttHToSSTo2b2d", "ttHToSSTo4s",
+                "VBFHToSSTo4b", "VBFHToSSTo4d", "VBFHToSSTo2b2d", "VBFHToSSTo4s",
+            ]),
+            "channels": None,
+        },
+        # Parton shower for RPV SUSY, borrowed from EXO-19-013 (displacement channel only)
+        "ps_alphas_rpv": {"procs": frozenset(["mfv_neu", "mfv_stopdbardbar", "mfv_stopbbarbbar"]), "channels": frozenset(["bjet"])},
+        # SM cross section uncertainty; for ggH only the PDF+alpha_s part, the rest is in thu_ggH
+        "xsec_higgs": {
+            "procs": frozenset([
+                "VHToSSTodddd", "VHToSSTobbbb", "ggHToSSTodddd", "ggHToSSTobbbb",
+                "ttHToSSTo4b", "ttHToSSTo4d", "ttHToSSTo2b2d", "ttHToSSTo4s",
+                "VBFHToSSTo4b", "VBFHToSSTo4d", "VBFHToSSTo2b2d", "VBFHToSSTo4s",
+            ]),
+            "channels": None,
+        },
     },
     "pTH_corr_procs": frozenset(["ggHToSSTodddd", "ggHToSSTobbbb"]),
 }
@@ -206,6 +225,7 @@ nuisance_table_paths = {
     "disp_trig_uncerts": _abs(_cfg["nuisance_tables"]["disp_trig_uncerts"]),
     "fac_scale_VH_csv": _abs(_cfg["nuisance_tables"]["fac_scale_VH_csv"]),
     "ggH_pTH_csv":      _abs(_cfg["nuisance_tables"]["ggH_pTH_csv"]),
+    "vtx_mtrk_sumpt_csv": _abs(_cfg["nuisance_tables"]["vtx_mtrk_sumpt_csv"]),
 }
 
 # --------------------------------------------------------------------------

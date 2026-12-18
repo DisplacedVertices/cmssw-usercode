@@ -1,0 +1,396 @@
+channel,point,era_group,delta,source,delta_own,delta_run2,n_group,n_20161,n_20162,n_2017,n_2018
+lep,VHToSSTobbbb_tau300um_M40,20161-2,0.0530,nearest lifetime VHToSSTobbbb_tau1mm_M40,0.3845,0.1403,8,6,2,,
+lep,VHToSSTobbbb_tau300um_M40,2017-8,0.0823,nearest lifetime VHToSSTobbbb_tau1mm_M40,0.1003,0.1403,20,,,8,12
+lep,VHToSSTobbbb_tau1mm_M40,20161-2,0.0530,own,0.0530,0.0753,72,40,32,,
+lep,VHToSSTobbbb_tau1mm_M40,2017-8,0.0823,own,0.0823,0.0753,118,,,51,67
+lep,VHToSSTobbbb_tau3mm_M40,20161-2,0.0638,own,0.0638,0.0983,99,49,50,,
+lep,VHToSSTobbbb_tau3mm_M40,2017-8,0.1145,own,0.1145,0.0983,197,,,97,100
+lep,VHToSSTobbbb_tau10mm_M40,20161-2,0.1550,own,0.1550,0.1667,78,41,37,,
+lep,VHToSSTobbbb_tau10mm_M40,2017-8,0.1718,own,0.1718,0.1667,122,,,66,56
+lep,VHToSSTobbbb_tau30mm_M40,20161-2,0.1550,nearest lifetime VHToSSTobbbb_tau10mm_M40,0.0500,0.2545,12,5,7,,
+lep,VHToSSTobbbb_tau30mm_M40,2017-8,0.1718,nearest lifetime VHToSSTobbbb_tau10mm_M40,0.3175,0.2545,28,,,18,10
+lep,VHToSSTobbbb_tau100um_M55,20161-2,0.0549,nearest lifetime VHToSSTobbbb_tau300um_M55,0.0000,0.0000,2,1,1,,
+lep,VHToSSTobbbb_tau100um_M55,2017-8,0.0628,nearest lifetime VHToSSTobbbb_tau300um_M55,0.0000,0.0000,3,,,2,1
+lep,VHToSSTobbbb_tau300um_M55,20161-2,0.0549,run2,0.0135,0.0549,28,17,11,,
+lep,VHToSSTobbbb_tau300um_M55,2017-8,0.0628,own,0.0628,0.0549,86,,,36,50
+lep,VHToSSTobbbb_tau1mm_M55,20161-2,0.0421,own,0.0421,0.1476,206,111,95,,
+lep,VHToSSTobbbb_tau1mm_M55,2017-8,0.1825,own,0.1825,0.1476,411,,,195,216
+lep,VHToSSTobbbb_tau3mm_M55,20161-2,0.0287,own,0.0287,0.1159,412,209,203,,
+lep,VHToSSTobbbb_tau3mm_M55,2017-8,0.1550,own,0.1550,0.1159,655,,,311,344
+lep,VHToSSTobbbb_tau10mm_M55,20161-2,0.0645,own,0.0645,0.0969,429,229,200,,
+lep,VHToSSTobbbb_tau10mm_M55,2017-8,0.1181,own,0.1181,0.0969,488,,,227,261
+lep,VHToSSTobbbb_tau30mm_M55,20161-2,0.1062,own,0.1062,0.1208,127,59,68,,
+lep,VHToSSTobbbb_tau30mm_M55,2017-8,0.1291,own,0.1291,0.1208,150,,,65,85
+lep,VHToSSTodddd_tau300um_M15,20161-2,0.1164,nearest lifetime VHToSSTodddd_tau1mm_M15,0.0000,0.1817,2,2,0,,
+lep,VHToSSTodddd_tau300um_M15,2017-8,0.1174,nearest lifetime VHToSSTodddd_tau1mm_M15,0.1967,0.1817,18,,,9,9
+lep,VHToSSTodddd_tau1mm_M15,20161-2,0.1164,run2,0.0000,0.1164,5,3,2,,
+lep,VHToSSTodddd_tau1mm_M15,2017-8,0.1174,own,0.1174,0.1164,158,,,76,82
+lep,VHToSSTodddd_tau3mm_M15,20161-2,0.2090,run2,0.0000,0.2090,7,6,1,,
+lep,VHToSSTodddd_tau3mm_M15,2017-8,0.2137,own,0.2137,0.2090,194,,,83,111
+lep,VHToSSTodddd_tau10mm_M15,20161-2,0.2069,run2,0.6431,0.2069,4,2,2,,
+lep,VHToSSTodddd_tau10mm_M15,2017-8,0.2036,own,0.2036,0.2069,59,,,26,33
+lep,VHToSSTodddd_tau30mm_M15,20161-2,0.2069,nearest lifetime VHToSSTodddd_tau10mm_M15,0.4927,0.1739,4,3,1,,
+lep,VHToSSTodddd_tau30mm_M15,2017-8,0.2036,nearest lifetime VHToSSTodddd_tau10mm_M15,0.0315,0.1739,7,,,6,1
+lep,VHToSSTodddd_tau100um_M40,20161-2,0.0053,nearest lifetime VHToSSTodddd_tau300um_M40,0.0000,0.0000,10,5,5,,
+lep,VHToSSTodddd_tau100um_M40,2017-8,0.0191,nearest lifetime VHToSSTodddd_tau300um_M40,0.0000,0.0000,67,,,22,45
+lep,VHToSSTodddd_tau300um_M40,20161-2,0.0053,own,0.0053,0.0174,266,144,122,,
+lep,VHToSSTodddd_tau300um_M40,2017-8,0.0191,own,0.0191,0.0174,1248,,,602,646
+lep,VHToSSTodddd_tau1mm_M40,20161-2,0.0083,own,0.0083,0.0242,1810,930,880,,
+lep,VHToSSTodddd_tau1mm_M40,2017-8,0.0269,own,0.0269,0.0242,6074,,,2957,3117
+lep,VHToSSTodddd_tau3mm_M40,20161-2,0.0295,own,0.0295,0.0381,2552,1284,1268,,
+lep,VHToSSTodddd_tau3mm_M40,2017-8,0.0397,own,0.0397,0.0381,9132,,,4505,4627
+lep,VHToSSTodddd_tau10mm_M40,20161-2,0.0303,own,0.0303,0.0495,2022,999,1023,,
+lep,VHToSSTodddd_tau10mm_M40,2017-8,0.0537,own,0.0537,0.0495,5000,,,2465,2535
+lep,VHToSSTodddd_tau30mm_M40,20161-2,0.0423,own,0.0423,0.0657,430,213,217,,
+lep,VHToSSTodddd_tau30mm_M40,2017-8,0.0714,own,0.0714,0.0657,1233,,,618,615
+lep,VHToSSTodddd_tau100um_M55,20161-2,0.0027,run2,0.0000,0.0027,23,13,10,,
+lep,VHToSSTodddd_tau100um_M55,2017-8,0.0035,own,0.0035,0.0027,101,,,54,47
+lep,VHToSSTodddd_tau300um_M55,20161-2,0.0066,own,0.0066,0.0108,451,230,221,,
+lep,VHToSSTodddd_tau300um_M55,2017-8,0.0115,own,0.0115,0.0108,1979,,,978,1001
+lep,VHToSSTodddd_tau1mm_M55,20161-2,0.0088,own,0.0088,0.0178,3084,1571,1513,,
+lep,VHToSSTodddd_tau1mm_M55,2017-8,0.0196,own,0.0196,0.0178,9521,,,4755,4766
+lep,VHToSSTodddd_tau3mm_M55,20161-2,0.0189,own,0.0189,0.0286,4902,2368,2534,,
+lep,VHToSSTodddd_tau3mm_M55,2017-8,0.0308,own,0.0308,0.0286,15403,,,7607,7796
+lep,VHToSSTodddd_tau10mm_M55,20161-2,0.0205,own,0.0205,0.0398,4793,2312,2481,,
+lep,VHToSSTodddd_tau10mm_M55,2017-8,0.0447,own,0.0447,0.0398,10806,,,5267,5539
+lep,VHToSSTodddd_tau30mm_M55,20161-2,0.0320,own,0.0320,0.0528,1315,611,704,,
+lep,VHToSSTodddd_tau30mm_M55,2017-8,0.0582,own,0.0582,0.0528,3609,,,1751,1858
+lep,ttHToSSTo2b2d_tau1mm_M55,20161-2,0.0189,own,0.0189,0.0333,1665,815,850,,
+lep,ttHToSSTo2b2d_tau1mm_M55,2017-8,0.0372,own,0.0372,0.0333,4371,,,2050,2321
+lep,ttHToSSTo2b2d_tau10mm_M55,20161-2,0.0363,own,0.0363,0.0510,2858,1327,1531,,
+lep,ttHToSSTo2b2d_tau10mm_M55,2017-8,0.0547,own,0.0547,0.0510,8001,,,3884,4117
+lep,ttHToSSTo4b_tau100um_M40,20161-2,0.0679,nearest lifetime ttHToSSTo4b_tau1mm_M40,0.0000,0.0000,1,1,0,,
+lep,ttHToSSTo4b_tau100um_M40,2017-8,0.1875,nearest lifetime ttHToSSTo4b_tau1mm_M40,0.0000,0.0000,5,,,0,5
+lep,ttHToSSTo4b_tau300um_M40,20161-2,0.0679,nearest lifetime ttHToSSTo4b_tau1mm_M40,0.0000,0.0492,17,12,5,,
+lep,ttHToSSTo4b_tau300um_M40,2017-8,0.1875,nearest lifetime ttHToSSTo4b_tau1mm_M40,0.0710,0.0492,31,,,16,15
+lep,ttHToSSTo4b_tau1mm_M40,20161-2,0.0679,own,0.0679,0.1593,87,52,35,,
+lep,ttHToSSTo4b_tau1mm_M40,2017-8,0.1875,own,0.1875,0.1593,207,,,92,115
+lep,ttHToSSTo4b_tau3mm_M40,20161-2,0.1112,own,0.1112,0.1697,167,80,87,,
+lep,ttHToSSTo4b_tau3mm_M40,2017-8,0.1902,own,0.1902,0.1697,349,,,170,179
+lep,ttHToSSTo4b_tau10mm_M40,20161-2,0.1491,own,0.1491,0.1500,146,81,65,,
+lep,ttHToSSTo4b_tau10mm_M40,2017-8,0.1505,own,0.1505,0.1500,179,,,71,108
+lep,ttHToSSTo4b_tau30mm_M40,20161-2,0.1307,run2,0.1334,0.1307,39,23,16,,
+lep,ttHToSSTo4b_tau30mm_M40,2017-8,0.1293,own,0.1293,0.1307,51,,,19,32
+lep,ttHToSSTo4b_tau100um_M55,20161-2,0.0844,nearest lifetime ttHToSSTo4b_tau300um_M55,0.0000,0.0537,7,4,3,,
+lep,ttHToSSTo4b_tau100um_M55,2017-8,0.1097,nearest lifetime ttHToSSTo4b_tau300um_M55,0.0853,0.0537,10,,,6,4
+lep,ttHToSSTo4b_tau300um_M55,20161-2,0.0844,run2,0.0000,0.0844,52,28,24,,
+lep,ttHToSSTo4b_tau300um_M55,2017-8,0.1097,own,0.1097,0.0844,140,,,65,75
+lep,ttHToSSTo4b_tau1mm_M55,20161-2,0.0439,own,0.0439,0.0910,292,161,131,,
+lep,ttHToSSTo4b_tau1mm_M55,2017-8,0.1046,own,0.1046,0.0910,720,,,324,396
+lep,ttHToSSTo4b_tau3mm_M55,20161-2,0.0704,own,0.0704,0.1106,602,309,293,,
+lep,ttHToSSTo4b_tau3mm_M55,2017-8,0.1242,own,0.1242,0.1106,1186,,,537,649
+lep,ttHToSSTo4b_tau10mm_M55,20161-2,0.0988,own,0.0988,0.1400,589,279,310,,
+lep,ttHToSSTo4b_tau10mm_M55,2017-8,0.1604,own,0.1604,0.1400,838,,,377,461
+lep,ttHToSSTo4b_tau30mm_M55,20161-2,0.1167,own,0.1167,0.1399,194,99,95,,
+lep,ttHToSSTo4b_tau30mm_M55,2017-8,0.1525,own,0.1525,0.1399,263,,,128,135
+lep,ttHToSSTo4d_tau100um_M15,20161-2,0.1478,nearest lifetime ttHToSSTo4d_tau1mm_M15,,0.0000,0,0,0,,
+lep,ttHToSSTo4d_tau100um_M15,2017-8,0.1511,nearest lifetime ttHToSSTo4d_tau1mm_M15,0.0000,0.0000,2,,,1,1
+lep,ttHToSSTo4d_tau300um_M15,20161-2,0.1478,nearest lifetime ttHToSSTo4d_tau1mm_M15,0.0000,0.0754,1,0,1,,
+lep,ttHToSSTo4d_tau300um_M15,2017-8,0.1511,nearest lifetime ttHToSSTo4d_tau1mm_M15,0.0768,0.0754,23,,,16,7
+lep,ttHToSSTo4d_tau1mm_M15,20161-2,0.1478,run2,0.0000,0.1478,4,3,1,,
+lep,ttHToSSTo4d_tau1mm_M15,2017-8,0.1511,own,0.1511,0.1478,140,,,72,68
+lep,ttHToSSTo4d_tau3mm_M15,20161-2,0.2489,run2,0.0000,0.2489,4,1,3,,
+lep,ttHToSSTo4d_tau3mm_M15,2017-8,0.2534,own,0.2534,0.2489,148,,,74,74
+lep,ttHToSSTo4d_tau10mm_M15,20161-2,0.2489,nearest lifetime ttHToSSTo4d_tau3mm_M15,0.0000,0.2477,2,1,1,,
+lep,ttHToSSTo4d_tau10mm_M15,2017-8,0.2534,nearest lifetime ttHToSSTo4d_tau3mm_M15,0.2555,0.2477,41,,,22,19
+lep,ttHToSSTo4d_tau30mm_M15,20161-2,0.2489,nearest lifetime ttHToSSTo4d_tau3mm_M15,0.0000,0.2501,1,1,0,,
+lep,ttHToSSTo4d_tau30mm_M15,2017-8,0.2534,nearest lifetime ttHToSSTo4d_tau3mm_M15,0.2672,0.2501,12,,,6,6
+lep,ttHToSSTo4d_tau100um_M40,20161-2,0.0114,run2,0.0592,0.0114,20,13,7,,
+lep,ttHToSSTo4d_tau100um_M40,2017-8,0.0063,own,0.0063,0.0114,121,,,54,67
+lep,ttHToSSTo4d_tau300um_M40,20161-2,0.0078,own,0.0078,0.0156,422,229,193,,
+lep,ttHToSSTo4d_tau300um_M40,2017-8,0.0166,own,0.0166,0.0156,2213,,,1090,1123
+lep,ttHToSSTo4d_tau1mm_M40,20161-2,0.0161,own,0.0161,0.0269,2344,1184,1160,,
+lep,ttHToSSTo4d_tau1mm_M40,2017-8,0.0287,own,0.0287,0.0269,10279,,,4888,5391
+lep,ttHToSSTo4d_tau3mm_M40,20161-2,0.0237,own,0.0237,0.0391,4461,2231,2230,,
+lep,ttHToSSTo4d_tau3mm_M40,2017-8,0.0421,own,0.0421,0.0391,15867,,,7598,8269
+lep,ttHToSSTo4d_tau10mm_M40,20161-2,0.0320,own,0.0320,0.0490,2886,1387,1499,,
+lep,ttHToSSTo4d_tau10mm_M40,2017-8,0.0529,own,0.0529,0.0490,8868,,,4288,4580
+lep,ttHToSSTo4d_tau30mm_M40,20161-2,0.0413,own,0.0413,0.0631,777,400,377,,
+lep,ttHToSSTo4d_tau30mm_M40,2017-8,0.0682,own,0.0682,0.0631,2332,,,1152,1180
+lep,ttHToSSTo4d_tau100um_M55,20161-2,0.0056,run2,0.0000,0.0056,38,18,20,,
+lep,ttHToSSTo4d_tau100um_M55,2017-8,0.0063,own,0.0063,0.0056,211,,,118,93
+lep,ttHToSSTo4d_tau300um_M55,20161-2,0.0035,own,0.0035,0.0124,783,396,387,,
+lep,ttHToSSTo4d_tau300um_M55,2017-8,0.0139,own,0.0139,0.0124,3223,,,1562,1661
+lep,ttHToSSTo4d_tau1mm_M55,20161-2,0.0091,own,0.0091,0.0161,4517,2352,2165,,
+lep,ttHToSSTo4d_tau1mm_M55,2017-8,0.0175,own,0.0175,0.0161,16053,,,7872,8181
+lep,ttHToSSTo4d_tau3mm_M55,20161-2,0.0172,own,0.0172,0.0240,8312,4033,4279,,
+lep,ttHToSSTo4d_tau3mm_M55,2017-8,0.0255,own,0.0255,0.0240,25965,,,12829,13136
+lep,ttHToSSTo4d_tau10mm_M55,20161-2,0.0289,own,0.0289,0.0330,6995,3337,3658,,
+lep,ttHToSSTo4d_tau10mm_M55,2017-8,0.0341,own,0.0341,0.0330,19137,,,9066,10071
+lep,ttHToSSTo4d_tau30mm_M55,20161-2,0.0412,own,0.0412,0.0398,2542,1208,1334,,
+lep,ttHToSSTo4d_tau30mm_M55,2017-8,0.0394,own,0.0394,0.0398,6475,,,3052,3423
+lep,ttHToSSTo4s_tau10mm_M55,20161-2,0.0269,own,0.0269,0.0357,5527,2653,2874,,
+lep,ttHToSSTo4s_tau10mm_M55,2017-8,0.0380,own,0.0380,0.0357,15614,,,7487,8127
+bjet,VBFHToSSTo2b2d_tau1mm_M55,20161-2,0.0063,own,0.0063,0.0063,260,122,138,,
+bjet,VBFHToSSTo4b_tau1mm_M40,20161-2,0.1399,ggH bbbb ggHToSSTobbbb_tau1mm_M40,0.0000,0.0000,6,4,2,,
+bjet,VBFHToSSTo4b_tau3mm_M40,20161-2,0.1399,ggH bbbb ggHToSSTobbbb_tau1mm_M40,0.0000,0.0000,9,7,2,,
+bjet,VBFHToSSTo4b_tau100um_M55,20161-2,0.0099,ggH bbbb ggHToSSTobbbb_tau1mm_M55,0.0000,0.0000,1,0,1,,
+bjet,VBFHToSSTo4b_tau300um_M55,20161-2,0.0099,ggH bbbb ggHToSSTobbbb_tau1mm_M55,0.0000,0.0000,8,3,5,,
+bjet,VBFHToSSTo4b_tau1mm_M55,20161-2,0.0099,ggH bbbb ggHToSSTobbbb_tau1mm_M55,0.0000,0.0000,21,13,8,,
+bjet,VBFHToSSTo4b_tau3mm_M55,20161-2,0.0099,ggH bbbb ggHToSSTobbbb_tau1mm_M55,0.0501,0.0501,31,21,10,,
+bjet,VBFHToSSTo4b_tau10mm_M55,20161-2,0.0354,ggH bbbb ggHToSSTobbbb_tau10mm_M55,0.1670,0.1670,12,7,5,,
+bjet,VBFHToSSTo4b_tau30mm_M55,20161-2,0.0354,ggH bbbb ggHToSSTobbbb_tau10mm_M55,0.0000,0.0000,5,1,4,,
+bjet,VBFHToSSTo4d_tau100um_M40,20161-2,0.0077,nearest lifetime VBFHToSSTo4d_tau1mm_M40,0.0000,0.0000,7,3,4,,
+bjet,VBFHToSSTo4d_tau300um_M40,20161-2,0.0077,nearest lifetime VBFHToSSTo4d_tau1mm_M40,0.0000,0.0000,98,49,49,,
+bjet,VBFHToSSTo4d_tau1mm_M40,20161-2,0.0077,own,0.0077,0.0077,337,179,158,,
+bjet,VBFHToSSTo4d_tau3mm_M40,20161-2,0.0084,own,0.0084,0.0084,319,154,165,,
+bjet,VBFHToSSTo4d_tau10mm_M40,20161-2,0.0084,nearest lifetime VBFHToSSTo4d_tau3mm_M40,0.0000,0.0000,93,37,56,,
+bjet,VBFHToSSTo4d_tau30mm_M40,20161-2,0.0084,nearest lifetime VBFHToSSTo4d_tau3mm_M40,0.0000,0.0000,13,3,10,,
+bjet,VBFHToSSTo4d_tau100um_M55,20161-2,0.0021,nearest lifetime VBFHToSSTo4d_tau1mm_M55,0.0000,0.0000,10,7,3,,
+bjet,VBFHToSSTo4d_tau300um_M55,20161-2,0.0021,nearest lifetime VBFHToSSTo4d_tau1mm_M55,0.0000,0.0000,192,94,98,,
+bjet,VBFHToSSTo4d_tau1mm_M55,20161-2,0.0021,own,0.0021,0.0021,655,328,327,,
+bjet,VBFHToSSTo4d_tau3mm_M55,20161-2,0.0069,own,0.0069,0.0069,656,314,342,,
+bjet,VBFHToSSTo4d_tau30mm_M55,20161-2,0.0069,nearest lifetime VBFHToSSTo4d_tau3mm_M55,0.0323,0.0323,42,20,22,,
+bjet,VBFHToSSTo4s_tau10mm_M55,20161-2,0.0073,ggH dddd ggHToSSTodddd_tau10mm_M55,0.0000,0.0000,185,89,96,,
+bjet,ggHToSSTobbbb_tau100um_M15,20161-2,0.1399,model max ggHToSSTobbbb_tau1mm_M40,0.0000,0.0000,1,1,0,,
+bjet,ggHToSSTobbbb_tau100um_M15,2017-8,0.1399,model max ggHToSSTobbbb_tau1mm_M40,,0.0000,0,,,0,0
+bjet,ggHToSSTobbbb_tau100um_M40,20161-2,0.1399,nearest lifetime ggHToSSTobbbb_tau1mm_M40,0.0000,0.0000,2,2,0,,
+bjet,ggHToSSTobbbb_tau100um_M40,2017-8,0.1399,nearest lifetime ggHToSSTobbbb_tau1mm_M40,0.0000,0.0000,2,,,1,1
+bjet,ggHToSSTobbbb_tau1mm_M40,20161-2,0.1399,run2,0.0905,0.1399,25,16,9,,
+bjet,ggHToSSTobbbb_tau1mm_M40,2017-8,0.1399,run2,0.1708,0.1399,36,,,20,16
+bjet,ggHToSSTobbbb_tau10mm_M40,20161-2,0.1399,nearest lifetime ggHToSSTobbbb_tau1mm_M40,0.1345,0.0847,8,3,5,,
+bjet,ggHToSSTobbbb_tau10mm_M40,2017-8,0.1399,nearest lifetime ggHToSSTobbbb_tau1mm_M40,0.0513,0.0847,10,,,6,4
+bjet,ggHToSSTobbbb_tau100um_M55,20161-2,0.0099,nearest lifetime ggHToSSTobbbb_tau1mm_M55,0.0000,0.0000,1,1,0,,
+bjet,ggHToSSTobbbb_tau100um_M55,2017-8,0.1173,nearest lifetime ggHToSSTobbbb_tau1mm_M55,0.0000,0.0000,10,,,5,5
+bjet,ggHToSSTobbbb_tau1mm_M55,20161-2,0.0099,own,0.0099,0.0661,197,105,92,,
+bjet,ggHToSSTobbbb_tau1mm_M55,2017-8,0.1173,own,0.1173,0.0661,193,,,100,93
+bjet,ggHToSSTobbbb_tau10mm_M55,20161-2,0.0354,own,0.0354,0.0645,79,38,41,,
+bjet,ggHToSSTobbbb_tau10mm_M55,2017-8,0.0857,own,0.0857,0.0645,91,,,32,59
+bjet,ggHToSSTobbbb_tau100mm_M55,20161-2,0.0354,nearest lifetime ggHToSSTobbbb_tau10mm_M55,0.0000,0.0000,1,1,0,,
+bjet,ggHToSSTobbbb_tau100mm_M55,2017-8,0.0857,nearest lifetime ggHToSSTobbbb_tau10mm_M55,0.0000,0.0000,1,,,1,0
+bjet,ggHToSSTodddd_tau1mm_M15,20161-2,0.0445,model max ggHToSSTodddd_tau100mm_M55,,0.0000,0,0,0,,
+bjet,ggHToSSTodddd_tau1mm_M15,2017-8,0.0574,model max ggHToSSTodddd_tau100mm_M55,0.0000,0.0000,4,,,3,1
+bjet,ggHToSSTodddd_tau10mm_M15,20161-2,0.0445,model max ggHToSSTodddd_tau100mm_M55,,0.0000,0,0,0,,
+bjet,ggHToSSTodddd_tau10mm_M15,2017-8,0.0574,model max ggHToSSTodddd_tau100mm_M55,0.0000,0.0000,1,,,1,0
+bjet,ggHToSSTodddd_tau100um_M40,20161-2,0.0038,nearest lifetime ggHToSSTodddd_tau1mm_M40,0.0000,0.0000,24,17,7,,
+bjet,ggHToSSTodddd_tau100um_M40,2017-8,0.0140,nearest lifetime ggHToSSTodddd_tau1mm_M40,0.0000,0.0000,84,,,47,37
+bjet,ggHToSSTodddd_tau1mm_M40,20161-2,0.0038,own,0.0038,0.0109,1634,845,789,,
+bjet,ggHToSSTodddd_tau1mm_M40,2017-8,0.0140,own,0.0140,0.0109,3295,,,1794,1501
+bjet,ggHToSSTodddd_tau10mm_M40,20161-2,0.0246,own,0.0246,0.0294,469,250,219,,
+bjet,ggHToSSTodddd_tau10mm_M40,2017-8,0.0316,own,0.0316,0.0294,879,,,480,399
+bjet,ggHToSSTodddd_tau100mm_M40,20161-2,0.0246,nearest lifetime ggHToSSTodddd_tau10mm_M40,0.0000,0.0000,8,3,5,,
+bjet,ggHToSSTodddd_tau100mm_M40,2017-8,0.0316,nearest lifetime ggHToSSTodddd_tau10mm_M40,0.0000,0.0000,12,,,7,5
+bjet,ggHToSSTodddd_tau100um_M55,20161-2,0.0035,run2,0.0000,0.0035,67,39,28,,
+bjet,ggHToSSTodddd_tau100um_M55,2017-8,0.0047,own,0.0047,0.0035,148,,,73,75
+bjet,ggHToSSTodddd_tau1mm_M55,20161-2,0.0044,own,0.0044,0.0076,3831,1791,2040,,
+bjet,ggHToSSTodddd_tau1mm_M55,2017-8,0.0093,own,0.0093,0.0076,6106,,,3150,2956
+bjet,ggHToSSTodddd_tau10mm_M55,20161-2,0.0073,own,0.0073,0.0167,1293,612,681,,
+bjet,ggHToSSTodddd_tau10mm_M55,2017-8,0.0209,own,0.0209,0.0167,2547,,,1354,1193
+bjet,ggHToSSTodddd_tau100mm_M55,20161-2,0.0445,run2,0.0000,0.0445,17,9,8,,
+bjet,ggHToSSTodddd_tau100mm_M55,2017-8,0.0574,own,0.0574,0.0445,50,,,25,25
+bjet,mfv_neu_tau000100um_M0200,20161-2,0.0026,nearest lifetime mfv_neu_tau000300um_M0200,0.0000,0.0000,88,55,33,,
+bjet,mfv_neu_tau000100um_M0200,2017-8,0.0056,nearest lifetime mfv_neu_tau000300um_M0200,0.0000,0.0000,280,,,135,145
+bjet,mfv_neu_tau000300um_M0200,20161-2,0.0026,own,0.0026,0.0048,1428,726,702,,
+bjet,mfv_neu_tau000300um_M0200,2017-8,0.0056,own,0.0056,0.0048,3282,,,1702,1580
+bjet,mfv_neu_tau001000um_M0200,20161-2,0.0049,own,0.0049,0.0049,2085,1034,1051,,
+bjet,mfv_neu_tau001000um_M0200,2017-8,0.0049,own,0.0049,0.0049,3382,,,1761,1621
+bjet,mfv_neu_tau010000um_M0200,20161-2,0.0046,own,0.0046,0.0083,1040,501,539,,
+bjet,mfv_neu_tau010000um_M0200,2017-8,0.0101,own,0.0101,0.0083,1736,,,908,828
+bjet,mfv_neu_tau030000um_M0200,20161-2,0.0026,own,0.0026,0.0069,526,246,280,,
+bjet,mfv_neu_tau030000um_M0200,2017-8,0.0087,own,0.0087,0.0069,982,,,509,473
+bjet,mfv_neu_tau000100um_M0300,20161-2,0.0021,run2,0.0000,0.0021,252,141,111,,
+bjet,mfv_neu_tau000100um_M0300,2017-8,0.0025,own,0.0025,0.0021,1036,,,520,516
+bjet,mfv_neu_tau000300um_M0300,20161-2,0.0018,own,0.0018,0.0034,4009,2092,1917,,
+bjet,mfv_neu_tau000300um_M0300,2017-8,0.0038,own,0.0038,0.0034,11601,,,5880,5721
+bjet,mfv_neu_tau001000um_M0300,20161-2,0.0026,own,0.0026,0.0027,6216,3063,3153,,
+bjet,mfv_neu_tau001000um_M0300,2017-8,0.0027,own,0.0027,0.0027,13205,,,6716,6489
+bjet,mfv_neu_tau010000um_M0300,20161-2,0.0014,own,0.0014,0.0031,4877,2334,2543,,
+bjet,mfv_neu_tau010000um_M0300,2017-8,0.0037,own,0.0037,0.0031,10391,,,5258,5133
+bjet,mfv_neu_tau030000um_M0300,20161-2,0.0024,own,0.0024,0.0047,3289,1571,1718,,
+bjet,mfv_neu_tau030000um_M0300,2017-8,0.0055,own,0.0055,0.0047,7859,,,3959,3900
+bjet,mfv_neu_tau000100um_M0400,20161-2,0.0026,own,0.0026,0.0035,334,184,150,,
+bjet,mfv_neu_tau000100um_M0400,2017-8,0.0036,own,0.0036,0.0035,1547,,,731,816
+bjet,mfv_neu_tau000300um_M0400,20161-2,0.0024,own,0.0024,0.0031,5141,2760,2381,,
+bjet,mfv_neu_tau000300um_M0400,2017-8,0.0033,own,0.0033,0.0031,16202,,,7518,8684
+bjet,mfv_neu_tau001000um_M0400,20161-2,0.0015,own,0.0015,0.0023,8267,4167,4100,,
+bjet,mfv_neu_tau001000um_M0400,2017-8,0.0025,own,0.0025,0.0023,21027,,,10544,10483
+bjet,mfv_neu_tau010000um_M0400,20161-2,0.0014,own,0.0014,0.0023,9676,4645,5031,,
+bjet,mfv_neu_tau010000um_M0400,2017-8,0.0026,own,0.0026,0.0023,24506,,,12374,12132
+bjet,mfv_neu_tau030000um_M0400,20161-2,0.0020,own,0.0020,0.0035,9206,4321,4885,,
+bjet,mfv_neu_tau030000um_M0400,2017-8,0.0039,own,0.0039,0.0035,24856,,,12319,12537
+bjet,mfv_neu_tau000100um_M0600,20161-2,0.0007,run2,0.0000,0.0007,131,70,61,,
+bjet,mfv_neu_tau000100um_M0600,2017-8,0.0007,own,0.0007,0.0007,1114,,,533,581
+bjet,mfv_neu_tau000300um_M0600,20161-2,0.0014,own,0.0014,0.0021,1626,824,802,,
+bjet,mfv_neu_tau000300um_M0600,2017-8,0.0022,own,0.0022,0.0021,8603,,,4299,4304
+bjet,mfv_neu_tau001000um_M0600,20161-2,0.0014,own,0.0014,0.0014,3098,1564,1534,,
+bjet,mfv_neu_tau001000um_M0600,2017-8,0.0014,own,0.0014,0.0014,12240,,,6180,6060
+bjet,mfv_neu_tau010000um_M0600,20161-2,0.0005,own,0.0005,0.0010,4906,2393,2513,,
+bjet,mfv_neu_tau010000um_M0600,2017-8,0.0011,own,0.0011,0.0010,16362,,,8199,8163
+bjet,mfv_neu_tau030000um_M0600,20161-2,0.0005,own,0.0005,0.0020,5437,2589,2848,,
+bjet,mfv_neu_tau030000um_M0600,2017-8,0.0023,own,0.0023,0.0020,17321,,,8568,8753
+bjet,mfv_neu_tau000100um_M0800,20161-2,0.0073,run2,0.0000,0.0073,26,14,12,,
+bjet,mfv_neu_tau000100um_M0800,2017-8,0.0079,own,0.0079,0.0073,250,,,112,138
+bjet,mfv_neu_tau000300um_M0800,20161-2,0.0030,run2,0.0000,0.0030,258,150,108,,
+bjet,mfv_neu_tau000300um_M0800,2017-8,0.0032,own,0.0032,0.0030,2472,,,1232,1240
+bjet,mfv_neu_tau001000um_M0800,20161-2,0.0009,own,0.0009,0.0009,618,327,291,,
+bjet,mfv_neu_tau001000um_M0800,2017-8,0.0009,own,0.0009,0.0009,4511,,,2188,2323
+bjet,mfv_neu_tau010000um_M0800,20161-2,0.0006,own,0.0006,0.0012,1173,608,565,,
+bjet,mfv_neu_tau010000um_M0800,2017-8,0.0013,own,0.0013,0.0012,6837,,,3375,3462
+bjet,mfv_neu_tau030000um_M0800,20161-2,0.0005,own,0.0005,0.0015,1419,687,732,,
+bjet,mfv_neu_tau030000um_M0800,2017-8,0.0016,own,0.0016,0.0015,8316,,,4016,4300
+bjet,mfv_stopbbarbbar_tau000100um_M0200,20161-2,0.0062,run2,0.0000,0.0062,85,39,46,,
+bjet,mfv_stopbbarbbar_tau000100um_M0200,2017-8,0.0078,own,0.0078,0.0062,257,,,121,136
+bjet,mfv_stopbbarbbar_tau000300um_M0200,20161-2,0.0045,own,0.0045,0.0141,1315,681,634,,
+bjet,mfv_stopbbarbbar_tau000300um_M0200,2017-8,0.0169,own,0.0169,0.0141,3570,,,1910,1660
+bjet,mfv_stopbbarbbar_tau001000um_M0200,20161-2,0.0086,own,0.0086,0.0159,1704,853,851,,
+bjet,mfv_stopbbarbbar_tau001000um_M0200,2017-8,0.0187,own,0.0187,0.0159,3540,,,1834,1706
+bjet,mfv_stopbbarbbar_tau010000um_M0200,20161-2,0.0102,own,0.0102,0.0222,686,356,330,,
+bjet,mfv_stopbbarbbar_tau010000um_M0200,2017-8,0.0265,own,0.0265,0.0222,1557,,,776,781
+bjet,mfv_stopbbarbbar_tau030000um_M0200,20161-2,0.0062,own,0.0062,0.0249,280,134,146,,
+bjet,mfv_stopbbarbbar_tau030000um_M0200,2017-8,0.0318,own,0.0318,0.0249,609,,,318,291
+bjet,mfv_stopbbarbbar_tau000100um_M0300,20161-2,0.0054,run2,0.0000,0.0054,183,89,94,,
+bjet,mfv_stopbbarbbar_tau000100um_M0300,2017-8,0.0067,own,0.0067,0.0054,596,,,295,301
+bjet,mfv_stopbbarbbar_tau000300um_M0300,20161-2,0.0038,own,0.0038,0.0099,2905,1453,1452,,
+bjet,mfv_stopbbarbbar_tau000300um_M0300,2017-8,0.0115,own,0.0115,0.0099,9126,,,4551,4575
+bjet,mfv_stopbbarbbar_tau001000um_M0300,20161-2,0.0052,own,0.0052,0.0096,3997,2015,1982,,
+bjet,mfv_stopbbarbbar_tau001000um_M0300,2017-8,0.0109,own,0.0109,0.0096,10492,,,5320,5172
+bjet,mfv_stopbbarbbar_tau010000um_M0300,20161-2,0.0098,own,0.0098,0.0147,3324,1594,1730,,
+bjet,mfv_stopbbarbbar_tau010000um_M0300,2017-8,0.0162,own,0.0162,0.0147,8509,,,4254,4255
+bjet,mfv_stopbbarbbar_tau030000um_M0300,20161-2,0.0127,own,0.0127,0.0202,1869,875,994,,
+bjet,mfv_stopbbarbbar_tau030000um_M0300,2017-8,0.0224,own,0.0224,0.0202,5009,,,2512,2497
+bjet,mfv_stopbbarbbar_tau000100um_M0400,20161-2,0.0060,run2,0.0000,0.0060,176,81,95,,
+bjet,mfv_stopbbarbbar_tau000100um_M0400,2017-8,0.0069,own,0.0069,0.0060,893,,,419,474
+bjet,mfv_stopbbarbbar_tau000300um_M0400,20161-2,0.0049,own,0.0049,0.0083,3366,1695,1671,,
+bjet,mfv_stopbbarbbar_tau000300um_M0400,2017-8,0.0091,own,0.0091,0.0083,12928,,,6431,6497
+bjet,mfv_stopbbarbbar_tau001000um_M0400,20161-2,0.0056,own,0.0056,0.0084,5098,2578,2520,,
+bjet,mfv_stopbbarbbar_tau001000um_M0400,2017-8,0.0091,own,0.0091,0.0084,15622,,,7828,7794
+bjet,mfv_stopbbarbbar_tau010000um_M0400,20161-2,0.0067,own,0.0067,0.0112,6703,3239,3464,,
+bjet,mfv_stopbbarbbar_tau010000um_M0400,2017-8,0.0124,own,0.0124,0.0112,18730,,,9376,9354
+bjet,mfv_stopbbarbbar_tau030000um_M0400,20161-2,0.0084,own,0.0084,0.0151,5463,2577,2886,,
+bjet,mfv_stopbbarbbar_tau030000um_M0400,2017-8,0.0170,own,0.0170,0.0151,15068,,,7387,7681
+bjet,mfv_stopbbarbbar_tau000100um_M0600,20161-2,0.0103,run2,0.0000,0.0103,55,28,27,,
+bjet,mfv_stopbbarbbar_tau000100um_M0600,2017-8,0.0111,own,0.0111,0.0103,569,,,280,289
+bjet,mfv_stopbbarbbar_tau000300um_M0600,20161-2,0.0009,own,0.0009,0.0061,1041,552,489,,
+bjet,mfv_stopbbarbbar_tau000300um_M0600,2017-8,0.0067,own,0.0067,0.0061,7395,,,3678,3717
+bjet,mfv_stopbbarbbar_tau001000um_M0600,20161-2,0.0040,own,0.0040,0.0059,1981,974,1007,,
+bjet,mfv_stopbbarbbar_tau001000um_M0600,2017-8,0.0062,own,0.0062,0.0059,10039,,,4934,5105
+bjet,mfv_stopbbarbbar_tau010000um_M0600,20161-2,0.0028,own,0.0028,0.0064,2944,1437,1507,,
+bjet,mfv_stopbbarbbar_tau010000um_M0600,2017-8,0.0070,own,0.0070,0.0064,12736,,,6399,6337
+bjet,mfv_stopbbarbbar_tau030000um_M0600,20161-2,0.0055,own,0.0055,0.0100,3716,1789,1927,,
+bjet,mfv_stopbbarbbar_tau030000um_M0600,2017-8,0.0110,own,0.0110,0.0100,14500,,,7111,7389
+bjet,mfv_stopbbarbbar_tau000100um_M0800,20161-2,0.0060,run2,0.0000,0.0060,17,9,8,,
+bjet,mfv_stopbbarbbar_tau000100um_M0800,2017-8,0.0066,own,0.0066,0.0060,123,,,62,61
+bjet,mfv_stopbbarbbar_tau000300um_M0800,20161-2,0.0045,run2,0.0000,0.0045,181,95,86,,
+bjet,mfv_stopbbarbbar_tau000300um_M0800,2017-8,0.0048,own,0.0048,0.0045,1796,,,878,918
+bjet,mfv_stopbbarbbar_tau001000um_M0800,20161-2,0.0028,own,0.0028,0.0069,388,208,180,,
+bjet,mfv_stopbbarbbar_tau001000um_M0800,2017-8,0.0072,own,0.0072,0.0069,3117,,,1548,1569
+bjet,mfv_stopbbarbbar_tau010000um_M0800,20161-2,0.0122,own,0.0122,0.0071,747,378,369,,
+bjet,mfv_stopbbarbbar_tau010000um_M0800,2017-8,0.0065,own,0.0065,0.0071,4956,,,2423,2533
+bjet,mfv_stopbbarbbar_tau030000um_M0800,20161-2,0.0045,own,0.0045,0.0094,1004,479,525,,
+bjet,mfv_stopbbarbbar_tau030000um_M0800,2017-8,0.0100,own,0.0100,0.0094,6292,,,3064,3228
+bjet,mfv_stopdbardbar_tau000100um_M0200,20161-2,0.0051,own,0.0051,0.0051,312,171,141,,
+bjet,mfv_stopdbardbar_tau000100um_M0200,2017-8,0.0052,own,0.0052,0.0051,1008,,,531,477
+bjet,mfv_stopdbardbar_tau000300um_M0200,20161-2,0.0025,own,0.0025,0.0035,4960,2542,2418,,
+bjet,mfv_stopdbardbar_tau000300um_M0200,2017-8,0.0039,own,0.0039,0.0035,11119,,,6003,5116
+bjet,mfv_stopdbardbar_tau001000um_M0200,20161-2,0.0006,own,0.0006,0.0015,5089,2458,2631,,
+bjet,mfv_stopdbardbar_tau001000um_M0200,2017-8,0.0018,own,0.0018,0.0015,9124,,,4964,4160
+bjet,mfv_stopdbardbar_tau010000um_M0200,20161-2,0.0020,own,0.0020,0.0022,1813,838,975,,
+bjet,mfv_stopdbardbar_tau010000um_M0200,2017-8,0.0023,own,0.0023,0.0022,4320,,,2240,2080
+bjet,mfv_stopdbardbar_tau030000um_M0200,20161-2,0.0028,own,0.0028,0.0049,752,353,399,,
+bjet,mfv_stopdbardbar_tau030000um_M0200,2017-8,0.0056,own,0.0056,0.0049,1971,,,1030,941
+bjet,mfv_stopdbardbar_tau000100um_M0300,20161-2,0.0040,run2,0.0000,0.0040,464,249,215,,
+bjet,mfv_stopdbardbar_tau000100um_M0300,2017-8,0.0048,own,0.0048,0.0040,1817,,,964,853
+bjet,mfv_stopdbardbar_tau000300um_M0300,20161-2,0.0038,own,0.0038,0.0037,7662,3956,3706,,
+bjet,mfv_stopdbardbar_tau000300um_M0300,2017-8,0.0037,own,0.0037,0.0037,21589,,,11296,10293
+bjet,mfv_stopdbardbar_tau001000um_M0300,20161-2,0.0008,own,0.0008,0.0014,8583,4247,4336,,
+bjet,mfv_stopdbardbar_tau001000um_M0300,2017-8,0.0016,own,0.0016,0.0014,20477,,,10646,9831
+bjet,mfv_stopdbardbar_tau010000um_M0300,20161-2,0.0018,own,0.0018,0.0026,6830,3279,3551,,
+bjet,mfv_stopdbardbar_tau010000um_M0300,2017-8,0.0029,own,0.0029,0.0026,18396,,,9293,9103
+bjet,mfv_stopdbardbar_tau030000um_M0300,20161-2,0.0014,own,0.0014,0.0038,4306,1987,2319,,
+bjet,mfv_stopdbardbar_tau030000um_M0300,2017-8,0.0045,own,0.0045,0.0038,12917,,,6550,6367
+bjet,mfv_stopdbardbar_tau000100um_M0400,20161-2,0.0027,own,0.0027,0.0044,388,220,168,,
+bjet,mfv_stopdbardbar_tau000100um_M0400,2017-8,0.0047,own,0.0047,0.0044,1838,,,939,899
+bjet,mfv_stopdbardbar_tau000300um_M0400,20161-2,0.0018,own,0.0018,0.0028,7393,3812,3581,,
+bjet,mfv_stopdbardbar_tau000300um_M0400,2017-8,0.0030,own,0.0030,0.0028,25193,,,12878,12315
+bjet,mfv_stopdbardbar_tau001000um_M0400,20161-2,0.0010,own,0.0010,0.0020,8974,4499,4475,,
+bjet,mfv_stopdbardbar_tau001000um_M0400,2017-8,0.0023,own,0.0023,0.0020,24664,,,12637,12027
+bjet,mfv_stopdbardbar_tau010000um_M0400,20161-2,0.0014,own,0.0014,0.0017,10750,5128,5622,,
+bjet,mfv_stopdbardbar_tau010000um_M0400,2017-8,0.0017,own,0.0017,0.0017,29322,,,14750,14572
+bjet,mfv_stopdbardbar_tau030000um_M0400,20161-2,0.0016,own,0.0016,0.0028,9420,4427,4993,,
+bjet,mfv_stopdbardbar_tau030000um_M0400,2017-8,0.0031,own,0.0031,0.0028,26071,,,12879,13192
+bjet,mfv_stopdbardbar_tau000100um_M0600,20161-2,0.0040,run2,0.0000,0.0040,85,51,34,,
+bjet,mfv_stopdbardbar_tau000100um_M0600,2017-8,0.0044,own,0.0044,0.0040,688,,,383,305
+bjet,mfv_stopdbardbar_tau000300um_M0600,20161-2,0.0017,own,0.0017,0.0015,1542,832,710,,
+bjet,mfv_stopdbardbar_tau000300um_M0600,2017-8,0.0015,own,0.0015,0.0015,9759,,,5053,4706
+bjet,mfv_stopdbardbar_tau001000um_M0600,20161-2,0.0010,own,0.0010,0.0014,2372,1212,1160,,
+bjet,mfv_stopdbardbar_tau001000um_M0600,2017-8,0.0015,own,0.0015,0.0014,11986,,,6032,5954
+bjet,mfv_stopdbardbar_tau010000um_M0600,20161-2,0.0013,own,0.0013,0.0014,3074,1562,1512,,
+bjet,mfv_stopdbardbar_tau010000um_M0600,2017-8,0.0015,own,0.0015,0.0014,14051,,,7006,7045
+bjet,mfv_stopdbardbar_tau030000um_M0600,20161-2,0.0009,own,0.0009,0.0021,3699,1822,1877,,
+bjet,mfv_stopdbardbar_tau030000um_M0600,2017-8,0.0023,own,0.0023,0.0021,17063,,,8440,8623
+bjet,mfv_stopdbardbar_tau000100um_M0800,20161-2,0.0082,run2,0.0000,0.0082,16,8,8,,
+bjet,mfv_stopdbardbar_tau000100um_M0800,2017-8,0.0091,own,0.0091,0.0082,117,,,76,41
+bjet,mfv_stopdbardbar_tau000300um_M0800,20161-2,0.0016,run2,0.0000,0.0016,271,150,121,,
+bjet,mfv_stopdbardbar_tau000300um_M0800,2017-8,0.0018,own,0.0018,0.0016,1894,,,994,900
+bjet,mfv_stopdbardbar_tau001000um_M0800,20161-2,0.0024,own,0.0024,0.0025,483,245,238,,
+bjet,mfv_stopdbardbar_tau001000um_M0800,2017-8,0.0025,own,0.0025,0.0025,2959,,,1505,1454
+bjet,mfv_stopdbardbar_tau010000um_M0800,20161-2,0.0050,own,0.0050,0.0024,663,318,345,,
+bjet,mfv_stopdbardbar_tau010000um_M0800,2017-8,0.0020,own,0.0020,0.0024,4063,,,1981,2082
+bjet,mfv_stopdbardbar_tau030000um_M0800,20161-2,0.0016,run2,0.0000,0.0016,871,436,435,,
+bjet,mfv_stopdbardbar_tau030000um_M0800,2017-8,0.0018,own,0.0018,0.0016,5397,,,2632,2765
+bjet,ttHToSSTo2b2d_tau1mm_M55,20161-2,0.0128,own,0.0128,0.0212,4325,2201,2124,,
+bjet,ttHToSSTo2b2d_tau1mm_M55,2017-8,0.0246,own,0.0246,0.0212,8775,,,4351,4424
+bjet,ttHToSSTo2b2d_tau10mm_M55,20161-2,0.0369,own,0.0369,0.0425,4590,2235,2355,,
+bjet,ttHToSSTo2b2d_tau10mm_M55,2017-8,0.0445,own,0.0445,0.0425,10077,,,5097,4980
+bjet,ttHToSSTo4b_tau100um_M40,20161-2,0.0569,nearest lifetime ttHToSSTo4b_tau300um_M40,0.0000,0.0000,3,2,1,,
+bjet,ttHToSSTo4b_tau100um_M40,2017-8,0.0441,nearest lifetime ttHToSSTo4b_tau300um_M40,0.0000,0.0000,9,,,7,2
+bjet,ttHToSSTo4b_tau300um_M40,20161-2,0.0569,run2,0.0818,0.0569,42,31,11,,
+bjet,ttHToSSTo4b_tau300um_M40,2017-8,0.0441,own,0.0441,0.0569,73,,,38,35
+bjet,ttHToSSTo4b_tau1mm_M40,20161-2,0.0594,own,0.0594,0.1201,211,110,101,,
+bjet,ttHToSSTo4b_tau1mm_M40,2017-8,0.1508,own,0.1508,0.1201,330,,,144,186
+bjet,ttHToSSTo4b_tau3mm_M40,20161-2,0.0744,own,0.0744,0.1214,300,162,138,,
+bjet,ttHToSSTo4b_tau3mm_M40,2017-8,0.1493,own,0.1493,0.1214,416,,,208,208
+bjet,ttHToSSTo4b_tau10mm_M40,20161-2,0.1014,own,0.1014,0.1340,202,103,99,,
+bjet,ttHToSSTo4b_tau10mm_M40,2017-8,0.1637,own,0.1637,0.1340,170,,,72,98
+bjet,ttHToSSTo4b_tau30mm_M40,20161-2,0.1817,run2,0.1326,0.1817,42,20,22,,
+bjet,ttHToSSTo4b_tau30mm_M40,2017-8,0.1817,run2,0.2219,0.1817,38,,,19,19
+bjet,ttHToSSTo4b_tau100um_M55,20161-2,0.0144,nearest lifetime ttHToSSTo4b_tau300um_M55,0.0000,0.0000,6,3,3,,
+bjet,ttHToSSTo4b_tau100um_M55,2017-8,0.0631,nearest lifetime ttHToSSTo4b_tau300um_M55,0.0000,0.0000,31,,,12,19
+bjet,ttHToSSTo4b_tau300um_M55,20161-2,0.0144,own,0.0144,0.0494,173,95,78,,
+bjet,ttHToSSTo4b_tau300um_M55,2017-8,0.0631,own,0.0631,0.0494,334,,,158,176
+bjet,ttHToSSTo4b_tau1mm_M55,20161-2,0.0426,own,0.0426,0.0791,760,399,361,,
+bjet,ttHToSSTo4b_tau1mm_M55,2017-8,0.0946,own,0.0946,0.0791,1428,,,706,722
+bjet,ttHToSSTo4b_tau3mm_M55,20161-2,0.0714,own,0.0714,0.0985,1296,696,600,,
+bjet,ttHToSSTo4b_tau3mm_M55,2017-8,0.1140,own,0.1140,0.0985,1740,,,827,913
+bjet,ttHToSSTo4b_tau10mm_M55,20161-2,0.0692,own,0.0692,0.1110,823,417,406,,
+bjet,ttHToSSTo4b_tau10mm_M55,2017-8,0.1409,own,0.1409,0.1110,933,,,440,493
+bjet,ttHToSSTo4b_tau30mm_M55,20161-2,0.0952,own,0.0952,0.1186,256,127,129,,
+bjet,ttHToSSTo4b_tau30mm_M55,2017-8,0.1396,own,0.1396,0.1186,238,,,121,117
+bjet,ttHToSSTo4d_tau100um_M15,20161-2,0.1654,nearest lifetime ttHToSSTo4d_tau1mm_M15,,0.0000,0,0,0,,
+bjet,ttHToSSTo4d_tau100um_M15,2017-8,0.1762,nearest lifetime ttHToSSTo4d_tau1mm_M15,0.0000,0.0000,2,,,1,1
+bjet,ttHToSSTo4d_tau300um_M15,20161-2,0.1654,nearest lifetime ttHToSSTo4d_tau1mm_M15,0.0000,0.1994,3,2,1,,
+bjet,ttHToSSTo4d_tau300um_M15,2017-8,0.1762,nearest lifetime ttHToSSTo4d_tau1mm_M15,0.2148,0.1994,31,,,18,13
+bjet,ttHToSSTo4d_tau1mm_M15,20161-2,0.1654,run2,0.0000,0.1654,15,11,4,,
+bjet,ttHToSSTo4d_tau1mm_M15,2017-8,0.1762,own,0.1762,0.1654,192,,,80,112
+bjet,ttHToSSTo4d_tau3mm_M15,20161-2,0.1561,run2,0.1172,0.1561,10,4,6,,
+bjet,ttHToSSTo4d_tau3mm_M15,2017-8,0.1576,own,0.1576,0.1561,211,,,122,89
+bjet,ttHToSSTo4d_tau10mm_M15,20161-2,0.1399,run2,0.0000,0.1399,6,4,2,,
+bjet,ttHToSSTo4d_tau10mm_M15,2017-8,0.1518,own,0.1518,0.1399,54,,,30,24
+bjet,ttHToSSTo4d_tau30mm_M15,20161-2,0.1399,nearest lifetime ttHToSSTo4d_tau10mm_M15,,0.6589,0,0,0,,
+bjet,ttHToSSTo4d_tau30mm_M15,2017-8,0.1518,nearest lifetime ttHToSSTo4d_tau10mm_M15,0.6589,0.6589,9,,,4,5
+bjet,ttHToSSTo4d_tau100um_M40,20161-2,0.0102,own,0.0102,0.0188,74,45,29,,
+bjet,ttHToSSTo4d_tau100um_M40,2017-8,0.0203,own,0.0203,0.0188,349,,,165,184
+bjet,ttHToSSTo4d_tau300um_M40,20161-2,0.0056,own,0.0056,0.0140,1217,639,578,,
+bjet,ttHToSSTo4d_tau300um_M40,2017-8,0.0157,own,0.0157,0.0140,4787,,,2444,2343
+bjet,ttHToSSTo4d_tau1mm_M40,20161-2,0.0137,own,0.0137,0.0225,5799,2973,2826,,
+bjet,ttHToSSTo4d_tau1mm_M40,2017-8,0.0246,own,0.0246,0.0225,19627,,,9934,9693
+bjet,ttHToSSTo4d_tau3mm_M40,20161-2,0.0187,own,0.0187,0.0303,8653,4212,4441,,
+bjet,ttHToSSTo4d_tau3mm_M40,2017-8,0.0337,own,0.0337,0.0303,23798,,,11973,11825
+bjet,ttHToSSTo4d_tau10mm_M40,20161-2,0.0273,own,0.0273,0.0400,4621,2232,2389,,
+bjet,ttHToSSTo4d_tau10mm_M40,2017-8,0.0447,own,0.0447,0.0400,10088,,,5093,4995
+bjet,ttHToSSTo4d_tau30mm_M40,20161-2,0.0287,own,0.0287,0.0454,1177,557,620,,
+bjet,ttHToSSTo4d_tau30mm_M40,2017-8,0.0524,own,0.0524,0.0454,2170,,,1090,1080
+bjet,ttHToSSTo4d_tau100um_M55,20161-2,0.0020,run2,0.0000,0.0020,122,64,58,,
+bjet,ttHToSSTo4d_tau100um_M55,2017-8,0.0023,own,0.0023,0.0020,548,,,286,262
+bjet,ttHToSSTo4d_tau300um_M55,20161-2,0.0065,own,0.0065,0.0115,2158,1100,1058,,
+bjet,ttHToSSTo4d_tau300um_M55,2017-8,0.0126,own,0.0126,0.0115,7687,,,3924,3763
+bjet,ttHToSSTo4d_tau1mm_M55,20161-2,0.0076,own,0.0076,0.0138,11019,5519,5500,,
+bjet,ttHToSSTo4d_tau1mm_M55,2017-8,0.0155,own,0.0155,0.0138,31883,,,15940,15943
+bjet,ttHToSSTo4d_tau3mm_M55,20161-2,0.0142,own,0.0142,0.0185,18046,8752,9294,,
+bjet,ttHToSSTo4d_tau3mm_M55,2017-8,0.0199,own,0.0199,0.0185,41581,,,21048,20533
+bjet,ttHToSSTo4d_tau10mm_M55,20161-2,0.0221,own,0.0221,0.0244,11134,5289,5845,,
+bjet,ttHToSSTo4d_tau10mm_M55,2017-8,0.0254,own,0.0254,0.0244,21308,,,10304,11004
+bjet,ttHToSSTo4d_tau30mm_M55,20161-2,0.0221,own,0.0221,0.0274,3422,1657,1765,,
+bjet,ttHToSSTo4d_tau30mm_M55,2017-8,0.0300,own,0.0300,0.0274,5314,,,2651,2663
+bjet,ttHToSSTo4s_tau10mm_M55,20161-2,0.0210,own,0.0210,0.0263,8929,4266,4663,,
+bjet,ttHToSSTo4s_tau10mm_M55,2017-8,0.0284,own,0.0284,0.0263,17445,,,8746,8699

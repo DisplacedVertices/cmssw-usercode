@@ -202,11 +202,14 @@ def _signal_rate(card):
     return sum(r for i, r in zip(proc_ids, rates) if i <= 0)
 
 
-def find_hypotheses():
+def find_hypotheses(both_channels=False):
     """Return {sig_base: {ch_year: card_path}} for every available datacard.
 
     sig_base = "<proc>_tau<ctau>_M<mass>"  (no year suffix).
     ch_year  = "lep_2018", "bjet_20161", etc.
+
+    A signal with cards in both channels gives one hypothesis per channel, <proc>_lep and <proc>_bjet.
+    both_channels adds one with the cards of both channels, under the plain <proc> name.
     """
     hyps = {}
     for ch in CHANNELS:
@@ -234,6 +237,8 @@ def find_hypotheses():
         proc, rest = sig_base.split("_tau", 1)
         for ch in chans:
             by_channel["%s_%s_tau%s" % (proc, ch, rest)] = {k: v for k, v in cards.items() if k.startswith(ch + "_")}
+        if both_channels:
+            by_channel[sig_base] = cards
     return by_channel
 
 
@@ -254,7 +259,11 @@ def _build_workspace(sig_id, cards, dry_run, need_combine=False):
             if not shutil.which(tool):
                 print("ERROR: %s not in PATH; cannot build workspace for %s -- skipping" % (tool, sig_id))
                 return None
-        ret = subprocess.call("combineCards.py %s > %s" % (card_args, combined_card), shell=True)
+        if list(cards) == ["card"]:
+            shutil.copyfile(cards["card"], combined_card)
+            ret = 0
+        else:
+            ret = subprocess.call("combineCards.py %s > %s" % (card_args, combined_card), shell=True)
         if ret != 0:
             print("WARNING: combineCards.py failed for %s -- skipping" % sig_id)
             return None
@@ -404,14 +413,14 @@ def _read_asymptotic_all(sig_id):
     return out if len(out) == len(_GRID_QUANTILES) else None
 
 
-def grid_points(asym, n_points):
-    """Log-spaced r values from half the -2 sigma limit to 1.5 times the +2 sigma limit."""
+def grid_points(asym, n_points, lo_f=0.5, hi_f=1.5):
+    """Log-spaced r values from lo_f times the -2 sigma limit to hi_f times the +2 sigma limit."""
     import numpy as np
-    lo, hi = 0.5 * min(asym.values()), 1.5 * max(asym.values())
+    lo, hi = lo_f * min(asym.values()), hi_f * max(asym.values())
     return [float("%.4g" % r) for r in np.logspace(np.log10(lo), np.log10(hi), n_points)]
 
 
-def submit_grid(sig_id, cards, dry_run, n_points, toys, jobs_per_point):
+def submit_grid(sig_id, cards, dry_run, n_points, toys, jobs_per_point, lo_f=0.5, hi_f=1.5):
     asym = _read_asymptotic_all(sig_id)
     if asym is None:
         print("SKIP %s: no AsymptoticLimits output with all five quantiles (run --method asymptotic first)" % sig_id)
@@ -430,7 +439,7 @@ def submit_grid(sig_id, cards, dry_run, n_points, toys, jobs_per_point):
             print("WARNING: Asimov generation failed for %s -- skipping" % sig_id)
             return False
 
-    rs = grid_points(asym, n_points)
+    rs = grid_points(asym, n_points, lo_f, hi_f)
     params = os.path.join(condor_dir, "grid_params.txt")
     with open(params, "w") as fh:
         for i, r in enumerate(rs):
@@ -543,6 +552,14 @@ def main():
     ap.add_argument("--grid-points", type=int, default=16, help="hybridgrid: r values per hypothesis")
     ap.add_argument("--toys", type=int, default=1000, help="hybridgrid: toys per job")
     ap.add_argument("--jobs-per-point", type=int, default=2, help="hybridgrid: jobs (seeds) per r value")
+    ap.add_argument("--grid-lo", type=float, default=0.5, help="hybridgrid: lowest r = grid-lo x asymptotic -2 sigma")
+    ap.add_argument("--grid-hi", type=float, default=1.5, help="hybridgrid: highest r = grid-hi x asymptotic +2 sigma")
+    ap.add_argument("--cards-dir", default=None,
+                    help="Ready-made cards, one <sig_id>.txt per hypothesis (e.g. from makeHighHTCombCards.py), "
+                         "used as they are instead of the cards under Datacards")
+    ap.add_argument("--both-channels", action="store_true",
+                    help="Also fit signals that have cards in both channels with the two channels together "
+                         "(ttH, and the merged Higgs cards of mergeHiggsCards.py)")
     ap.add_argument("--local", action="store_true",
                     help="Run combine here instead of submitting to Condor (asymptotic only)")
     args = ap.parse_args()
@@ -557,7 +574,7 @@ def main():
     elif args.out_dir:
         raise SystemExit("--out-dir only has an effect together with --tag")
 
-    if not os.path.isdir(DATACARD_DIR):
+    if not args.cards_dir and not os.path.isdir(DATACARD_DIR):
         raise SystemExit("No datacard directory at %s. Point --out-dir at the same base you "
                          "gave makeLimitsInputROOT.py." % DATACARD_DIR)
 
@@ -569,7 +586,11 @@ def main():
 
     subset = set(args.subset.split(",")) if args.subset else None
     sig_list = set(l.strip() for l in open(args.sig_list) if l.strip()) if args.sig_list else None
-    hyps   = find_hypotheses()
+    if args.cards_dir:
+        hyps = dict((fn[:-4], {"card": os.path.join(os.path.abspath(args.cards_dir), fn)})
+                    for fn in os.listdir(args.cards_dir) if fn.endswith(".txt"))
+    else:
+        hyps = find_hypotheses(args.both_channels)
 
     if not hyps:
         print("No datacards found under %s" % DATACARD_DIR)
@@ -588,11 +609,12 @@ def main():
         selected.append(sig_id)
 
     incomplete = {}
-    for sig_id in selected:
-        need = YEARS_VBF if sig_id.startswith("VBFHToSS") else YEARS
-        have = set(k.rsplit("_", 1)[1] for k in hyps[sig_id])
-        if have != set(need):
-            incomplete[sig_id] = (sorted(set(need) - have), sorted(have - set(need)))
+    for sig_id in ([] if args.cards_dir else selected):
+        eras = YEARS_VBF if sig_id.startswith("VBFHToSS") else YEARS
+        have = set(hyps[sig_id])
+        need = set("%s_%s" % (ch, era) for ch in set(k.split("_")[0] for k in have) for era in eras)
+        if have != need:
+            incomplete[sig_id] = (sorted(need - have), sorted(have - need))
     if incomplete:
         for sig_id, (missing, extra) in sorted(incomplete.items()):
             print("ERROR: %s has eras missing %s, unexpected %s" % (sig_id, missing, extra))
@@ -612,7 +634,8 @@ def main():
             if args.stage == "collect":
                 ok = collect_grid(sig_id)
             else:
-                ok = submit_grid(sig_id, hyps[sig_id], args.dry_run, args.grid_points, args.toys, args.jobs_per_point)
+                ok = submit_grid(sig_id, hyps[sig_id], args.dry_run, args.grid_points, args.toys, args.jobs_per_point,
+                                 args.grid_lo, args.grid_hi)
             n += bool(ok)
         print("\n%d of %d hypotheses %s" % (n, len(selected), "collected" if args.stage == "collect" else "submitted"))
         return
