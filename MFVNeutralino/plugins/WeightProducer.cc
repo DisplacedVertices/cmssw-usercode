@@ -13,6 +13,7 @@
 #include "RoccoR/RoccoR.h"
 #include "RoccoR/RoccoR.cc"
 #include "TRandom3.h"
+#include <cmath>
 
 class MFVWeightProducer : public edm::EDProducer {
   public:
@@ -39,6 +40,9 @@ class MFVWeightProducer : public edm::EDProducer {
     const std::vector<double> npv_weights;
     double npv_weight(int mc_npu) const;
     const std::vector<int> misc_weight_indices;
+    const double trackmover_vertex_sf;
+    // Two LLPs per signal event, independent of the reconstructed vertex count.
+    const double trackmover_event_sf = trackmover_vertex_sf * trackmover_vertex_sf;
     const bool weight_ggH_pTH;
     const std::vector<double> ggH_pTH_edges;
     const std::vector<std::vector<double>> ggH_pTH_ratios;
@@ -89,6 +93,7 @@ MFVWeightProducer::MFVWeightProducer(const edm::ParameterSet& cfg)
   weight_npv(cfg.getParameter<bool>("weight_npv")),
   npv_weights(cfg.getParameter<std::vector<double> >("npv_weights")),
   misc_weight_indices(cfg.getParameter<std::vector<int>>("misc_weight_indices")),
+  trackmover_vertex_sf(cfg.getParameter<double>("trackmover_vertex_sf")),
   weight_ggH_pTH(cfg.getParameter<bool>("weight_ggH_pTH")),
   ggH_pTH_edges(cfg.getParameter<std::vector<double>>("ggH_pTH_edges")),
   ggH_pTH_ratios({cfg.getParameter<std::vector<double>>("ggH_pTH_ratios_1j"),
@@ -107,6 +112,9 @@ MFVWeightProducer::MFVWeightProducer(const edm::ParameterSet& cfg)
 
   if (weight_gen + weight_gen_sign_only > 1)
     throw cms::Exception("Configuration", "can only set one of weight_gen, weight_gen_sign_only");
+
+  if (!std::isfinite(trackmover_vertex_sf) || trackmover_vertex_sf <= 0.)
+    throw cms::Exception("Configuration", "trackmover_vertex_sf must be finite and positive");
 
   produces<double>();
   produces<double>("ggHpTHweight");
@@ -399,6 +407,13 @@ void MFVWeightProducer::produce(edm::Event& event, const edm::EventSetup&) {
         if (prints)
           printf("ggH pT(H) weight: %g  ", *ggHpTHweight);
         *weight *= *ggHpTHweight;
+      }
+
+      // The sample configuration supplies a non-unit SF only for signal MC.
+      if (trackmover_event_sf != 1.) {
+        *weight *= trackmover_event_sf;
+        if (prints)
+          printf("TrackMover event weight: %g  ", trackmover_event_sf);
       }
       //std::cout << "Before Lepton SFs" << std::endl;
       //Lepton SF workspace

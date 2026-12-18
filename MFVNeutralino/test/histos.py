@@ -167,6 +167,10 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
         samples = pick_samples(dataset, qcd=True, ttbar=True, all_signal=False, data=False, splitSUSY=True)
         pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
 
+    if is_mc and (use_Lepton_triggers or use_BTagDispJet_vetoLepHT_triggers):
+        from JMTucker.MFVNeutralino.TrackMoverWeights import trackmover_weight_modifier
+        pset_modifier.append(trackmover_weight_modifier(use_Lepton_triggers, use_BTagDispJet_vetoLepHT_triggers))
+
     json_filename = 'ana_run2_displacement_trigger.json' if use_BTagDispJet_vetoLepHT_triggers else 'ana_run2.json'
     if study_20pc : 
         json_filename = json_filename.replace(".json", "_20pc.json")

@@ -1,6 +1,6 @@
 from JMTucker.Tools.BasicAnalyzer_cfg import *
 
-is_mc = False # for blinding
+is_mc = True # for blinding
 study_20pc = False
 
 from JMTucker.MFVNeutralino.NtupleCommon import ntuple_version_use as version, dataset, use_BTagDispJet_vetoLepHT_triggers, use_BTag_triggers, use_DispJet_triggers, use_MET_triggers, use_Lepton_triggers, use_Muon_triggers, use_Electron_triggers
@@ -72,6 +72,9 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
         samples = pick_samples(dataset, qcd=True, ttbar=True, all_signal=False, data=False, splitSUSY=True)
         pset_modifier = chain_modifiers(is_mc_modifier, per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier)
 
+    if is_mc and (use_Lepton_triggers or use_BTagDispJet_vetoLepHT_triggers):
+        from JMTucker.MFVNeutralino.TrackMoverWeights import trackmover_weight_modifier
+        pset_modifier.append(trackmover_weight_modifier(use_Lepton_triggers, use_BTagDispJet_vetoLepHT_triggers))
 
     json_filename = 'ana_run2_displacement_trigger.json' if use_BTagDispJet_vetoLepHT_triggers else 'ana_run2.json'
     if study_20pc : 
@@ -80,7 +83,7 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
 
     set_splitting(samples, dataset, 'minitree', data_json=json_path(json_filename))
 
-    cs = CondorSubmitter('MiniTree' + version,
+    cs = CondorSubmitter('MiniTree' + version + '7_signals_with_TM_corrs',
                          ex = year,
                          dataset = dataset,
                          pset_modifier = pset_modifier,
