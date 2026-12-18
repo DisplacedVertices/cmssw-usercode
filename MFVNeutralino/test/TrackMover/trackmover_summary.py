@@ -219,6 +219,31 @@ def fill_grids(cells, mass_donors, endpoint_donors, sf_grid, rel_grid, abs_grid)
     return filled
 
 
+def event_grids(blank, cells, sf_grid, abs_grid):
+    event_sf, rel_up, rel_down = [[row[:] for row in blank] for _ in range(3)]
+    for r, c in cells.values():
+        try:
+            sf = float(sf_grid[r][c])
+        except ValueError:
+            continue
+        if not 0 < sf < float('inf'):
+            continue
+        event_sf[r][c] = '%.4f' % (sf ** 2)
+        try:
+            abs_unc = float(abs_grid[r][c])
+        except ValueError:
+            continue
+        if not 0 <= abs_unc < float('inf'):
+            continue
+        # Vary both vertices together. Cap the event-level shifts for comparison.
+        ratio = abs_unc / sf
+        up_shift = (1 + ratio) ** 2 - 1
+        down_shift = 1 - (1 - ratio) ** 2
+        rel_up[r][c] = '%.4f' % min(1.0, up_shift)
+        rel_down[r][c] = '%.4f' % (0.0 - min(1.0, down_shift))
+    return event_sf, rel_up, rel_down
+
+
 def update_grids(blank, cells, mass_rows, updates):
     grids = []
     paths = []
@@ -322,6 +347,11 @@ def update_grids(blank, cells, mass_rows, updates):
         paths.append(state_name)
         grids.append([key + filled[key] for key in sorted(filled)])
 
+    # Derive these grids after all per-vertex caps, fills and era transfers.
+    paths.extend(('trackmover_event_sf.csv', 'trackmover_event_rel_up.csv',
+                  'trackmover_event_rel_down.csv'))
+    grids.extend(event_grids(blank, cells, grids[0], grids[2]))
+
     options = dict(mode='w', encoding='utf-8', newline='') if sys.version_info[0] >= 3 else dict(mode='wb')
     staged = []
     try:
@@ -353,7 +383,7 @@ def main():
             update_grids(blank, cells, mass_rows, updates)
     else:
         update_grids(blank, cells, mass_rows, updates)
-    print('Wrote three CSV grids in the current directory.')
+    print('Wrote three per-vertex and three event-level CSV grids in the current directory.')
 
 
 if __name__ == '__main__':
