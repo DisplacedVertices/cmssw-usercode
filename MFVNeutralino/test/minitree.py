@@ -83,7 +83,7 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
 
     set_splitting(samples, dataset, 'minitree', data_json=json_path(json_filename))
 
-    cs = CondorSubmitter('MiniTree' + version + '_FIXME',
+    cs = CondorSubmitter('MiniTree' + version + '7_signals_with_TM_corrs',
                          ex = year,
                          dataset = dataset,
                          pset_modifier = pset_modifier,
