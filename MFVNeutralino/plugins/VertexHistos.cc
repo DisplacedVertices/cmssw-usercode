@@ -56,7 +56,7 @@ class MFVVertexHistos : public edm::EDAnalyzer {
     if (!split_by_hlt) {return;}
 
     for (int i = 0; i < hlt_trig_num; ++i) {
-      if (hlt_trig_helpers::pass_hlt_and_offline(i-1, mevent)) {
+      if (hlt_trig_helpers::pass_hlt_and_offline(i, mevent)) {
         fill(&hs[i+1], 0, val, weight);
       }
     }
