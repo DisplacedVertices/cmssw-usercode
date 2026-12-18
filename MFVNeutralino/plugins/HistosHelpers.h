@@ -49,6 +49,15 @@ inline void make_TH1F_regular(edm::Service<TFileService>& fs, TH1F*& h, const ch
   );
 }
 
+inline double get_caloht(const MFVEvent& event, const double min_pt = 30.0) {
+  double caloht = 0.0;
+  int ncalojets = event.calo_jet_pt.size();
+  for (int i = 0; i < ncalojets; ++i) {
+    if (event.calo_jet_pt[i] > min_pt and fabs(event.calo_jet_eta[i]) < 2.5) caloht += event.calo_jet_pt[i];
+  }
+  return caloht;
+}
+
 
 
 namespace pt_helpers {
@@ -300,15 +309,14 @@ namespace hlt_trig_helpers {
   inline bool offline_symm_tri_bjet_2016(const MFVEvent& event) { return offline_tri_bjet(event, 50, 50, 50, 50, -1); }
 
   inline bool offline_general_displaced(const MFVEvent& event, const double caloht_cut, const double pt_cut) {
-    double caloht = 0.0;
+    double caloht = get_caloht(event);
     int ncalojets = event.calo_jet_pt.size();
     int ncalojetsptpass = 0;
-    if (ncalojets < 2) {return false;}
+    if (caloht <= caloht_cut || ncalojets < 2) {return false;}
     for (int i = 0; i < ncalojets; ++i) {
-      if (event.calo_jet_pt[i] > 30.0 and fabs(event.calo_jet_eta[i]) < 2.5) caloht += event.calo_jet_pt[i];
       if (event.calo_jet_pt[i] > pt_cut && fabs(event.calo_jet_eta[i]) < 2.0) {++ncalojetsptpass;}
     }
-    return caloht > caloht_cut && ncalojetsptpass >= 2;
+    return ncalojetsptpass >= 2;
   }
   inline bool offline_default_disp_2018(const MFVEvent& event) { return offline_general_displaced(event, 430, 40); }
   inline bool offline_default_disp_2017(const MFVEvent& event) { return offline_general_displaced(event, 430, 40); }
