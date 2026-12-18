@@ -49,6 +49,8 @@ mfvWeight = cms.EDProducer('MFVWeightProducer',
                            weight_npv = cms.bool(False),
                            npv_weights = cms.vdouble(),
                            misc_weight_indices = cms.vint32(),
+                           # Signal submission sets the per-vertex SF. The producer applies its square.
+                           trackmover_vertex_sf = cms.double(1.0),
                            # ggH pT(H) weight: NNLOPS (HJ-MiNLO, normalized to N3LO) / POWHEG+Pythia as produced, at generator level,
                            # per pT(H) bin (edges) and per number of extra gen jets (1, 2, >= 3). Derivation: PR #48.
                            weight_ggH_pTH = cms.bool(False),

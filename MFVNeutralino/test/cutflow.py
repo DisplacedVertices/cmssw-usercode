@@ -88,6 +88,7 @@ SimpleTriggerResults.setup_endpath(process, weight_src = 'mfvWeight')
 
 if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     from JMTucker.Tools.MetaSubmitter import *
+    from JMTucker.MFVNeutralino.TrackMoverWeights import trackmover_weight_modifier
 
     samples = [getattr(Samples, '%s_%s' % (b, year)) for b in benchmarks]
     set_splitting(samples, dataset, 'histos')
@@ -95,6 +96,6 @@ if __name__ == '__main__' and hasattr(sys, 'argv') and 'submit' in sys.argv:
     cs = CondorSubmitter('CutFlow' + version,
                          ex = year,
                          dataset = dataset,
-                         pset_modifier = chain_modifiers(per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier),
+                         pset_modifier = chain_modifiers(per_sample_pileup_weights_modifier(), ttH_duplicate_check_modifier, ggH_pTH_weight_modifier, trackmover_weight_modifier(use_Lepton_triggers, use_BTagDispJet_vetoLepHT_triggers)),
                          )
     cs.submit_all(samples)
