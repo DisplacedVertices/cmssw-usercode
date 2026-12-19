@@ -46,8 +46,8 @@ def _best(single, fs, mass, patterns):
     return best
 
 
-def _combination(comb_out, fs, mass):
-    """{ctau: B fraction} of the full combination, HybridNew grid quantiles only (bands in order)."""
+def _combination(comb_out, fs, mass, full=False):
+    """{ctau: B fraction} of the full combination ({ctau: all quantiles in r} with full), HybridNew grid quantiles only."""
     out = {}
     pl.COMBINE_OUT = comb_out
     prefix = "HToSSTo%s_tau" % fs
@@ -62,8 +62,35 @@ def _combination(comb_out, fs, mass):
             continue
         band = [lims[k] for k in ("dn2", "dn1", "exp", "up1", "up2")]
         assert band == sorted(band), (sig_id, band)
-        out[pl.ctau_to_mm(ctau_str)] = lims["exp"] * pl._BR_CARD
+        out[pl.ctau_to_mm(ctau_str)] = lims if full else lims["exp"] * pl._BR_CARD
     return out
+
+
+def plot_scouting(single, comb_out, scouting, out_dir):
+    """ggH scouting comparison (AN Fig. 65, top) redone: our best single mode, the scouting search and the combination."""
+    for mass in (40, 55):
+        if mass not in scouting["4d"]:
+            continue
+        fig, ax = plt.subplots(figsize=(8, 6))
+        pl._draw_vs_ctau(ax, scouting["4d"][mass], 1.0, pl._SCOUT_COLOR, "--", pl._SCOUT_LABEL)
+        best = _best(single, "4d", str(mass), _LEP_MODES + _DISP_MODES)
+        cs = sorted(best)
+        ax.plot(cs, [best[c][0] for c in cs], color=pl._COLORS[0], ls="--", lw=2, marker="o", ms=4,
+                label="Best single mode, no combination, 13 TeV (exp.)")
+        pl._draw_vs_ctau(ax, _combination(comb_out, "4d", str(mass), full=True), pl._BR_CARD, pl._OURS_COLOR, "-",
+                         "Combination of all modes, 13 TeV (exp.)")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel(r"$c\tau$ [mm]")
+        ax.set_ylabel(r"95% CL upper limit on $\mathcal{B}(H{\to}SS)$")
+        ax.legend(fontsize=9, title=r"H$\to$SS, S$\to$d$\bar{\rm d}$, $m_{S}$ = %d GeV" % mass, title_fontsize=10)
+        ax.grid(True, which="both", ls=":", alpha=0.4)
+        if pl._HAS_MPLHEP:
+            pl.hep.cms.label("Preliminary", data=False, ax=ax, fontsize=12, rlabel=r"36.3$-$137.9 fb$^{-1}$ (13 TeV)")
+        base = os.path.join(out_dir, "higgs_combination_scouting_4d_M%d" % mass)
+        plt.tight_layout()
+        fig.savefig(base + ".png", bbox_inches="tight", dpi=150)
+        pl._save(fig, base + ".pdf")
 
 
 def main():
@@ -72,6 +99,7 @@ def main():
     ap.add_argument("--comb-out", required=True, help="CombineOutput of the combination run")
     ap.add_argument("--published-dir", required=True)
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--scouting-dir", default=None, help="EXO-26-012 limits; if set, also redo the ggH scouting comparison")
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -123,6 +151,9 @@ def main():
         for key, patterns in (("lep", _LEP_MODES), ("disp", _DISP_MODES)):
             print("  %s M%s best %s mode: %s" % (fs, mass, key, "  ".join(
                 "%g mm: %s" % (c, v[1]) for c, v in sorted(_best(single, fs, mass, patterns).items()))))
+
+    if args.scouting_dir:
+        plot_scouting(single, args.comb_out, pl.load_scouting(args.scouting_dir), args.out_dir)
 
 
 if __name__ == "__main__":

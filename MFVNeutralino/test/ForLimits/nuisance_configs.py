@@ -16,9 +16,11 @@ nuis_names = {
 }
 
 pickle_prefixes = {
-    "vtx_reco_TM":       _ntpaths["vtx_reco_TM"],
     "disp_trig_uncerts": _ntpaths["disp_trig_uncerts"],
 }
+
+# TrackMover per-vertex SF tables (trackmover_sf.csv, trackmover_sf_abs_unc.csv), shared with the MiniTree weights
+trackmover_csv_dir = _ntpaths["vtx_reco_TM"]
 
 ggH_pTH_csv_path = _ntpaths["ggH_pTH_csv"]
 thu_ggH_sources = ["Mu", "Res", "Mig01", "Mig12", "PT60", "PT120", "qmtop"]
@@ -43,7 +45,6 @@ pickle_triple_prefixes = {
 }
 
 year_remaps = {
-    "vtx_reco_TM":       {"20161": "20161-2", "20162": "20161-2", "2017": "2017-8", "2018": "2017-8"},
     "disp_trig_uncerts": {"20161": "2016APV", "20162": "2016",     "2017": "2017",   "2018": "2018"},
     "vtx_mtrk_sumpt":    {"20161": "20161-2", "20162": "20161-2", "2017": "2017-8", "2018": "2017-8"},
 }

@@ -17,9 +17,9 @@ nbins: 4
 # ---- Input signal MiniTrees ---------------------------------
 signal:
   lep:
-    minitree_list: "tag004m6_signal_minitrees.txt"
+    minitree_list: "tag004m7_signal_minitrees.txt"
   bjet:
-    minitree_list: "tag004m6_signal_minitrees.txt"
+    minitree_list: "tag004m7_signal_minitrees.txt"
 
 # ---- Calo-jet JES/JER uncertainties (displacement channel) ---
 # The displaced-dijet offline cuts use calo jets, which have no JERC uncertainties of their own.
@@ -60,7 +60,7 @@ datacard_output:
 
 # ---- Nuisance table paths (relative to ForLimits/ directory) ----
 nuisance_tables:
-  vtx_reco_TM:    "NuisTabStore_TrkMvr/pickle"
+  vtx_reco_TM:    "../TrackMover"
   disp_trig_uncerts: "NuisTabStore_7p4p1/pickle"
   fac_scale_VH_csv: "TheoryTables/fac_scale_shape_bins.csv"
   ggH_pTH_csv:      "TheoryTables/ggH_pTH_bins.csv"

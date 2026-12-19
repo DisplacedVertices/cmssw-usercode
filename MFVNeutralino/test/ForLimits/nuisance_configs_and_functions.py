@@ -1,5 +1,6 @@
 from __future__ import print_function
 import csv
+import os
 import numpy as np
 
 import helper_PyStorage_objects as sth
@@ -103,24 +104,63 @@ def get_reco_effi(nuis_name, siginfo, debug_mode=False):
     return [up_nuis, dn_nuis]
 
 
+def _load_trackmover_weights():
+    """MFVNeutralino/python/TrackMoverWeights.py, which applies the nominal SF in the MiniTree weights."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "python", "TrackMoverWeights.py")
+    try:
+        import importlib.util
+    except ImportError:  # Python 2
+        import imp
+        return imp.load_source("TrackMoverWeights", path)
+    spec = importlib.util.spec_from_file_location("TrackMoverWeights", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class _TrackMoverPoint(object):
+    """The sample attributes TrackMoverWeights._signal_point reads."""
+    is_mc = is_signal = True
+
+    def __init__(self, siginfo):
+        self.name = siginfo.return_nuis_key()
+        self.model = getattr(siginfo, "sig_ls", [siginfo])[0].proc
+        self.mass = siginfo.return_mass_as_int()
+        self.tau = int(round(siginfo.return_lifetime_in_unit(unit="um")))
+
+
+_trackmover = {}
+
+
+def trackmover_sf_and_unc(siginfo):
+    """Per-vertex TrackMover SF and its absolute uncertainty at this point (trackmover_sf.csv and
+    trackmover_sf_abs_unc.csv), with the table choice and interpolation of the MiniTree weights."""
+    if not _trackmover:
+        _trackmover["tmw"] = _load_trackmover_weights()
+        for key, fn in (("sf", "trackmover_sf.csv"), ("unc", "trackmover_sf_abs_unc.csv")):
+            _trackmover[key] = _trackmover["tmw"]._read_scale_factors(os.path.join(ns_conf.trackmover_csv_dir, fn))
+    tmw = _trackmover["tmw"]
+    table, mass, tau = tmw._signal_point(_TrackMoverPoint(siginfo), siginfo.trig_type == "lep",
+                                         siginfo.trig_type == "bjet")
+    era = tmw.YEARS[int(siginfo.year)]
+    return [tmw.interpolate(_trackmover[key][table, era], mass, tau) for key in ("sf", "unc")]
+
+
 def get_vtx_reco_TM(nuis_name, siginfo, debug_mode=False):
-    ntab = sth.NuisanceTable(proc=siginfo.proc, pickle_loc=ns_conf.pickle_prefixes[nuis_name],
-                             trig_for_pickle=siginfo.trig_type)
-    frac_unc = ntab.get_point_from_fn(siginfo, overrides={"yr": ns_conf.year_remaps[nuis_name][siginfo.year]})
-
+    """TrackMover vertex reconstruction. The signal yields already carry the nominal correction (per-vertex SF
+    squared, in the MiniTree weights); this is its uncertainty carried to the event, kappa = ((SF +- unc) / SF)^2,
+    kept within a factor of 2 each way (100%), since a lnN cannot reach zero. Asymmetric lnN, one parameter
+    correlated across bins, eras and channels."""
+    sf, unc = trackmover_sf_and_unc(siginfo)
+    r = unc / sf
+    up = min((1 + r) ** 2, 2.0)
+    dn = max((1 - min(r, 1.0)) ** 2, 0.5)
     if debug_mode:
-        print("Identified TM fractional uncertainty:", frac_unc)
-    if frac_unc is None:
-        print("*" * 90)
-        print("*** FABRICATED NUISANCE: vtx_reco_TM not found in the table for %s"
-              % siginfo.return_nuis_key())
-        print("*** writing a 100% lnN (value 2.0). This point is off the stored grid.")
-        print("*" * 90)
-        frac_unc = 1.0
-    frac_unc = np.round(frac_unc, 7)
-
-    return [sth.NuisanceInfo(nuis_name, 1 + frac_unc, make_updn=False, sep_yrs=False, corr=True,
-                             nbins=siginfo.nbins, ana_spec=True, extrapolate_last=False)]
+        print("TrackMover per-vertex SF %.4f +- %.4f -> kappa %.4f/%.4f" % (sf, unc, dn, up))
+    return [sth.NuisanceInfo(nuis_name, round(kappa, 4), make_updn=False, sep_yrs=False, corr=True,
+                             nuis_type="special", nbins=siginfo.nbins, ana_spec=True,
+                             extra_info=["updn_pair", side], extrapolate_last=False)
+            for kappa, side in ((up, "up"), (dn, "dn"))]
 
 
 _vtx_mtrk_sumpt_table = None
