@@ -534,7 +534,7 @@ namespace make_multi_dim_plot {
   };
 
   inline bool evt_qual_npv(const MFVEvent& event) {
-    return event.npv >= 20 && event.npv < 30;
+    return event.npv >= 25 && event.npv < 26;
   }
 
   inline bool evt_qual_ht(const MFVEvent& event) { // Event selection for HT
