@@ -55,6 +55,12 @@ def _linear(points, value):
     return points[lower] + fraction * (points[upper] - points[lower])
 
 
+def interpolate(masses, mass, tau):
+    """Value at (mass in GeV, ctau in um): linear first in ctau, then in mass, boundary values outside the grid."""
+    lower, upper = _bracket(masses, mass)
+    return _linear({m: _linear(masses[m], tau) for m in (lower, upper)}, mass)
+
+
 def _signal_point(sample, use_lepton_triggers, use_displacement_triggers):
     if not sample.is_mc:
         return None
@@ -98,12 +104,9 @@ def trackmover_weight_modifier(use_lepton_triggers, use_displacement_triggers):
                                     'test', 'TrackMover', 'trackmover_sf.csv')
             tables.update(_read_scale_factors(filename))
         masses = tables[model, YEARS[int(sample.name.rsplit('_', 1)[1])]]
-        # Interpolate first in ctau (um), then in mass (GeV).
-        lower, upper = _bracket(masses, mass)
-        sf_by_mass = {m: _linear(masses[m], tau) for m in (lower, upper)}
-        vertex_sf = _linear(sf_by_mass, mass)
+        vertex_sf = interpolate(masses, mass, tau)
         if (mass < min(masses) or mass > max(masses)
-                or any(tau < min(masses[m]) or tau > max(masses[m]) for m in sf_by_mass)):
+                or any(tau < min(masses[m]) or tau > max(masses[m]) for m in _bracket(masses, mass))):
             print('TrackMover: %s is outside the %s grid. Using boundary value(s), per-vertex SF = %g.'
                   % (sample.name, model, vertex_sf))
         return ['process.mfvWeight.trackmover_vertex_sf = cms.double(%r)' % vertex_sf], []
