@@ -141,7 +141,6 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_pvsmaxdz_minscore;
 
   TH1F* h_ncalojets[hlt_trig_nentries][evt_qual_num][evt_cut_num];
-  TH1F* h_ncalojets20[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   static const int MAX_NCALOJETS = 10;
   TH1F* h_calojet_pt[MAX_NCALOJETS+1][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_calojet_eta[MAX_NCALOJETS+1][hlt_trig_nentries];
@@ -426,7 +425,6 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
   h_pvsmaxdz_minscore = fs->make<TH1F>("h_pvmaxdz_minscore", ";max primary vertices pairs (with score req) #delta z (cm);events/1 mm", 100, 0, 10);
 
   make_TH1F_evt_HLT_qual(fs, h_ncalojets, "h_ncalojets", "# of CaloJets", "events", 30, 0, 30);
-  make_TH1F_evt_HLT_qual(fs, h_ncalojets20, "h_ncalojets20", "# of CaloJets w. p_{T} > 20 GeV", "events", 20, 0, 20);
   for (int i = 0; i < MAX_NCALOJETS+1; ++i) {
     TString ijet = i == MAX_NCALOJETS ? TString("all") : TString::Format("%i", i);
     make_TH1F_evt_HLT_qual(fs, h_calojet_pt[i], TString::Format("h_calojet_pt_%s", ijet.Data()).Data(), TString::Format("Calo-p_{T} of jet #%s (GeV)", ijet.Data()).Data(), "events/10 GeV", 200, 0, 2000);
@@ -975,30 +973,34 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
   }
 
   const size_t ncalojets = mevent->calo_jet_pt.size();
-  int ncalojets20 = 0;
+  int ncalojets_selected = 0;
   for (size_t i = 0; i < ncalojets; ++i) {
-    if (mevent->calo_jet_pt[i] > 20) {++ncalojets20;}
-  }
-  fill_TH1F_evt_HLT_qual(h_ncalojets, mevent, ncalojets, w);
-  fill_TH1F_evt_HLT_qual(h_ncalojets20, mevent, ncalojets20, w);
-  for (int i = 0; i < MAX_NCALOJETS; ++i) {
-    if (i >= int(ncalojets)) {break;}
     if (!pass_an_calo_jet_requirements(*mevent, i)) {continue;}
-    fill_TH1F_evt_HLT_qual(h_calojet_pt[i], mevent, mevent->calo_jet_pt[i], w);
-    fill_by_hlt(h_calojet_eta[i], mevent, mevent->calo_jet_eta[i], w);
-    fill_by_hlt(h_calojet_phi[i], mevent, mevent->calo_jet_phi[i], w);
+    ++ncalojets_selected;
+  }
+  fill_TH1F_evt_HLT_qual(h_ncalojets, mevent, ncalojets_selected, w);
+  int icalojet_selected = 0;
+  for (size_t i = 0; i < ncalojets; ++i) {
+    if (icalojet_selected >= MAX_NCALOJETS) {break;}
+    if (!pass_an_calo_jet_requirements(*mevent, i)) {continue;}
+    fill_TH1F_evt_HLT_qual(h_calojet_pt[icalojet_selected], mevent, mevent->calo_jet_pt[i], w);
+    fill_by_hlt(h_calojet_eta[icalojet_selected], mevent, mevent->calo_jet_eta[i], w);
+    fill_by_hlt(h_calojet_phi[icalojet_selected], mevent, mevent->calo_jet_phi[i], w);
+    ++icalojet_selected;
   }
   fill_by_hlt(h_calojet_caloht_30, mevent, get_caloht(*mevent, 30), w);
   fill_by_hlt(h_calojet_caloht_40, mevent, get_caloht(*mevent, 40), w);
+  int icalojet_selected_all = 0;
   for (size_t i = 0; i < ncalojets; ++i) {
     if (!pass_an_calo_jet_requirements(*mevent, i)) {continue;}
     fill_TH1F_evt_HLT_qual(h_calojet_pt[MAX_NCALOJETS], mevent, mevent->calo_jet_pt[i], w);
     fill_by_hlt(h_calojet_eta[MAX_NCALOJETS], mevent, mevent->calo_jet_eta[i], w);
     fill_by_hlt(h_calojet_phi[MAX_NCALOJETS], mevent, mevent->calo_jet_phi[i], w);
     fill_TH1F_evt_HLT_qual(h_calojet_energy, mevent, mevent->calo_jet_energy[i], w);
-    if (i < 2) {
+    if (icalojet_selected_all < 2) {
       fill_TH1F_evt_HLT_qual(h_calojet_energy_2, mevent, mevent->calo_jet_energy[i], w);
     }
+    ++icalojet_selected_all;
   }
 
   fill_TH1F_evt_HLT_qual(h_njets, mevent, mevent->njets(), w); // h_njets->Fill(mevent->njets(), w);
