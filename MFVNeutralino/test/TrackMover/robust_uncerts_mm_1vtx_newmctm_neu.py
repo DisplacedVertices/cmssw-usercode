@@ -289,6 +289,7 @@ if mass != '0200' and mass != '0400' and mass != '0800':
 ctaus       = ['000100', '000300', '001000', '010000', '030000',] #['1000', '3000', '30000'] 
 psd_methods = ['none', 'slide_distr', 'scale_distr', 'scale_toc'] # 'trackrescl']
 
+axis_ctaus = ctaus[:]  # Keep the full lifetime axis for every mass.
 if mass == '0400' : ctaus       = ['000100', '000300', '001000']
 if mass == '0800' : ctaus       = ['000100', '000300']
 
@@ -300,8 +301,8 @@ all_overlap_uncerts = {}
 
 list_eff = []
 list_eff_2 = []
-list_ctau = [ 0.1, 0.3, 1.0, 10.0, 30.0]
-list_ctau = np.log10(list_ctau)
+# Use the measured lifetimes selected above for this mass.
+list_ctau = np.log10([float(ctau) / 1000.0 for ctau in ctaus])
 list_err = []
 list_err_2 = []
 list_relerr = []
@@ -717,13 +718,29 @@ with tempfile.NamedTemporaryFile(mode='w', dir='.', delete=False) as csv_out:
 os.rename(csv_out.name, csv_name)
 print("TM_CSV %s" % csv_name)
 
+# Set the axis independently of the measured points passed to ROOT.
+axis_ctau_mm = [float(ctau) / 1000.0 for ctau in axis_ctaus]
+axis_log_ctau = np.log10(axis_ctau_mm)
+axis_padding = 0.1 * (axis_log_ctau[-1] - axis_log_ctau[0])
+
+
+def format_lifetime_axis(graph):
+    xax = graph.GetXaxis()
+    xax.SetLimits(axis_log_ctau[0] - axis_padding,
+                  axis_log_ctau[-1] + axis_padding)
+    for ctau_mm, log_ctau in zip(axis_ctau_mm, axis_log_ctau):
+        bin_ind = xax.FindBin(log_ctau)
+        xax.SetBinLabel(bin_ind, str(ctau_mm) + " mm ")
+        xax.ChangeLabel(bin_ind, 30.0)
+
+
 ps = plot_saver(plot_dir('TM_Results_Dec11_2026_neu_m%s' % mass), size=(700,600), pdf=True, log=False)
 canvas = ps.c
 canvas.SetBottomMargin(0.15)
 # Create arrays for x, y, x errors, and y errors
 x = array('d', np.asarray(list_ctau))
 y = array('d', np.asarray(list_eff)/100.*np.asarray(list_data_MC_ratio)/100.)
-ex = array('d', [ 0.0, 0.0, 0.0, 0.0, 0.0])
+ex = array('d', [0.0] * len(x))
 ey = array('d', np.asarray(y)*np.asarray(list_new_relerr)/100.)
 
 y2 = array('d', np.asarray(list_eff_2)/100.*np.asarray(list_data_MC_ratio_2)/100.)
@@ -752,12 +769,7 @@ gr.SetTitle("pre(post)-VFP 2016");
 gr2.SetTitle("2017+2018");
 ROOT.gPad.BuildLegend(0.42,0.795,0.70,0.935,"","p");
 gr.SetTitle("Neutralino/Gluino->tbs with LLP of "+str(mass)+" GeV")
-xax = gr.GetXaxis()
-
-for i in range(len(list_ctau)):
-    bin_ind = xax.FindBin(list_ctau[i])
-    xax.SetBinLabel(bin_ind, str(math.pow(10,list_ctau[i]))+" mm ")
-    xax.ChangeLabel(bin_ind, 30.0)
+format_lifetime_axis(gr)
 
 
 p = ROOT.TPaveText(0.013, 0.080, 0.105, 0.120, "brNDC")
@@ -804,12 +816,7 @@ gr.SetTitle("pre(post)-VFP 2016");
 gr2.SetTitle("2017+2018");
 ROOT.gPad.BuildLegend(0.42,0.795,0.70,0.935,"","p");
 gr.SetTitle("Neutalino/Gluino->tbs with LLP of "+str(mass)+" GeV")
-xax = gr.GetXaxis()
-
-for i in range(len(list_ctau)):
-    bin_ind = xax.FindBin(list_ctau[i])
-    xax.SetBinLabel(bin_ind, str(math.pow(10,list_ctau[i]))+" mm ")
-    xax.ChangeLabel(bin_ind, 30.0)
+format_lifetime_axis(gr)
 
 
 p = ROOT.TPaveText(0.013, 0.080, 0.105, 0.120, "brNDC")
@@ -833,7 +840,7 @@ canvas.SetBottomMargin(0.15)
 # Create arrays for x, y, x errors, and y errors
 x = array('d', np.asarray(list_ctau))
 y = array('d', np.asarray(list_data_MC_ratio)/100.)
-ex = array('d', [ 0.0, 0.0, 0.0, 0.0, 0.0])
+ex = array('d', [0.0] * len(x))
 ey = array('d', np.asarray(list_new_err)/100.)
 
 y2 = array('d', np.asarray(list_data_MC_ratio_2)/100.)
@@ -862,12 +869,7 @@ gr.SetTitle("pre(post)-VFP 2016");
 gr2.SetTitle("2017+2018");
 ROOT.gPad.BuildLegend(0.42,0.195,0.70,0.335,"","p");
 gr.SetTitle("Neutralino/Gluino->tbs with LLP of "+str(mass)+" GeV")
-xax = gr.GetXaxis()
-
-for i in range(len(list_ctau)):
-    bin_ind = xax.FindBin(list_ctau[i])
-    xax.SetBinLabel(bin_ind, str(math.pow(10,list_ctau[i]))+" mm ")
-    xax.ChangeLabel(bin_ind, 30.0)
+format_lifetime_axis(gr)
 
 
 p = ROOT.TPaveText(0.013, 0.080, 0.105, 0.120, "brNDC")
