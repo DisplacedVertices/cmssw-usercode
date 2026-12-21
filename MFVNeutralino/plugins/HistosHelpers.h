@@ -49,6 +49,10 @@ inline void make_TH1F_regular(edm::Service<TFileService>& fs, TH1F*& h, const ch
   );
 }
 
+inline bool pass_an_calo_jet_requirements(const MFVEvent& event, size_t n) { // Does the nth CaloJet pass our requirements?
+  return fabs(event.calo_jet_eta[n]) < 2.5;
+}
+
 inline double get_caloht(const MFVEvent& event, const double min_pt = 30.0) {
   double caloht = 0.0;
   int ncalojets = event.calo_jet_pt.size();
