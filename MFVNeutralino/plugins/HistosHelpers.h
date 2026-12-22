@@ -642,23 +642,31 @@ namespace make_multi_dim_plot {
     });
   }
 
-  template <size_t N1, size_t N2, size_t N3>
-  inline void make_TH1F_evt_HLT_qual(edm::Service<TFileService>& fs, TH1F* (&hs)[N1][N2][N3], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+  template <typename TH, size_t N1, size_t N2, size_t N3, typename... Args>
+  inline void make_TH_evt_HLT_qual(edm::Service<TFileService>& fs, TH* (&hs)[N1][N2][N3], const char* name, const char* xlabel, const char* ylabel, const Args... args) {
     for (int i = 0; i < hlt_trig_helpers::hlt_trig_nentries; ++i) {
       for (int j = 0; j < evt_qual_num; ++j) {
         for (int k = 0; k < evt_cut_num; ++k) {
-          hs[i][j][k] = fs->make<TH1F>(
+          hs[i][j][k] = fs->make<TH>(
             TString::Format("%s%s", name, get_evt_plot_tag(i, j, k).c_str()),
             TString::Format(";%s%s;%s", xlabel, get_evt_plot_axislabel(i, j, k).c_str(), ylabel),
-            nbins, xmin, xmax
+            args...
           );
         }
       }
     }
   }
+  template <size_t N1, size_t N2, size_t N3>
+  inline void make_TH1F_evt_HLT_qual(edm::Service<TFileService>& fs, TH1F* (&hs)[N1][N2][N3], const char* name, const char* xlabel, const char* ylabel, const int nbins, const double xmin, const double xmax) {
+    make_TH_evt_HLT_qual(fs, hs, name, xlabel, ylabel, nbins, xmin, xmax);
+  }
+  template <size_t N1, size_t N2, size_t N3>
+  inline void make_TH2F_evt_HLT_qual(edm::Service<TFileService>& fs, TH2F* (&hs)[N1][N2][N3], const char* name, const char* xlabel, const char* ylabel, const int nbinsx, const double xmin, const double xmax, const int nbinsy, const double ymin, const double ymax) {
+    make_TH_evt_HLT_qual(fs, hs, name, xlabel, ylabel, nbinsx, xmin, xmax, nbinsy, ymin, ymax);
+  }
 
-  template <typename EventT, size_t N1, size_t N2, size_t N3>
-  inline void fill_TH1F_evt_HLT_qual(TH1F* (&hs)[N1][N2][N3], const EventT& event, const double val, const double w) {
+  template <typename TH, typename EventT, size_t N1, size_t N2, size_t N3, typename... Args>
+  inline void fill_TH_evt_HLT_qual(TH* (&hs)[N1][N2][N3], const EventT& event, const Args... args) {
     for (int i = 0; i < hlt_trig_helpers::hlt_trig_nentries; ++i) {
       bool pass_hlt = (i == 0);
       if (i > 0) {
@@ -672,10 +680,18 @@ namespace make_multi_dim_plot {
         for (int k = 0; k < evt_cut_num; ++k) {
           if (k > 0 && !event_special_cuts[k-1].pass(*event)) {continue;}
 
-          hs[i][j][k]->Fill(val, w);
+          hs[i][j][k]->Fill(args...);
         }
       }
     }
+  }
+  template <typename EventT, size_t N1, size_t N2, size_t N3>
+  inline void fill_TH1F_evt_HLT_qual(TH1F* (&hs)[N1][N2][N3], const EventT& event, const double x, const double w) {
+    fill_TH_evt_HLT_qual(hs, event, x, w);
+  }
+  template <typename EventT, size_t N1, size_t N2, size_t N3>
+  inline void fill_TH2F_evt_HLT_qual(TH2F* (&hs)[N1][N2][N3], const EventT& event, const double x, const double y, const double w) {
+    fill_TH_evt_HLT_qual(hs, event, x, y, w);
   }
 
 
