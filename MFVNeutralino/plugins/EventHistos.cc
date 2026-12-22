@@ -145,6 +145,7 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_calojet_pt[MAX_NCALOJETS+1][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_calojet_eta[MAX_NCALOJETS+1][hlt_trig_nentries];
   TH1F* h_calojet_phi[MAX_NCALOJETS+1][hlt_trig_nentries];
+  TH2F* h_calojet_2d_eta_phi[MAX_NCALOJETS+1][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_calojet_energy[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_calojet_energy_2[hlt_trig_nentries][evt_qual_num][evt_cut_num]; // first 2 calo-jets
   TH1F* h_calojet_caloht_30[hlt_trig_nentries];
@@ -156,6 +157,7 @@ class MFVEventHistos : public edm::EDAnalyzer {
   TH1F* h_jet_pt[MAX_NJETS+1][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_jet_eta[MAX_NJETS+1][hlt_trig_nentries];
   TH1F* h_jet_phi[MAX_NJETS+1][hlt_trig_nentries];
+  TH2F* h_jet_2d_eta_phi[MAX_NJETS+1][hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_jet_nseedtrack[MAX_NJETS+1][hlt_trig_nentries];
   TH1F* h_jet_energy[hlt_trig_nentries][evt_qual_num][evt_cut_num];
   TH1F* h_jet_ht[hlt_trig_nentries];
@@ -430,6 +432,7 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
     make_TH1F_evt_HLT_qual(fs, h_calojet_pt[i], TString::Format("h_calojet_pt_%s", ijet.Data()).Data(), TString::Format("Calo-p_{T} of jet #%s (GeV)", ijet.Data()).Data(), "events/10 GeV", 200, 0, 2000);
     make_TH1F_HLT(fs, h_calojet_eta[i], TString::Format("h_calojet_eta_%s", ijet.Data()).Data(), TString::Format("#eta of CaloJet #%s", ijet.Data()).Data(), "events/0.05", 120, -3, 3);
     make_TH1F_HLT(fs, h_calojet_phi[i], TString::Format("h_calojet_phi_%s", ijet.Data()).Data(), TString::Format("#phi of CaloJet #%s", ijet.Data()).Data(), "events/0.063", 100, -3.1416, 3.1416);
+    make_TH2F_evt_HLT_qual(fs, h_calojet_2d_eta_phi[i], TString::Format("h_calojet_2d_eta_phi_%s", ijet.Data()).Data(), TString::Format("CaloJet #%s #eta", ijet.Data()).Data(), TString::Format("CaloJet #%s #phi", ijet.Data()).Data(), 30, -3, 3, 20, -M_PI, M_PI);
   }
   make_TH1F_evt_HLT_qual(fs, h_calojet_energy, "h_calojet_energy", "CaloJet energy (GeV)", "jets/10 GeV", 200, 0, 2000);
   make_TH1F_evt_HLT_qual(fs, h_calojet_energy_2, "h_calojet_energy_2", "CaloJet energy #0-1 (GeV)", "jets/10 GeV", 200, 0, 2000);
@@ -443,6 +446,7 @@ MFVEventHistos::MFVEventHistos(const edm::ParameterSet& cfg)
     make_TH1F_evt_HLT_qual(fs, h_jet_pt[i], TString::Format("h_jet_pt_%s", ijet.Data()).Data(), TString::Format("p_{T} of jet #%s (GeV)", ijet.Data()).Data(), "events/10 GeV", 200, 0, 2000);
     make_TH1F_HLT(fs, h_jet_eta[i], TString::Format("h_jet_eta_%s", ijet.Data()).Data(), TString::Format("#eta of jet #%s", ijet.Data()).Data(), "events/0.05", 120, -3, 3);
     make_TH1F_HLT(fs, h_jet_phi[i], TString::Format("h_jet_phi_%s", ijet.Data()).Data(), TString::Format("#phi of jet #%s", ijet.Data()).Data(), "events/0.063", 100, -3.1416, 3.1416);
+    make_TH2F_evt_HLT_qual(fs, h_jet_2d_eta_phi[i], TString::Format("h_jet_2d_eta_phi_%s", ijet.Data()).Data(), TString::Format("jet #%s #eta", ijet.Data()).Data(), TString::Format("jet #%s #phi", ijet.Data()).Data(), 30, -3, 3, 20, -M_PI, M_PI);
     make_TH1F_HLT(fs, h_jet_nseedtrack[i], TString::Format("h_jet_nseedtrack_%s", ijet.Data()).Data(), TString::Format("jet #%s number of seed tracks", ijet.Data()).Data(), "arb. units", 50, 0, 50);
   }
   make_TH1F_evt_HLT_qual(fs, h_jet_energy, "h_jet_energy", "jets energy (GeV)", "jets/10 GeV", 200, 0, 2000);
@@ -986,6 +990,7 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     fill_TH1F_evt_HLT_qual(h_calojet_pt[icalojet_selected], mevent, mevent->calo_jet_pt[i], w);
     fill_by_hlt(h_calojet_eta[icalojet_selected], mevent, mevent->calo_jet_eta[i], w);
     fill_by_hlt(h_calojet_phi[icalojet_selected], mevent, mevent->calo_jet_phi[i], w);
+    fill_TH2F_evt_HLT_qual(h_calojet_2d_eta_phi[icalojet_selected], mevent, mevent->calo_jet_eta[i], mevent->calo_jet_phi[i], w);
     ++icalojet_selected;
   }
   fill_by_hlt(h_calojet_caloht_30, mevent, get_caloht(*mevent, 30), w);
@@ -996,6 +1001,7 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     fill_TH1F_evt_HLT_qual(h_calojet_pt[MAX_NCALOJETS], mevent, mevent->calo_jet_pt[i], w);
     fill_by_hlt(h_calojet_eta[MAX_NCALOJETS], mevent, mevent->calo_jet_eta[i], w);
     fill_by_hlt(h_calojet_phi[MAX_NCALOJETS], mevent, mevent->calo_jet_phi[i], w);
+    fill_TH2F_evt_HLT_qual(h_calojet_2d_eta_phi[MAX_NCALOJETS], mevent, mevent->calo_jet_eta[i], mevent->calo_jet_phi[i], w);
     fill_TH1F_evt_HLT_qual(h_calojet_energy, mevent, mevent->calo_jet_energy[i], w);
     if (icalojet_selected_all < 2) {
       fill_TH1F_evt_HLT_qual(h_calojet_energy_2, mevent, mevent->calo_jet_energy[i], w);
@@ -1010,6 +1016,7 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     fill_TH1F_evt_HLT_qual(h_jet_pt[i], mevent, mevent->nth_jet_pt(i), w);
     fill_by_hlt(h_jet_eta[i], mevent, mevent->nth_jet_eta(i), w);
     fill_by_hlt(h_jet_phi[i], mevent, mevent->nth_jet_phi(i), w);
+    fill_TH2F_evt_HLT_qual(h_jet_2d_eta_phi[i], mevent, mevent->nth_jet_eta(i), mevent->nth_jet_phi(i), w);
   }
   fill_by_hlt(h_jet_ht, mevent, mevent->jet_ht(mfv::min_jet_pt), w); // h_jet_ht->Fill(mevent->jet_ht(mfv::min_jet_pt), w);
   fill_by_hlt(h_jet_ht_30, mevent, mevent->jet_ht(30), w);
@@ -1021,6 +1028,7 @@ void MFVEventHistos::analyze(const edm::Event& event, const edm::EventSetup&) {
     fill_TH1F_evt_HLT_qual(h_jet_pt[MAX_NJETS], mevent, mevent->jet_pt[ijet], w);
     fill_by_hlt(h_jet_eta[MAX_NJETS], mevent, mevent->jet_eta[ijet], w);
     fill_by_hlt(h_jet_phi[MAX_NJETS], mevent, mevent->jet_phi[ijet], w);
+    fill_TH2F_evt_HLT_qual(h_jet_2d_eta_phi[MAX_NJETS], mevent, mevent->jet_eta[ijet], mevent->jet_phi[ijet], w);
     fill_TH1F_evt_HLT_qual(h_jet_energy, mevent, mevent->jet_energy[ijet], w);
     for (size_t jjet = ijet+1; jjet < mevent->jet_id.size(); ++jjet) {
       if (mevent->jet_pt[jjet] < mfv::min_jet_pt)
