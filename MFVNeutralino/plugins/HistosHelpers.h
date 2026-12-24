@@ -49,10 +49,6 @@ inline void make_TH1F_regular(edm::Service<TFileService>& fs, TH1F*& h, const ch
   );
 }
 
-inline bool pass_an_calo_jet_requirements(const MFVEvent& event, size_t n) { // Does the nth CaloJet pass our requirements?
-  return fabs(event.calo_jet_eta[n]) < 2.5;
-}
-
 inline double get_caloht(const MFVEvent& event, const double min_pt = 30.0) {
   double caloht = 0.0;
   int ncalojets = event.calo_jet_pt.size();
@@ -60,6 +56,31 @@ inline double get_caloht(const MFVEvent& event, const double min_pt = 30.0) {
     if (event.calo_jet_pt[i] > min_pt and fabs(event.calo_jet_eta[i]) < 2.5) caloht += event.calo_jet_pt[i];
   }
   return caloht;
+}
+
+
+
+namespace remove_bad_regions {
+
+  inline bool pass_an_calo_jet_requirements(const MFVEvent& event, size_t n) { // Does the nth CaloJet pass our requirements?
+    return fabs(event.calo_jet_eta[n]) < 2.5;
+  }
+
+  static const bool remove_calojet_by_etaphi = true;
+
+  static const bool check_calojet_etaphi(const MFVEvent& event, size_t n) {
+    if (!remove_calojet_by_etaphi) return true;
+    float eta = event.calo_jet_eta[n];
+    float phi = event.calo_jet_phi[n];
+
+    if (((-0.5<eta && eta<2) && (2.6<phi && phi<3.15)) ||
+          ((-1.6<eta && eta<1.6) && (0.3<phi && phi<1.1)) ||
+          ((-1.5<eta && eta<2.0) && (-2.7<phi && phi<-2))) {
+      return false;
+    }
+    return true;
+  }
+
 }
 
 
@@ -318,6 +339,7 @@ namespace hlt_trig_helpers {
     int ncalojetsptpass = 0;
     if (caloht <= caloht_cut || ncalojets < 2) {return false;}
     for (int i = 0; i < ncalojets; ++i) {
+      if (!remove_bad_regions::check_calojet_etaphi(event, i)) continue;
       if (event.calo_jet_pt[i] > pt_cut && fabs(event.calo_jet_eta[i]) < 2.0) {++ncalojetsptpass;}
     }
     return ncalojetsptpass >= 2;

@@ -20,6 +20,7 @@
 #include "TLorentzVector.h"
 #include "DataFormats/Math/interface/Point3D.h"
 
+using namespace remove_bad_regions;
 using namespace pt_helpers; // Newly defined file
 using namespace eta_helpers;
 using namespace pu_helpers;
